@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #202020;
+  background: #ffffff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.welcome {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 4rem 1.5rem;
+}
+
+h1 {
+  line-height: 1.15;
+  text-wrap: balance;
+}

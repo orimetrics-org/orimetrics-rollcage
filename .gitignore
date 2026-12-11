@@ -1,0 +1,15 @@
+node_modules/
+build/
+.react-router/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.impeccable/questions/
+.impeccable/review/
+
