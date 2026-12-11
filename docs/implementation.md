@@ -230,6 +230,23 @@ suite and remote CI. The pre-push run exposed an existing component-preview hydr
 client-only preview controls now wait for attached handlers, with JavaScript-disabled coverage.
 SDK integration remains deferred.
 
+## Step 12 — Acknowledge public quick-search choices
+
+Scope: carry the Used vehicles and New vehicles quick-search choices into the unavailable page's
+heading. Make the no-lookup explanation explicit for visits without a typed query. Keep the active
+public search, existing return navigation, and SDK boundary.
+
+Acceptance: both shortcuts acknowledge the selected condition after navigation and reload, including
+without JavaScript. Recognized conditions can appear alongside a typed query; unknown conditions
+fall back to the general heading. No stock or successful lookup is implied.
+
+Validation: all 86 browser checks pass across desktop/mobile, covering category acknowledgment,
+HTTP 503 on reload, focus, safe unknown-condition handling, JavaScript-free shortcuts, and existing
+query recovery, showroom, accessibility, and request-state regressions. Desktop/mobile renders were
+inspected. Formatting, lint, types, and the Node build pass. No dependency or asset was added. The
+main-branch push reruns the full suite; remote CI also validates the Vercel build and dependency audit.
+SDK integration remains deferred.
+
 ## Remaining v1 milestones
 
 The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live

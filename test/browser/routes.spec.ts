@@ -146,6 +146,9 @@ test("public search preserves intent and reports unavailable inventory", async (
   await expect(search).toHaveValue("Mazda CX-30");
   await page.getByRole("link", { name: "New vehicles", exact: true }).click();
   await expect(page).toHaveURL(/\/vehicles\?condition=new/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "New vehicles will be available soon",
+  );
   await expect(page.getByRole("article")).toHaveCount(0);
 });
 
@@ -177,7 +180,64 @@ test("public search also works without JavaScript", async ({ browser }) => {
   await expect(page.getByText("We can’t search for “SUV” yet.", { exact: false })).toBeVisible();
   await page.getByRole("link", { name: "Edit your search" }).click();
   await expect(search).toHaveValue("SUV");
+  for (const label of ["Used vehicles", "New vehicles"]) {
+    await page.getByRole("link", { name: label, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      `${label} will be available soon`,
+    );
+    await page.getByRole("link", { name: "Return home", exact: true }).click();
+  }
   await context.close();
+});
+
+test("quick searches acknowledge vehicle condition without claiming availability", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/");
+  for (const condition of ["used", "new"]) {
+    const label = condition === "used" ? "Used vehicles" : "New vehicles";
+    await page.getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(`/vehicles?condition=${condition}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      `${label} will be available soon`,
+    );
+    await expect(
+      page.getByText("no availability has been checked", { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByRole("main")).toBeFocused();
+    await expect(page.getByRole("article")).toHaveCount(0);
+    const response = await page.reload();
+    expect(response?.status()).toBe(503);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      `${label} will be available soon`,
+    );
+    await page.screenshot({
+      path: testInfo.outputPath(`${condition}-unavailable.png`),
+      fullPage: true,
+    });
+    await page.getByRole("link", { name: "Return home", exact: true }).click();
+  }
+});
+
+test("unavailable search acknowledges condition and safely ignores unrecognized conditions", async ({
+  page,
+}) => {
+  await page.goto("/vehicles?condition=used&q=Mazda");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Used vehicles will be available soon",
+  );
+  await expect(page.getByText("We can’t search for “Mazda” yet.", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "Edit your search" }).click();
+  await expect(page.getByRole("searchbox", { name: "What are you looking for?" })).toHaveValue(
+    "Mazda",
+  );
+
+  await page.goto("/vehicles?condition=%3Cunknown%3E");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Vehicles will be available soon",
+  );
+  await expect(page.getByRole("main")).not.toContainText("<unknown>");
+  await expect(page.getByRole("link", { name: "Return home", exact: true })).toBeVisible();
 });
 
 test("unavailable search safely presents long and special-character queries", async ({ page }) => {
