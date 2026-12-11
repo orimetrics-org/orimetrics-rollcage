@@ -12,8 +12,10 @@ import { DOCUMENT_HEADERS } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 
 import SiteLayout from "@app/layout/SiteLayout/SiteLayout";
+import Button from "@shared/ui/Button/Button";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
 import Page from "@shared/ui/Page/Page";
+import errorStyles from "@app/routing/error.module.css";
 
 import "@theme/global.css";
 
@@ -68,7 +70,8 @@ export const ErrorBoundary: React.FC<Route.ErrorBoundaryProps> = (props) => {
 
   return (
     <Page title={content.title} description={content.description}>
-      <div>
+      <div className={errorStyles.actions}>
+        {content.canRetry && <Button onClick={() => window.location.reload()}>Try again</Button>}
         <ButtonLink to="/" variant="secondary">
           Return home
         </ButtonLink>

@@ -61,3 +61,19 @@ and mobile widths. The mechanical UI detector found no issues. The step 2 CI run
 
 Live inventory and vehicle details; dealership profiles; inquiries; appraisals and photo recovery;
 production domain onboarding; metadata and sitemap from real inventory; final release validation.
+
+## Step 4 — Request states and recovery presentation
+
+Scope: reusable loading, empty, error, refresh, accepted, and uncertain-outcome presentation;
+rate-limit-disabled retry; safe route-error recovery; and a development-only interactive state preview.
+The consuming feature will own all SDK operations. No SDK is installed or connected in this step.
+
+Acceptance: previous content is labelled during refresh, initial loading and empty/error are distinct,
+uncertain outcomes have a separate recovery action, pending/recovery actions are disabled, and preview
+routes stay out of production. Existing routing/component/accessibility checks must remain green.
+
+Status: implemented and locally verified. All 44 checks pass, including prior routing and component
+regressions, desktop/mobile accessibility, request-state transitions, and safe route-error recovery.
+Screenshots were inspected at both widths. The mechanical UI detector reported no issues, and an
+independent source/screenshot finish review found no material fixes. That review did not execute
+SDK operations or replace the browser suite. The step 3 main-branch CI run passed before this step began.

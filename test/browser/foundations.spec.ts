@@ -39,8 +39,11 @@ test("hydrates without errors or horizontal overflow", async ({ page }, testInfo
 });
 
 test("development previews are absent from the production router", async ({ request }) => {
-  const response = await request.get("/dev/components");
+  for (const path of ["/dev/components", "/dev/states", "/dev/error"]) {
+    const response = await request.get(path);
 
-  expect(response.status()).toBe(404);
-  expect(await response.text()).not.toContain("Local development only.");
+    expect(response.status()).toBe(404);
+    expect(await response.text()).not.toContain("Local development only.");
+    expect(await response.text()).not.toContain("Preview-only internal diagnostic");
+  }
 });

@@ -59,6 +59,11 @@ const ComponentPreview = (): React.JSX.Element => {
       <div className={styles.themeControl}>
         <SelectField label="Preview theme" value={theme} onChange={setTheme} options={THEMES} />
       </div>
+      <div>
+        <ButtonLink to="/dev/states" variant="secondary">
+          View request states
+        </ButtonLink>
+      </div>
       <div className={styles.columns}>
         <section className={styles.section} aria-labelledby="actions-title">
           <h2 id="actions-title">Actions</h2>
