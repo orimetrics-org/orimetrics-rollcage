@@ -155,6 +155,7 @@ test("collection and unavailable pages reflow at narrow and intermediate widths"
     });
   }
   await page.getByRole("link", { name: "Exit preview to public site", exact: true }).click();
+  await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "Our vehicles", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Vehicles will be available soon",
@@ -211,10 +212,7 @@ test("detail return links preserve all filters after reload and restore the orig
     await expect(page.getByText("Sample brand: Northline", { exact: false })).toBeVisible();
     await expect(card).toBeFocused();
     await expect(card).toBeInViewport();
-    await page.getByRole("link", { name: "View collection", exact: true }).click();
-    await expect(page).toHaveURL(
-      "/dev/showroom?q=Everyday&category=SUV&brand=Northline#collection",
-    );
+    await expect(page.getByRole("link", { name: "View collection", exact: true })).toHaveCount(0);
     await page.getByRole("link", { name: "Clear brand", exact: true }).click();
     await expect(page).toHaveURL("/dev/showroom?q=Everyday&category=SUV#collection");
     await expect(page.getByRole("article")).toHaveCount(1);
@@ -325,4 +323,69 @@ test("brand preview explains temporary changes and offers keyboard-accessible gu
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(result.violations).toEqual([]);
+});
+
+test("active category stays beside results and clears without losing other filters", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/dev/showroom?category=SUV&brand=Northline&q=Everyday#collection");
+  await expect(page.getByRole("link", { name: "View collection", exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "View vehicle: Everyday SUV", exact: true }).click();
+  await page.getByRole("link", { name: "Back to showroom", exact: true }).click();
+  await expect(page.getByText("Category: SUV", { exact: false })).toBeVisible();
+  await page.locator("#collection").screenshot({ path: testInfo.outputPath("active-filters.png") });
+  await expect(page.getByRole("link", { name: "Clear category", exact: true })).toHaveAttribute(
+    "href",
+    "/dev/showroom?brand=Northline&q=Everyday#collection",
+  );
+  await page.getByRole("link", { name: "Clear category", exact: true }).click();
+  await expect(page).toHaveURL("/dev/showroom?brand=Northline&q=Everyday#collection");
+  await expect(page.getByRole("searchbox", { name: "Search sample vehicles" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "All vehicles", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.goBack();
+  await expect(page.getByText("Category: SUV", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Sedan", exact: true }).click();
+  await expect(page).toHaveURL(/category=Sedan&brand=Northline&q=Everyday/);
+  await expect(page.getByRole("heading", { name: "No sample vehicles match" })).toBeVisible();
+  await page.getByRole("button", { name: "SUV", exact: true }).click();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByText("Sample brand: Northline", { exact: false })).toBeVisible();
+});
+
+test("branding request copies the visible instructions and confirms completion", async ({
+  page,
+  context,
+}, testInfo) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("link", { name: "How to apply your brand" }).click();
+  await page.locator("summary").filter({ hasText: "Apply your brand to the template" }).click();
+  await page.getByRole("button", { name: "Copy branding request" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Copied." })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await page.locator("blockquote").innerText(),
+  );
+  await page.locator("#customize").screenshot({ path: testInfo.outputPath("branding-guide.png") });
+});
+
+test("a blocked clipboard offers manual recovery without claiming success", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: () => Promise.reject(new DOMException("Blocked", "NotAllowedError")),
+      },
+    });
+  });
+  await page.reload();
+  await page.getByRole("link", { name: "How to apply your brand" }).click();
+  await page.locator("summary").filter({ hasText: "Apply your brand to the template" }).click();
+  await page.getByRole("button", { name: "Copy branding request" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Copy was unavailable" })).toContainText(
+    "copy it manually",
+  );
+  await expect(page.getByRole("button", { name: "Copy branding request" })).toBeEnabled();
+  await expect(page.locator("blockquote")).toContainText("Read AGENTS.md");
 });

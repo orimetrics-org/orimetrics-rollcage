@@ -469,6 +469,9 @@ Empty-result reset returns focus to search. Both showroom searches preserve cate
 its header/footer navigation stays in the sample journey. Explicit public-site exits leave the
 preview. The palette selector explains its temporary state, and an expandable local guide connects
 previewing a brand to changing site configuration and tokens. The guide stays out of public pages.
+Active category and brand labels with separate clear actions stay beside the results. The local
+collection omits its redundant self-link. The guide's Copy action uses the shared secondary button
+and a semantic live output for completion or manual recovery.
 
 ### Questions, selling steps, and buying guide
 

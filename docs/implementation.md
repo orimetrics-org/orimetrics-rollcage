@@ -193,6 +193,25 @@ and the dependency audit pass. No runtime dependency or image asset was added.
 The customization guide, source ownership guide, and design record document the preview behavior.
 The main-branch push reruns the full suite through Husky and remote CI. SDK integration remains deferred.
 
+## Step 10 — Keep filter context visible and simplify owner handoff
+
+Scope: repeat active category and brand beside the sample results, clear each independently,
+preserve other constraints when changing category, remove the showroom collection self-link, and
+add a Copy action to the branding request. Retain the explicitly requested active public search
+and its availability text. No SDK integration.
+
+Acceptance: returning to a card leaves its filter context available nearby; category changes and
+clearing preserve brand/query. Copy confirms only a successful clipboard write, with a manual
+fallback if access is unavailable. Public collection links remain intact.
+
+Validation: all 78 browser checks pass, including filter context after detail return, independent
+clearing, category switching through no matches, clipboard contents and failure recovery, and all
+previous routing, request-state, accessibility, palette, reflow, and production-exclusion checks.
+Formatting, lint, types, Node/Vercel builds pass. Desktop/mobile screenshots and mobile guide/copy
+feedback were inspected. A transition race in the previous reflow test now explicitly waits for the
+public route before clicking its navigation; an old self-link assertion follows the new behavior.
+No dependencies or assets were added. The main-branch push reruns the suite and remote CI.
+
 ## Remaining v1 milestones
 
 The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live

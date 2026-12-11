@@ -75,3 +75,7 @@ its public selling-page exit without leaking sample destinations into the featur
 VehicleCard uses a concise vehicle-specific link name and a price description; its visible content
 remains available in normal reading order. Brand links provide at least a 44px target. Local brand
 instructions use native disclosure and link to a focusable guide within the page.
+Active category/brand labels and independent clear actions remain beside the sample results;
+category changes preserve other constraints. `showCollectionLink` suppresses the showroom's
+redundant collection self-link. The local branding guide copies its visible request with explicit
+success or manual-fallback feedback; it does not persist configuration.

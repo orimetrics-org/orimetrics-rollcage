@@ -31,6 +31,7 @@ interface HomeProps extends HomeContent {
   sellHref?: string;
   sellActionLabel?: string;
   collectionHref?: string;
+  showCollectionLink?: boolean;
   quickSearches?: React.ReactNode;
   moreCollections?: React.ReactNode;
 }
@@ -55,6 +56,7 @@ const Home: React.FC<HomeProps> = ({
   sellHref = "/sell",
   sellActionLabel = "About selling your car",
   collectionHref = "/vehicles",
+  showCollectionLink = true,
   quickSearches,
   moreCollections,
 }) => (
@@ -135,9 +137,11 @@ const Home: React.FC<HomeProps> = ({
             </h2>
             <p>{collectionDescription}</p>
           </div>
-          <Link className={styles.textLink} to={collectionHref}>
-            View collection <Icon name="arrow" size={18} />
-          </Link>
+          {showCollectionLink && (
+            <Link className={styles.textLink} to={collectionHref}>
+              View collection <Icon name="arrow" size={18} />
+            </Link>
+          )}
         </div>
         {collection}
       </section>

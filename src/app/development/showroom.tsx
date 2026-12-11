@@ -70,12 +70,33 @@ const vehicles: readonly SampleVehicle[] = [
   },
 ];
 const categories = ["All vehicles", "SUV", "Hatchback", "Sedan"] as const;
+const brandingPrompt =
+  "Read AGENTS.md and docs/customization.md. Apply my supplied name, logo, photo, colors, " +
+  "and approved copy through site configuration and theme tokens. Keep samples local and " +
+  "availability messages honest. Check desktop and mobile, run the project checks, and show " +
+  "me the changes before saving.";
 
 const ShowroomRoute = (): React.JSX.Element => {
   const hydrated = useHydrated();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [theme, setTheme] = React.useState("neutral");
+  const [copyStatus, setCopyStatus] = React.useState("");
+  const [copying, setCopying] = React.useState(false);
+  const copyPrompt = async () => {
+    setCopying(true);
+    setCopyStatus("");
+    try {
+      await navigator.clipboard.writeText(brandingPrompt);
+      setCopyStatus(
+        "Copied. Paste this request into your coding assistant and add your brand assets.",
+      );
+    } catch {
+      setCopyStatus("Copy was unavailable. Select the request above and copy it manually.");
+    } finally {
+      setCopying(false);
+    }
+  };
   const search = params.get("q") ?? "";
   const brand = params.get("brand");
   const browsing = !search.trim() && !brand && !params.get("category");
@@ -122,6 +143,10 @@ const ShowroomRoute = (): React.JSX.Element => {
   withoutBrand.delete("brand");
   const clearBrandTo =
     "/dev/showroom" + (withoutBrand.size ? "?" + withoutBrand : "") + "#collection";
+  const withoutCategory = new URLSearchParams(collectionParams);
+  withoutCategory.delete("category");
+  const clearCategoryTo =
+    "/dev/showroom" + (withoutCategory.size ? "?" + withoutCategory : "") + "#collection";
   React.useEffect(() => {
     if (location.hash === "#customize") {
       document.getElementById("customize")?.focus({ preventScroll: true });
@@ -152,7 +177,6 @@ const ShowroomRoute = (): React.JSX.Element => {
           aria-pressed={category === item}
           onClick={() => {
             const next = new URLSearchParams(params);
-            next.delete("brand");
             if (item === "All vehicles") {
               next.delete("category");
             } else {
@@ -199,19 +223,34 @@ const ShowroomRoute = (): React.JSX.Element => {
             onChange={setSearch}
           />
         </div>
-        {brand && (
-          <p>
-            Sample brand: {brand} ·{" "}
-            <Link
-              to={clearBrandTo}
-              onClick={() => {
-                document.getElementById("showroom-search")?.focus({ preventScroll: true });
-              }}
-            >
-              Clear brand
-            </Link>
-          </p>
-        )}
+        <div className={styles.activeFilters}>
+          {category !== "All vehicles" && (
+            <p>
+              Category: {category} ·{" "}
+              <Link
+                to={clearCategoryTo}
+                onClick={() => {
+                  document.getElementById("showroom-search")?.focus({ preventScroll: true });
+                }}
+              >
+                Clear category
+              </Link>
+            </p>
+          )}
+          {brand && (
+            <p>
+              Sample brand: {brand} ·{" "}
+              <Link
+                to={clearBrandTo}
+                onClick={() => {
+                  document.getElementById("showroom-search")?.focus({ preventScroll: true });
+                }}
+              >
+                Clear brand
+              </Link>
+            </p>
+          )}
+        </div>
       </div>
       <output className={styles.count} aria-live="polite">
         {collectionVehicles.length} sample{" "}
@@ -326,6 +365,7 @@ const ShowroomRoute = (): React.JSX.Element => {
           sellHref={returnTo.replace("#collection", "#sell-heading")}
           sellActionLabel="View public selling page"
           collectionHref={returnTo}
+          showCollectionLink={false}
           quickSearches={quickSearches}
           moreCollections={
             browsing ? (
@@ -389,12 +429,18 @@ const ShowroomRoute = (): React.JSX.Element => {
             </li>
           </ol>
           <p>Ready-to-use request for your assistant:</p>
-          <blockquote>
-            Read AGENTS.md and docs/customization.md. Apply my supplied name, logo, photo, colors,
-            and approved copy through site configuration and theme tokens. Keep samples local and
-            availability messages honest. Check desktop and mobile, run the project checks, and show
-            me the changes before saving.
-          </blockquote>
+          <blockquote>{brandingPrompt}</blockquote>
+          <div className={styles.copyPrompt}>
+            <Button
+              variant="secondary"
+              pending={copying}
+              pendingLabel="Copying…"
+              onClick={copyPrompt}
+            >
+              Copy branding request
+            </Button>
+            <output aria-live="polite">{copyStatus}</output>
+          </div>
           <p>
             For the complete guide and undo instructions, open <code>docs/customization.md</code> in
             this repository.
