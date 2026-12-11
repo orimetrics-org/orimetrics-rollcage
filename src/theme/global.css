@@ -17,13 +17,17 @@ body {
   line-height: 1.6;
 }
 
-.welcome {
-  max-width: 72rem;
-  margin-inline: auto;
-  padding: 4rem 1.5rem;
-}
-
 h1 {
   line-height: 1.15;
   text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }

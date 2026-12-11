@@ -1,0 +1,105 @@
+import { expect, test } from "@playwright/test";
+
+import { parseEnvironment } from "@app/config/environment";
+import { routeErrorContent } from "@app/routing/errors";
+
+test("unknown pages return HTTP 404 with a safe, usable fallback", async ({ page }) => {
+  const response = await page.goto("/this-page-does-not-exist");
+
+  expect(response?.status()).toBe(404);
+  expect(response?.headers()["cache-control"]).toBe("no-store");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Return home", exact: true }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("navigation works with browser history and moves focus to content", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("link", { name: "Vehicles" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Vehicles will be available soon",
+  );
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(
+    page.getByRole("navigation").getByRole("link", { name: "Vehicles" }),
+  ).toHaveAttribute("aria-current", "page");
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your dealership");
+});
+
+test("keyboard visitors can skip navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+});
+
+test("unconnected vehicle routes report unavailable, not a false empty inventory", async ({
+  request,
+}) => {
+  for (const path of ["/vehicles", "/vehicles/sample-listing"]) {
+    const response = await request.get(path);
+
+    expect(response.status()).toBe(503);
+    expect(response.headers()["cache-control"]).toBe("no-store");
+    expect(response.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+  }
+});
+
+test("legacy links redirect only for the configured organization", async ({ request }) => {
+  const correct = await request.get("/o/example-motors/vehicles/sample-listing?utm_source=qr", {
+    maxRedirects: 0,
+  });
+  const foreign = await request.get("/o/another-company/vehicles/sample-listing", {
+    maxRedirects: 0,
+  });
+  const invalid = await request.get("/o/example-motors/vehicles/invalid%2Fslug", {
+    maxRedirects: 0,
+  });
+
+  expect(correct.status()).toBe(308);
+  expect(correct.headers().location).toBe("/vehicles/sample-listing?utm_source=qr");
+  expect(foreign.status()).toBe(404);
+  expect(await foreign.text()).toContain("Page not found");
+  expect(invalid.status()).toBe(404);
+});
+
+test("the unfinished template tells crawlers not to index it", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/plain");
+  expect(await response.text()).toBe("User-agent: *\nDisallow: /\n");
+});
+
+test("configuration accepts an optional trusted origin and rejects unsafe values", () => {
+  expect(parseEnvironment({})).toEqual({ siteOrigin: null, organizationSlug: null });
+  expect(
+    parseEnvironment({
+      SITE_URL: "https://Cars.Example.com/",
+      ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
+    }),
+  ).toEqual({ siteOrigin: "https://cars.example.com", organizationSlug: "example-motors" });
+
+  for (const siteUrl of [
+    "http://cars.example.com",
+    "https://cars.example.com/path",
+    "https://user:secret@cars.example.com",
+    "https://cars.example.com?x=1",
+    "not a URL",
+  ]) {
+    expect(() => parseEnvironment({ SITE_URL: siteUrl })).toThrow("SITE_URL");
+  }
+
+  for (const slug of ["../another", "a/b", "a%2Fb", ".", "..", "a b"]) {
+    expect(() => parseEnvironment({ ORIMETRICS_ORGANIZATION_SLUG: slug })).toThrow("public slug");
+  }
+});
+
+test("unexpected error details cannot become visitor-facing copy", () => {
+  const content = routeErrorContent(new Error("secret connection information"));
+
+  expect(content.title).toBe("We couldn't load this page");
+  expect(JSON.stringify(content)).not.toContain("secret");
+});

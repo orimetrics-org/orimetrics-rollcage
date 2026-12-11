@@ -1,0 +1,82 @@
+.site {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header,
+.footer {
+  width: min(100% - 3rem, 72rem);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-block: 1.25rem;
+}
+
+.header {
+  border-bottom: 1px solid #dedede;
+}
+
+.brand {
+  font-size: 1.125rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navigation {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.navigation a {
+  padding: 0.5rem 0.75rem;
+  text-decoration: none;
+}
+
+.navigation a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+.main {
+  flex: 1;
+  width: min(100% - 3rem, 72rem);
+  margin-inline: auto;
+  padding-block: 4rem;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.footer {
+  border-top: 1px solid #dedede;
+  font-size: 0.875rem;
+}
+
+.skipLink {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background: #202020;
+  color: #fff;
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
+.navigationStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -2,7 +2,7 @@
 
 A lightweight, brand-neutral React website template for Orimetrics dealerships.
 
-**Under development:** the current application is a coming-soon page. Live inventory, inquiries,
+**Under development:** the current application provides the site shell and unavailable vehicle pages. Live inventory, inquiries,
 and appraisal/photo submissions are planned. It does not yet connect to the SDK or send requests.
 The interface and documentation are English-only.
 
@@ -17,6 +17,15 @@ bun run dev
 
 Open the local URL printed in your terminal. The server-rendered React app uses React Router,
 plain CSS, and CSS Modules. There is no database or ERP login in this website.
+
+Edit `src/app/config/site.ts` to change the business name and home copy. Copy `.env.example` to
+`.env` only if you want to set an optional canonical domain or organization slug. A domain must be
+an HTTPS origin; leave it empty for local development. The organization slug enables matching ERP
+vehicle links. Neither setting connects the SDK. No private key or password belongs in this project.
+
+`/vehicles` and `/vehicles/:listingSlug` deliberately return HTTP 503 until SDK integration.
+Unknown pages return HTTP 404. The unfinished template sends noindex instructions and disallows
+crawling. Enabling production indexing is a later release step, after real content and canonical URLs.
 
 ## Check a change
 

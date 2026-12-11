@@ -13,7 +13,7 @@ test("serves the English page in the initial HTML", async ({ request }) => {
   expect(html).toContain('name="robots" content="noindex, nofollow"');
 });
 
-test("hydrates without errors or horizontal overflow", async ({ page }) => {
+test("hydrates without errors or horizontal overflow", async ({ page }, testInfo) => {
   const errors: string[] = [];
 
   page.on("pageerror", (error) => errors.push(error.message));
@@ -28,4 +28,5 @@ test("hydrates without errors or horizontal overflow", async ({ page }) => {
 
   expect(overflows).toBe(false);
   expect(errors).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("home.png"), fullPage: true });
 });

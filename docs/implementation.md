@@ -16,6 +16,23 @@ Status: implemented and locally verified. Four production browser checks pass ac
 mobile. Formatting, lint, types, the Node build, the Vercel adapter build, and dependency audit pass.
 The first push will run the same production checks in GitHub Actions.
 
+Remote verification: the first main-branch GitHub Actions run passed, including a frozen install,
+Node 24, Chromium, the dependency audit, and the Vercel adapter build.
+
+## Step 2 — Application foundations
+
+Scope: centralize public site copy; validate optional deployment settings; add accessible navigation,
+HTTP 404 and safe root error handling, unavailable vehicle routes, robots policy, and scoped ERP URL
+compatibility. Vehicle routes return 503 until integration, rather than inventing empty inventory.
+
+Acceptance: direct requests and client navigation work, keyboard focus follows page navigation,
+unknown pages return 404, legacy links cannot cross organization boundaries, and no error reveals
+private details. Existing production smoke checks remain green.
+
+Status: implemented and locally verified. All 20 production checks pass across desktop/mobile,
+including the original foundation checks. Desktop and mobile screenshots were visually inspected.
+CI actions were updated to their maintained Node 24 releases after the first run reported deprecation.
+
 ## Following steps
 
 2. Application foundations: site configuration, navigation, not-found handling, safe errors,

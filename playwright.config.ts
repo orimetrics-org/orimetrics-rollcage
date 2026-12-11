@@ -14,7 +14,13 @@ export default defineConfig({
   webServer: {
     command: "bun run start",
     url: "http://127.0.0.1:4173",
-    env: { PORT: "4173", HOST: "127.0.0.1", NODE_ENV: "production" },
+    env: {
+      PORT: "4173",
+      HOST: "127.0.0.1",
+      NODE_ENV: "production",
+      SITE_URL: "",
+      ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
+    },
     reuseExistingServer: false,
   },
 });
