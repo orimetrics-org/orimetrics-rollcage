@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T18:44:47.805450Z",
+  "generatedAt": "2026-12-11T19:02:49.470348Z",
   "title": "Design System: Orimetrics Rollcage",
   "extensions": {
     "colorMeta": {
@@ -283,20 +283,58 @@
           "oklch(83.57% 0.0134 83.42)",
           "oklch(95.00% 0.0037 83.42)"
         ]
+      },
+      "highlight": {
+        "role": "secondary",
+        "displayName": "Pale green inverse action",
+        "tonalRamp": [
+          "oklch(15.00% 0.0141 126.27)",
+          "oklch(26.43% 0.0310 126.27)",
+          "oklch(37.86% 0.0478 126.27)",
+          "oklch(49.29% 0.0563 126.27)",
+          "oklch(60.71% 0.0563 126.27)",
+          "oklch(72.14% 0.0478 126.27)",
+          "oklch(83.57% 0.0310 126.27)",
+          "oklch(95.00% 0.0084 126.27)"
+        ]
+      },
+      "highlight-hover": {
+        "role": "secondary",
+        "displayName": "Light green inverse hover",
+        "tonalRamp": [
+          "oklch(15.00% 0.0075 127.89)",
+          "oklch(26.43% 0.0164 127.89)",
+          "oklch(37.86% 0.0254 127.89)",
+          "oklch(49.29% 0.0298 127.89)",
+          "oklch(60.71% 0.0298 127.89)",
+          "oklch(72.14% 0.0254 127.89)",
+          "oklch(83.57% 0.0164 127.89)",
+          "oklch(95.00% 0.0045 127.89)"
+        ]
+      },
+      "on-highlight": {
+        "role": "secondary",
+        "displayName": "Deep forest highlight text",
+        "tonalRamp": [
+          "oklch(15.00% 0.0048 160.87)",
+          "oklch(26.43% 0.0105 160.87)",
+          "oklch(37.86% 0.0162 160.87)",
+          "oklch(49.29% 0.0190 160.87)",
+          "oklch(60.71% 0.0190 160.87)",
+          "oklch(72.14% 0.0162 160.87)",
+          "oklch(83.57% 0.0105 160.87)",
+          "oklch(95.00% 0.0029 160.87)"
+        ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Desktop home hero."
-      },
-      "display-tablet": {
-        "displayName": "Display tablet",
-        "purpose": "Home hero at widths up to 56rem."
+        "purpose": "Bold uppercase photographic-hero headline with explicit line breaks and balanced wrapping."
       },
       "display-mobile": {
         "displayName": "Display mobile",
-        "purpose": "Home hero at widths up to 38rem."
+        "purpose": "Hero headline at a maximum viewport width of 38rem."
       },
       "headline": {
         "displayName": "Headline",
@@ -328,7 +366,7 @@
       },
       "introduction": {
         "displayName": "Introduction",
-        "purpose": "Relaxed home introduction."
+        "purpose": "Hero introduction over photography, constrained to 47ch."
       },
       "description": {
         "displayName": "Description",
@@ -337,10 +375,6 @@
       "section-description": {
         "displayName": "Section description",
         "purpose": "Section and selling-callout support copy."
-      },
-      "callout-note": {
-        "displayName": "Callout note",
-        "purpose": "Larger supporting statement in the inverse callout."
       },
       "label": {
         "displayName": "Label",
@@ -381,6 +415,18 @@
       "brand": {
         "displayName": "Brand",
         "purpose": "Configured dealership name."
+      },
+      "introduction-mobile": {
+        "displayName": "Introduction mobile",
+        "purpose": "Smaller hero introduction at a maximum viewport width of 38rem."
+      },
+      "title-step": {
+        "displayName": "Step and guide title",
+        "purpose": "Compact bold headings in numbered selling steps and the buying guide."
+      },
+      "title-brand-browse": {
+        "displayName": "Fictional-brand browsing title",
+        "purpose": "Fluid bold links in the local showroom’s divided fictional-brand row."
       }
     },
     "shadows": [],
@@ -408,10 +454,6 @@
       {
         "name": "mobile-navigation-and-stacked-layout-max",
         "value": "56rem"
-      },
-      {
-        "name": "wide-hero-min",
-        "value": "90rem"
       }
     ]
   },
@@ -423,6 +465,14 @@
       "description": "Native action button; pending uses disabled, aria-busy, and a replacement label. ButtonLink shares this treatment for navigation.",
       "html": "<button class=\"ds-button-primary\" type=\"button\">Primary action</button>",
       "css": ".ds-button-primary { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-2); min-height: var(--control-height); max-width: 100%; padding: 0.8rem 1.25rem; border: 1px solid transparent; border-radius: var(--radius-control); font-family: var(--font-body); font-size: inherit; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--motion-duration) var(--ease-out); background: var(--color-accent); color: var(--color-on-accent); } .ds-button-primary:hover:not(:disabled) { background: var(--color-accent-hover); } .ds-button-primary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-button-primary:disabled { cursor: not-allowed; opacity: 0.55; } .ds-button-primary[aria-busy=\"true\"] { cursor: progress; }"
+    },
+    {
+      "name": "Inverse action",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "Shared primary-button treatment mapped to highlight roles for navigation actions on the dark header and selling section.",
+      "html": "<div class=\"ds-inverse-region\"><a class=\"ds-button-inverse\" href=\"/vehicles\">Explore vehicles</a></div>",
+      "css": ".ds-inverse-region { padding: var(--space-6); background: var(--color-inverse); color: var(--color-on-inverse); } .ds-button-inverse { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-2); min-height: var(--control-height); max-width: 100%; padding: 0.8rem 1.25rem; border: 1px solid transparent; border-radius: var(--radius-control); font-family: var(--font-body); font-size: inherit; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--motion-duration) var(--ease-out); background: var(--color-highlight); color: var(--color-on-highlight); } .ds-button-inverse:hover:not(:disabled) { background: var(--color-highlight-hover); } .ds-button-inverse:focus-visible { outline: 2px solid var(--color-on-inverse); outline-offset: 4px; } .ds-button-inverse:disabled { cursor: not-allowed; opacity: 0.55; } .ds-button-inverse[aria-busy=\"true\"] { cursor: progress; }"
     },
     {
       "name": "Secondary button",
@@ -441,6 +491,14 @@
       "css": ".ds-field { display: grid; gap: var(--space-2); min-width: 0; font-family: var(--font-body); color: var(--color-text); line-height: 1.6; } .ds-field-label { font-weight: 600; } .ds-field-hint, .ds-field-required { color: var(--color-muted); font-size: 0.875rem; font-weight: 400; } .ds-field-hint, .ds-field-error { margin: 0; max-width: var(--text-width); overflow-wrap: anywhere; } .ds-field-control { display: block; width: 100%; min-width: 0; min-height: var(--control-height); padding: 0.625rem var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); color: var(--color-text); background: var(--color-background); font: inherit; line-height: 1.5; caret-color: var(--color-accent); } .ds-field-control::placeholder { color: var(--color-muted); opacity: 1; } .ds-field-control:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-field-control[aria-invalid=\"true\"] { border-color: var(--color-error); } .ds-field-control:disabled { color: var(--color-muted); background: var(--color-surface); cursor: not-allowed; } .ds-field-error { color: var(--color-error); font-size: 0.875rem; } textarea.ds-field-control { min-height: 8rem; resize: vertical; }"
     },
     {
+      "name": "Hero search",
+      "kind": "input",
+      "refersTo": "hero-search-field",
+      "description": "Visible label and native GET search on an inverse hero region. Public search reaches unavailable inventory; the local showroom uses its own URL-backed samples.",
+      "html": "<div class=\"ds-search-region\"><search aria-label=\"Vehicle search\"><form class=\"ds-hero-search\" method=\"get\" action=\"/vehicles\"><label for=\"ds-home-search\">What are you looking for?</label><div class=\"ds-search-control\"><input id=\"ds-home-search\" name=\"q\" type=\"search\" placeholder=\"Search by make or model\" maxlength=\"120\" /><button type=\"submit\" aria-label=\"Search vehicles\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" /><path d=\"m16 16 5 5\" /></svg><span>Search</span></button></div></form></search><p class=\"ds-availability\">Our new website is coming soon.</p></div>",
+      "css": ".ds-search-region { padding: var(--space-6); background: var(--color-inverse); color: var(--color-on-inverse); font-family: var(--font-body); line-height: 1.6; } .ds-hero-search label { display: block; margin-bottom: var(--space-2); font-size: 0.875rem; font-weight: 600; } .ds-search-control { display: flex; gap: var(--space-2); } .ds-search-control input { min-width: 0; width: 100%; min-height: 3.5rem; padding: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); background: var(--color-background); color: var(--color-text); font: inherit; caret-color: var(--color-accent); } .ds-search-control input::placeholder { color: var(--color-muted); opacity: 1; } .ds-search-control button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: var(--space-6); border: 1px solid transparent; border-radius: var(--radius-control); background: var(--color-highlight); color: var(--color-on-highlight); font: inherit; font-weight: 750; cursor: pointer; transition: background-color var(--motion-duration) var(--ease-out); } .ds-search-control button:hover { background: var(--color-highlight-hover); } .ds-search-control :focus-visible { outline: 2px solid var(--color-on-inverse); outline-offset: 4px; } .ds-availability { margin: var(--space-6) 0 0; color: var(--color-inverse-muted); font-size: 0.75rem; } @media (max-width: 38rem) { .ds-search-control button { padding-inline: var(--space-4); } .ds-search-control button span { display: none; } }"
+    },
+    {
       "name": "Checkbox",
       "kind": "input",
       "refersTo": "checkbox",
@@ -452,9 +510,9 @@
       "name": "Main navigation",
       "kind": "nav",
       "refersTo": "nav-link",
-      "description": "Desktop navigation and its expanded mobile state. The application uses an aria-expanded menu button, closes on link choice, and restores toggle focus on Escape.",
-      "html": "<nav class=\"ds-navigation\" data-open=\"true\" aria-label=\"Main navigation\"><a href=\"/\" aria-current=\"page\">Home</a><a href=\"/vehicles\">Vehicles</a><a href=\"/sell\">Sell your car</a></nav>",
-      "css": ".ds-navigation { display: flex; align-items: center; gap: var(--space-8); font-family: var(--font-body); line-height: 1.6; } .ds-navigation a { display: flex; min-height: 3rem; align-items: center; font-size: 0.875rem; font-weight: 600; text-decoration: none; color: var(--color-muted); } .ds-navigation a:hover, .ds-navigation a[aria-current=\"page\"] { color: var(--color-text); text-decoration: underline; text-underline-offset: 0.6em; } .ds-navigation a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } @media (max-width: 56rem) { .ds-navigation { display: none; width: 100%; padding-top: var(--space-4); padding-bottom: var(--space-2); gap: var(--space-2); } .ds-navigation[data-open=\"true\"] { display: grid; } .ds-navigation a { padding-inline: var(--space-4); } .ds-navigation a[aria-current=\"page\"] { background: var(--color-surface); text-decoration: none; border-radius: var(--radius-control); } }"
+      "description": "Inverse header navigation and its expanded mobile state. The application uses an aria-expanded menu button, closes on link choice, and restores toggle focus on Escape.",
+      "html": "<div class=\"ds-header\"><nav class=\"ds-navigation\" data-open=\"true\" aria-label=\"Main navigation\"><a href=\"/\" aria-current=\"page\">Home</a><a href=\"/vehicles\">Vehicles</a><a href=\"/sell\">Sell your car</a></nav></div>",
+      "css": ".ds-header { background: var(--color-inverse); color: var(--color-on-inverse); padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--color-inverse-border); } .ds-navigation { display: flex; align-items: center; gap: var(--space-8); font-family: var(--font-body); line-height: 1.6; } .ds-navigation a { display: flex; min-height: 3rem; align-items: center; font-size: 0.875rem; font-weight: 600; text-decoration: none; color: var(--color-inverse-muted); } .ds-navigation a:hover, .ds-navigation a[aria-current=\"page\"] { color: var(--color-on-inverse); text-decoration: underline; text-underline-offset: 0.6em; } .ds-navigation a:focus-visible { outline: 2px solid var(--color-on-inverse); outline-offset: 4px; } @media (max-width: 56rem) { .ds-navigation { display: none; width: 100%; padding-top: var(--space-4); padding-bottom: var(--space-2); gap: var(--space-2); } .ds-navigation[data-open=\"true\"] { display: grid; } .ds-navigation a { padding-inline: var(--space-4); } .ds-navigation a[aria-current=\"page\"] { background: var(--color-inverse-border); text-decoration: none; border-radius: var(--radius-control); } }"
     },
     {
       "name": "Notice",
@@ -476,9 +534,9 @@
       "name": "Category chip",
       "kind": "chip",
       "refersTo": "filter-chip",
-      "description": "Local showroom filter button. Selection is exposed through aria-pressed and uses the brand accent.",
-      "html": "<div class=\"ds-categories\" aria-label=\"Vehicle categories\"><button type=\"button\" aria-pressed=\"true\">All vehicles</button><button type=\"button\" aria-pressed=\"false\">SUV</button></div>",
-      "css": ".ds-categories { display: flex; flex-wrap: wrap; gap: var(--space-2); font-family: var(--font-body); line-height: 1.6; } .ds-categories button { padding: 0.6rem 1rem; min-height: 2.75rem; border: 1px solid var(--color-border); border-radius: 2rem; background: transparent; color: var(--color-muted); font: inherit; font-size: 0.8125rem; cursor: pointer; } .ds-categories button[aria-pressed=\"true\"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); } .ds-categories button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }"
+      "description": "Local showroom category button with shared control corners and a labelled fieldset. Selection is exposed through aria-pressed and uses the brand accent.",
+      "html": "<fieldset class=\"ds-categories\"><legend class=\"ds-visually-hidden\">Sample vehicle category</legend><button type=\"button\" aria-pressed=\"true\">All vehicles</button><button type=\"button\" aria-pressed=\"false\">SUV</button></fieldset>",
+      "css": ".ds-categories { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-family: var(--font-body); line-height: 1.6; } .ds-categories button { padding: 0.6rem 1rem; min-height: 2.75rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-control); background: transparent; color: var(--color-muted); font: inherit; font-size: 0.8125rem; cursor: pointer; } .ds-categories button[aria-pressed=\"true\"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); } .ds-categories button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }"
     },
     {
       "name": "Vehicle card",
@@ -499,12 +557,12 @@
   ],
   "narrative": {
     "northStar": "Brand neutral, lightweight, and easy to customize",
-    "overview": "The template gives a dealership a polished, image-led starting point. Warm white surfaces,\nforest actions, generous whitespace, and Manrope typography create a calm browsing hierarchy.\nLarge vehicle imagery carries the visual weight; restrained borders and clear controls keep the\ninterface familiar. The default palette is replaceable, not a customer brand commitment.\n\nKeep shared visual decisions in `src/theme/tokens.css`, component rules in their colocated CSS\nModules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.\nThe public home explains that the collection and appraisal service are coming soon. Sample\nvehicles, prices, search, filters, and vehicle details are confined to the labelled local showroom.",
+    "overview": "The template gives a dealership an Autaris-inspired, image-led starting point. A full-width\nphotographic hero, bold uppercase Manrope, a dark header, and clear search controls establish\nthe browsing hierarchy. Warm white content regions use a compact section rhythm, fine rules,\nand familiar controls. Forest is the replaceable default palette, not a customer brand commitment.\n\nKeep shared visual decisions in `src/theme/tokens.css`, component rules in their colocated CSS\nModules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.\nThe public home explains that the collection and appraisal service are coming soon. Its native\nGET search and quick links lead to the honest unavailable routes. Sample vehicles, prices,\nworking filters, used and new collections, fictional brands, and details belong only in the\nlabelled local showroom.",
     "keyCharacteristics": [
-      "Warm white and forest surfaces, with independent semantic feedback colors.",
-      "Self-hosted Manrope, fluid headings, and compact supporting information.",
-      "Image-led layouts, softly rounded media and cards, and a substantial dark footer.",
-      "Native controls, a collapsible mobile navigation, visible focus, and honest status feedback."
+      "Warm white and forest surfaces, with highlight actions on dark regions and independent feedback colors.",
+      "Self-hosted Manrope, a bold uppercase hero, fluid headings, and compact supporting information.",
+      "A full-width photograph, a quick-search strip, numbered selling steps, and a divided buying guide.",
+      "Native GET search, a collapsible mobile navigation, visible focus, and honest status feedback."
     ],
     "rules": [
       {
@@ -531,7 +589,7 @@
       "Do keep illustrative imagery and local sample vehicles clearly distinguished from available inventory."
     ],
     "donts": [
-      "Don't treat the blue showroom or alternate component preview as the default customer identity.",
+      "Don't treat Midnight blue, Autaris colors, or the alternate component preview as the default customer identity.",
       "Don't add invented stock, prices, testimonials, contact details, or business claims to public pages.",
       "Don't turn preview outcomes or an unconfirmed request into a claim of a successful live operation."
     ]

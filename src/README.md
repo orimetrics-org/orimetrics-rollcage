@@ -41,6 +41,13 @@ header/footer logo paths, hero imagery, and main marketing copy. The local `/dev
 fixtures, filters, sample details, and a temporary palette; it is excluded from the production router.
 The public routes remain unavailable until SDK integration. Keep future live data in route loaders.
 
+Home and the showroom use the full-width shell variant; other routes retain their contained layout.
+Home owns the photographic/search hero, quick-search strip, selling steps, buying guidance, and FAQ.
+Its collection, quickSearches, and moreCollections props are deliberate composition slots. Public
+search uses GET `/vehicles?q=...`; its unavailable response remains HTTP 503. The showroom searches
+locally with URL-based query/category/brand state and a separate new-vehicle collection. It demonstrates
+three palettes, including Autaris colors; all preview overrides reset on unmount.
+
 ## Request presentation
 
 Notice and EmptyState render semantic feedback. RequestBoundary distinguishes initial loading,

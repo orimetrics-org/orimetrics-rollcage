@@ -53,3 +53,13 @@ Do not add future features merely because they are in the v1 roadmap.
 
 SDK registry publication, the template's reuse license, and a production organization/domain need
 to be resolved before a customer release. The website registration flow currently needs an operator.
+
+## Autaris layout and client migration
+
+The template follows the existing Autaris public homepage hierarchy more closely: dark navigation,
+full-width photographic search hero, quick searches, collection sections, brand browsing, selling
+steps, buying guidance, and FAQ. Brand colors and identity stay configurable. The local showroom
+includes an Autaris color preview and sample used/new collections; the public site remains honest
+about unavailable inventory. The intended first client migration is from the Autaris PoC to
+Orimetrics. That migration still requires SDK integration, verified client content, legacy URL/QR
+compatibility, and a separately authorized production cutover. See docs/autaris-migration.md.

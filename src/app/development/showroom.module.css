@@ -5,7 +5,8 @@
   flex-wrap: wrap;
   align-items: center;
   padding: var(--space-4) var(--space-6);
-  margin-bottom: var(--space-12);
+  width: min(100% - var(--page-gutter) * 2, var(--content-width));
+  margin: var(--space-4) auto;
   border: 1px dashed var(--color-control-border);
   border-radius: var(--radius-control);
   font-size: 0.75rem;
@@ -56,8 +57,8 @@
 .categories button {
   padding: 0.6rem 1rem;
   min-height: 2.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 2rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-muted);
   font-size: 0.8125rem;
@@ -88,6 +89,10 @@
   align-items: center;
   font-size: 0.875rem;
   margin-bottom: var(--space-6);
+}
+.detail {
+  width: min(100% - var(--page-gutter) * 2, var(--content-width));
+  margin: var(--space-12) auto;
 }
 .detailGrid {
   display: grid;
@@ -142,8 +147,9 @@
   margin-block: var(--space-6);
 }
 .brandCheck {
-  padding-block: var(--space-16);
-  margin-top: var(--space-16);
+  width: min(100% - var(--page-gutter) * 2, var(--content-width));
+  margin-inline: auto;
+  padding-block: var(--space-12);
   border-top: 1px solid var(--color-border);
 }
 .brandCheck p {
@@ -156,6 +162,9 @@
   --color-inverse: #142138;
   --color-inverse-muted: #c4cede;
   --color-inverse-border: #495770;
+  --color-highlight: #d4e1f7;
+  --color-highlight-hover: #e4ecfb;
+  --color-on-highlight: #142138;
 }
 @media (max-width: 56rem) {
   .grid {
@@ -174,6 +183,65 @@
   }
   .preview {
     padding: var(--space-4);
-    margin-bottom: var(--space-8);
+  }
+}
+
+.sectionHeading {
+  margin-bottom: var(--space-8);
+}
+.sectionHeading p {
+  color: var(--color-muted);
+  margin-top: var(--space-3);
+  font-size: 0.9375rem;
+}
+.brandLinks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--color-border);
+}
+.brandLinks a {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-8);
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
+  font-weight: 750;
+  text-decoration: none;
+}
+.brandLinks a + a {
+  border-left: 1px solid var(--color-border);
+}
+.brandLinks a:hover {
+  background: var(--color-surface);
+}
+:global(:root[data-showroom-theme="autaris"]) {
+  --color-accent: #a7440b;
+  --color-accent-hover: #873507;
+  --color-on-accent: #ffffff;
+  --color-background: #fffdf8;
+  --color-surface: #f0e7d2;
+  --color-text: #1c1b1a;
+  --color-muted: #635e55;
+  --color-border: #ded6c6;
+  --color-control-border: #827b6e;
+  --color-inverse: #1c1b1a;
+  --color-on-inverse: #fffdf8;
+  --color-inverse-muted: #d0c8b8;
+  --color-inverse-border: #555047;
+  --color-highlight: #ec6c1c;
+  --color-highlight-hover: #f5823d;
+  --color-on-highlight: #1c1b1a;
+}
+@media (max-width: 38rem) {
+  .brandLinks {
+    grid-template-columns: 1fr;
+  }
+  .brandLinks a {
+    padding: var(--space-6) 0;
+  }
+  .brandLinks a + a {
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
   }
 }

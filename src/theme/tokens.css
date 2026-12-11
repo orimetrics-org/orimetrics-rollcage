@@ -18,6 +18,9 @@
   --color-on-inverse: #f8faf6;
   --color-inverse-muted: #c0c9c2;
   --color-inverse-border: #47534a;
+  --color-highlight: #d3e4bc;
+  --color-highlight-hover: #e4eed9;
+  --color-on-highlight: #1c2721;
   --color-error: #962b25;
   --color-error-surface: #fff2f0;
   --color-success: #245e3b;

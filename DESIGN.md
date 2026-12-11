@@ -1,6 +1,6 @@
 ---
 name: Orimetrics Rollcage
-description: A polished, brand-neutral dealership template with image-led browsing and familiar controls.
+description: A brand-neutral dealership template with an Autaris-inspired photographic hero and familiar browsing controls.
 colors:
   accent: "#283e36"
   accent-hover: "#192b24"
@@ -16,6 +16,9 @@ colors:
   on-inverse: "#f8faf6"
   inverse-muted: "#c0c9c2"
   inverse-border: "#47534a"
+  highlight: "#d3e4bc"
+  highlight-hover: "#e4eed9"
+  on-highlight: "#1c2721"
   error: "#962b25"
   error-surface: "#fff2f0"
   success: "#245e3b"
@@ -26,20 +29,14 @@ typography:
   display:
     fontFamily: '"Manrope", system-ui, sans-serif'
     fontSize: clamp(2.5rem, 4.4vw, 4.25rem)
-    fontWeight: 550
-    lineHeight: 1.08
-    letterSpacing: -0.04em
-  display-tablet:
-    fontFamily: '"Manrope", system-ui, sans-serif'
-    fontSize: clamp(2.75rem, 7vw, 4.25rem)
-    fontWeight: 550
-    lineHeight: 1.08
+    fontWeight: 800
+    lineHeight: 1.06
     letterSpacing: -0.04em
   display-mobile:
     fontFamily: '"Manrope", system-ui, sans-serif'
-    fontSize: clamp(2.25rem, 9.8vw, 3.25rem)
-    fontWeight: 550
-    lineHeight: 1.08
+    fontSize: clamp(2.15rem, 8.8vw, 3.25rem)
+    fontWeight: 800
+    lineHeight: 1.06
     letterSpacing: -0.04em
   headline:
     fontFamily: '"Manrope", system-ui, sans-serif'
@@ -69,28 +66,36 @@ typography:
     fontFamily: '"Manrope", system-ui, sans-serif'
     fontSize: clamp(2rem, 3.2vw, 3rem)
     fontWeight: 600
-    lineHeight: 1.2
+    lineHeight: 1.15
     letterSpacing: -0.025em
   title-card:
     fontFamily: '"Manrope", system-ui, sans-serif'
     fontSize: 1.125rem
     fontWeight: 650
     lineHeight: 1.15
+  title-step:
+    fontSize: 1rem
+    fontWeight: 750
+    lineHeight: 1.4
+  title-brand-browse:
+    fontSize: clamp(1rem, 2.2vw, 1.5rem)
+    fontWeight: 750
+    lineHeight: 1.6
   body:
     fontFamily: '"Manrope", system-ui, sans-serif'
     lineHeight: 1.6
   introduction:
     fontSize: 1.0625rem
-    lineHeight: 1.8
+    lineHeight: 1.75
+  introduction-mobile:
+    fontSize: 1rem
+    lineHeight: 1.75
   description:
     fontSize: 1.125rem
     lineHeight: 1.6
   section-description:
     fontSize: 0.9375rem
     lineHeight: 1.6
-  callout-note:
-    fontSize: 1.25rem
-    lineHeight: 1.5
   label:
     fontWeight: 600
   navigation:
@@ -132,7 +137,6 @@ typography:
 rounded:
   control: 0.375rem
   surface: 1rem
-  filter-pill: 2rem
   loading-bar: 0.25rem
 spacing:
   "1": 0.25rem
@@ -153,6 +157,14 @@ components:
     padding: 0.8rem 1.25rem
   button-primary-hover:
     backgroundColor: "{colors.accent-hover}"
+  button-inverse:
+    backgroundColor: "{colors.highlight}"
+    textColor: "{colors.on-highlight}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    padding: 0.8rem 1.25rem
+  button-inverse-hover:
+    backgroundColor: "{colors.highlight-hover}"
   button-secondary:
     backgroundColor: "{colors.background}"
     textColor: "{colors.text}"
@@ -166,10 +178,15 @@ components:
     textColor: "{colors.text}"
     rounded: "{rounded.control}"
     padding: 0.625rem 0.75rem
+  hero-search-field:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.control}"
+    padding: 1rem
   checkbox:
     size: 1.125rem
   nav-link:
-    textColor: "{colors.muted}"
+    textColor: "{colors.inverse-muted}"
     typography: "{typography.navigation}"
     height: 3rem
   notice-info:
@@ -199,11 +216,11 @@ components:
     height: 1rem
     rounded: "{rounded.loading-bar}"
   nav-link-current:
-    textColor: "{colors.text}"
+    textColor: "{colors.on-inverse}"
   filter-chip:
     textColor: "{colors.muted}"
     typography: "{typography.compact-label}"
-    rounded: "{rounded.filter-pill}"
+    rounded: "{rounded.control}"
     padding: 0.6rem 1rem
   filter-chip-selected:
     backgroundColor: "{colors.accent}"
@@ -228,8 +245,8 @@ components:
   inverse-callout:
     backgroundColor: "{colors.inverse}"
     textColor: "{colors.on-inverse}"
-    rounded: "{rounded.surface}"
-    padding: clamp(2rem, 5vw, 4rem)
+  inverse-callout-column:
+    padding: clamp(1.5rem, 4vw, 3rem)
   faq-summary:
     textColor: "{colors.text}"
     typography: "{typography.question}"
@@ -242,22 +259,24 @@ components:
 
 **Creative North Star: "Brand neutral, lightweight, and easy to customize"**
 
-The template gives a dealership a polished, image-led starting point. Warm white surfaces,
-forest actions, generous whitespace, and Manrope typography create a calm browsing hierarchy.
-Large vehicle imagery carries the visual weight; restrained borders and clear controls keep the
-interface familiar. The default palette is replaceable, not a customer brand commitment.
+The template gives a dealership an Autaris-inspired, image-led starting point. A full-width
+photographic hero, bold uppercase Manrope, a dark header, and clear search controls establish
+the browsing hierarchy. Warm white content regions use a compact section rhythm, fine rules,
+and familiar controls. Forest is the replaceable default palette, not a customer brand commitment.
 
 Keep shared visual decisions in `src/theme/tokens.css`, component rules in their colocated CSS
 Modules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.
-The public home explains that the collection and appraisal service are coming soon. Sample
-vehicles, prices, search, filters, and vehicle details are confined to the labelled local showroom.
+The public home explains that the collection and appraisal service are coming soon. Its native
+GET search and quick links lead to the honest unavailable routes. Sample vehicles, prices,
+working filters, used and new collections, fictional brands, and details belong only in the
+labelled local showroom.
 
 **Key Characteristics:**
 
-- Warm white and forest surfaces, with independent semantic feedback colors.
-- Self-hosted Manrope, fluid headings, and compact supporting information.
-- Image-led layouts, softly rounded media and cards, and a substantial dark footer.
-- Native controls, a collapsible mobile navigation, visible focus, and honest status feedback.
+- Warm white and forest surfaces, with highlight actions on dark regions and independent feedback colors.
+- Self-hosted Manrope, a bold uppercase hero, fluid headings, and compact supporting information.
+- A full-width photograph, a quick-search strip, numbered selling steps, and a divided buying guide.
+- Native GET search, a collapsible mobile navigation, visible focus, and honest status feedback.
 
 ## Colors
 
@@ -267,6 +286,12 @@ Forest `accent` and deeper `accent-hover` distinguish primary actions; `on-accen
 text. The accent also colors text selection, native checkboxes, caret, and selected showroom
 filters. `focus` resolves to the accent in the default theme.
 
+### Secondary
+
+Pale green `highlight` and lighter `highlight-hover` make actions legible on inverse surfaces;
+`on-highlight` supplies their dark text. The header action, hero search, and selling action use
+this coordinated trio. The selling section also uses `highlight` for its top rule and step numbers.
+
 ### Neutral
 
 Warm white `background` holds the page, cards, and fields. Pale green-grey `surface` distinguishes
@@ -274,9 +299,9 @@ unavailable inventory, image fallbacks, neutral notices, and disabled fields. `t
 ink; `muted` supports descriptions and hints. `border` separates regions; the stronger
 `control-border` outlines interactive fields.
 
-Deep `inverse` anchors the selling callout and footer. Pair it with `on-inverse` for prominent
-copy, `inverse-muted` for supporting copy, and `inverse-border` for internal dividers. These
-surfaces use the light foreground as their focus outline.
+Deep `inverse` anchors the header, photographic hero, selling section, and footer. Pair it with
+`on-inverse` for prominent copy, `inverse-muted` for supporting copy, and `inverse-border` for
+internal dividers. These surfaces use the light foreground as their focus outline.
 
 Error, success, and warning each retain their existing readable text and pale-surface pair.
 These are semantic feedback roles, not secondary brand accents. Pair color with an explanation.
@@ -284,9 +309,11 @@ These are semantic feedback roles, not secondary brand accents. Pair color with 
 **The Semantic Tokens Rule.** Customize shared roles in `src/theme/tokens.css`; keep action,
 hover, text, and focus contrast readable together.
 
-The blue showroom theme and the alternate type and corner treatment in the component preview
-are local customization demonstrations. They are not default brand tokens. Sidecar tonal ramps
-are generated panel swatches, not additional application tokens.
+The showroom offers Forest, Midnight blue, and Autaris colors on the same layout. Midnight blue
+changes the action, inverse, and highlight roles; Autaris colors pair warm cream surfaces with
+charcoal regions, dark orange actions, and bright orange highlights. These and the alternate type
+and corner treatment in the component preview are local customization demonstrations, not default
+brand tokens. Sidecar tonal ramps are generated panel swatches, not additional application tokens.
 
 ## Typography
 
@@ -294,14 +321,16 @@ are generated panel swatches, not additional application tokens.
 The local variable font supports weights (200–800), uses `font-display: swap`, and serves Latin
 text. Native controls inherit the body font. Body size follows the browser default.
 
-- **Display:** the home hero uses a medium-weight, tightly tracked heading with explicit line
-  breaks. The tablet and mobile roles apply at the layout breakpoints below.
+- **Display:** the home hero uses bold, tightly tracked uppercase text with explicit line breaks
+  and balanced wrapping. Its smaller display role applies at the mobile breakpoint below.
 - **Headline:** ordinary page headings retain the general fluid `h1` role. Unavailable pages
   use the lighter `headline-unavailable` role; local vehicle details use `headline-detail`.
 - **Title:** section headings use the fluid `title` role. The inverse callout uses its larger
-  `title-callout` role; vehicle cards and inventory feedback use `title-card`.
+  `title-callout` role; vehicle cards and inventory feedback use `title-card`. Selling steps and
+  buying-guide items use the compact bold `title-step` role; fictional-brand links use the fluid
+  `title-brand-browse` role.
 - **Body and description:** paragraphs retain a maximum width of (65ch). The hero introduction
-  uses a relaxed line height and (36ch) width, expanding to (46ch) on tablet. Page descriptions
+  uses a relaxed line height and (47ch) width, with a smaller size on mobile. Page descriptions
   use `description`; section and callout support text use `section-description`.
 - **Labels and support:** `label` supplies semibold field and button text; button line height
   is (1.4). Navigation uses its compact role. Questions use `question`; hints, errors, and footer
@@ -312,46 +341,56 @@ text. Native controls inherit the body font. Body size follows the browser defau
 - **Prices:** card and local detail prices use `price` and `detail-price` with tabular numerals.
 - **Brand:** a compact bold name accompanies either a configured logo or an outlined monogram.
 
-Headings balance lines except the deliberately line-broken hero. Headings and paragraphs wrap
+Headings balance lines, including the deliberately line-broken hero. Headings and paragraphs wrap
 long content. Keep interface copy English-only.
 
 ## Layout
 
-Header, main, and footer share a centered maximum width of (80rem). Side gutters use
-`clamp(1rem, 4vw, 2rem)`. The flex-column shell fills at least (100svh); main content grows to keep
-the footer below short pages. Main vertical padding uses `clamp(2rem, 5vw, 4rem)`. The desktop
-header is at least (5.5rem) high; the mobile header is at least (4.75rem).
+The header and footer contents, home content, and ordinary pages share a centered maximum
+width of (80rem), with side gutters of `clamp(1rem, 4vw, 2rem)`. The flex-column shell fills at
+least (100svh); main content grows to keep the footer below short pages. Ordinary pages retain
+`clamp(2rem, 5vw, 4rem)` main padding. Only home and the development showroom use a full-width
+main without that padding, then restore the shared container inside each region. In production,
+`/dev/showroom` remains a contained 404 page. The desktop header is at least (5rem) high; the
+mobile header is at least (4.75rem).
 
-The home uses wide section spacing (`clamp(4rem, 7vw, 7rem)`). The desktop hero divides into
-(0.9fr / 1.1fr) text and image columns. Its image is (31rem) high, growing to (33rem) from (90rem).
-The selling callout uses (1.2fr / 0.8fr); the FAQ uses (0.8fr / 1.2fr). Footer content groups the
-brand and two link columns above a separated bottom row.
+The hero photograph covers its full region and crops at (center 58%). Its copy sits over the
+image in a column up to (40rem), with `clamp(3rem, 6vw, 6rem)` vertical padding. A labelled
+search row, two navigation actions, and the availability note follow the heading. The quick-search
+strip sits directly below, with wrapping controls and (1.5rem) vertical padding. Subsequent home
+content uses (4rem) section gaps and vertical padding. The selling section has two equal columns;
+the buying guide has three divided columns; the FAQ uses (0.8fr / 1.2fr). Footer content groups
+the brand and two link columns above a separated bottom row.
 
-At a maximum width of (56rem), the hero, FAQ, and local vehicle detail become single-column;
-the header uses a menu toggle, and the footer groups stack. The hero image switches to its
-(1.5) aspect ratio. At (38rem), the selling callout stacks and its internal divider becomes
-horizontal. The hero display has separate tablet and mobile size roles rather than one
-unbounded scale.
+At a maximum width of (56rem), hero copy narrows to (35rem), the photo overlay becomes uniform,
+the FAQ and local vehicle detail become single-column, the header uses a menu toggle, and footer
+groups stack. At (38rem), selling, buying-guide, and fictional-brand rows stack, with vertical
+dividers replaced by horizontal ones. The hero uses its mobile display and introduction roles;
+the search button keeps its accessible name while showing only its icon.
 
 The local showroom grid uses three columns, two at (56rem), and one at (38rem); its search fills
-the available width at the smallest breakpoint. Shared fields retain `space-2` internal gaps,
-pages use `space-8`, and cards use `space-6` padding. The separate component demonstration
-switches to one column at (48rem); that breakpoint does not define the public shell.
+the available width at the smallest breakpoint. The unfiltered showroom separates used vehicles
+from new vehicles and follows them with fictional-brand links. Search, category, or brand
+selection shows matching samples together. Shared fields retain `space-2` internal gaps, pages
+use `space-8`, and cards use `space-6` padding. The separate component demonstration switches to
+one column at (48rem); that breakpoint does not define the public shell.
 
 ## Elevation & Depth
 
 There are no shadows. Warm and inverse fills, image crops, thin separators, and whitespace
-establish depth. Cards remain flat at rest. Vehicle images enlarge subtly on hover, and the
-FAQ plus rotates when expanded. Buttons transition their background; these treatments share
+establish depth. A left-to-right inverse gradient protects text over the hero photograph;
+below (56rem), a uniform inverse overlay protects the narrower composition. Cards remain flat
+at rest. Vehicle images enlarge subtly on hover, and the FAQ plus rotates when expanded.
+Buttons transition their background; these treatments share
 `--motion-duration` and `--ease-out`. Image transitions use twice the base duration. Reduced
 motion sets the duration to zero; loading bars remain static.
 
 ## Shapes
 
-The shared `control` radius shapes buttons, fields, the brand mark, media labels, and status
-labels. The softer `surface` radius shapes cards, photographs, notices, and inverse callouts.
-Local category filters use the separate `filter-pill` role; static loading bars use `loading-bar`.
-Do not flatten these distinct roles into a single corner value.
+The shared `control` radius shapes buttons, fields, quick links, category filters, the brand mark,
+media labels, and status labels. The softer `surface` radius shapes vehicle cards, detail
+photographs, notices, and inventory feedback. The full-width hero and divided selling section
+have square edges; static loading bars use `loading-bar`. Keep these distinct roles.
 
 Fields, secondary buttons, cards, and section dividers use (1px) borders. Card media is clipped
 within the surface shape and uses a (1.5) aspect ratio. Textareas keep native vertical resizing;
@@ -367,11 +406,14 @@ and the frontmatter padding. Primary buttons change to the hover accent; seconda
 a control border and a pale hover fill. Disabled buttons use opacity (0.55). Pending buttons are
 disabled, set `aria-busy`, replace their label, and show a progress cursor. Use buttons for actions
 and `ButtonLink` for navigation. Compact text links retain a minimum height of (2.75rem).
+Actions in the dark header and selling section map these same primary-button roles to the
+highlight palette. The hero search uses a highlight submit button beside the field.
 
 ### Chips
 
-The local showroom category controls are rounded native buttons with a muted foreground and
-thin border. The selected category uses accent fill and `on-accent` text with `aria-pressed`.
+The local showroom category controls use the shared control corners, muted foreground, and
+control border. Their fieldset has an accessible legend. The selected category uses accent fill
+and `on-accent` text with `aria-pressed`.
 The vehicle media badge is a separate, smaller rectangular label and is not an interactive chip.
 
 ### Cards / Containers
@@ -398,22 +440,40 @@ neutral surface. Checkbox labels provide a full clickable row.
 
 ### Navigation
 
-The configured brand, Home, Vehicles, and Sell your car links sit beside a desktop action.
-Current and hovered links use the main ink and an underline offset of (0.6em). Below (56rem),
+The configured brand, Home, Vehicles, and Sell your car links sit in a dark header beside a
+highlight desktop action. Links use muted inverse text; current and hovered links use the
+light inverse foreground and an underline offset of (0.6em). Below (56rem),
 the action is hidden and a labelled button controls the navigation with `aria-expanded` and
-`aria-controls`. The open menu stacks links; its current link uses a surface fill. Escape closes
-the menu and returns focus to its toggle; choosing a link closes it. The focused skip link becomes
-visible, route changes focus main content, and loading navigation is announced politely.
+`aria-controls`. The open menu stacks links; its current link uses the inverse-border fill.
+Escape closes the menu and returns focus to its toggle; choosing a link closes it. The focused
+skip link becomes visible, route changes focus main content, and loading navigation is announced
+politely.
 
 The footer repeats the configured brand with separate logo support, two link groups, a divider,
 and compact bottom text. Footer links have generous targets and a light focus outline.
 
-### Questions and inverse callout
+### Hero search and quick searches
+
+The hero contains a native GET form inside a named `search` landmark. Keep its visible label,
+`q` search field, (120) character limit, (3.5rem) minimum field height, and accessible submit name.
+Public searches navigate to `/vehicles`; the showroom uses `/dev/showroom#collection` and reads
+the query from the URL. The availability note stays visible beneath the actions. Public quick
+links lead to all, used, and new vehicle routes or selling; they do not imply live stock. The
+showroom replaces these links with local category buttons.
+
+### Questions, selling steps, and buying guide
 
 FAQ items use native `details` and `summary`, separated by fine rules. The plus rotates (45deg)
 when open; the answer sits beneath in muted text. Keep native keyboard and expanded-state
-behavior. The inverse callout pairs prominent text and a secondary action with supporting copy;
-its divider moves from vertical to horizontal on small screens.
+behavior. The inverse selling section pairs prominent text and a highlight action with a
+three-item ordered list. Tabular, zero-padded numbers and compact headings make the steps easy
+to scan. Its highlight top rule spans both columns, and its internal divider becomes horizontal
+on small screens. Copy keeps appraisal requests forthcoming and distinguishes a request from
+an offer or guaranteed valuation.
+
+The buying guide uses three plain text columns bounded by fine rules, with compact headings
+and muted descriptions. It offers general browsing guidance without invented dealership claims.
+The local showroom reuses the divided-row treatment for its three explicitly fictional brands.
 
 ### Notices and request states
 
@@ -442,6 +502,6 @@ production. The design records do not imply a working SDK connection.
 
 ### Don't:
 
-- Don't treat the blue showroom or alternate component preview as the default customer identity.
+- Don't treat Midnight blue, Autaris colors, or the alternate component preview as the default customer identity.
 - Don't add invented stock, prices, testimonials, contact details, or business claims to public pages.
 - Don't turn preview outcomes or an unconfirmed request into a claim of a successful live operation.

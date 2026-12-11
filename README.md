@@ -34,7 +34,7 @@ Unknown pages return HTTP 404. The unfinished template sends noindex instruction
 crawling. Enabling production indexing is a later release step, after real content and canonical URLs.
 
 Open `/dev/showroom` for the full dealership design with clearly labelled sample listings, filters,
-vehicle details, and a second brand palette. These vehicles and prices are illustrative, never public
+vehicle details, new/used sections, brand browsing, and Forest/Midnight blue/Autaris palettes. These vehicles and prices are illustrative, never public
 inventory. The public home page honestly says the collection is coming soon.
 
 For other local previews, open `/dev/components` to try controls and two token themes, or `/dev/states`
@@ -84,6 +84,7 @@ without it. CI verifies both the ordinary production build and the Vercel adapte
 - [Deployment](docs/deployment.md)
 - [Development workflow](docs/development-workflow.md)
 - [SDK integration handoff](docs/sdk-integration.md)
+- [Autaris client migration](docs/autaris-migration.md)
 - [Implementation progress](docs/implementation.md)
 - [Agent and contribution instructions](AGENTS.md)
 

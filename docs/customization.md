@@ -7,7 +7,7 @@ The current template stops before live SDK integration; the vehicle pages are in
 
 Open `src/app/config/site.ts`. Change the business name, description, and home text.
 Set `logoSrc` to a file in `public/` (for example `/images/your-logo.svg`); `footerLogoSrc` can use
-a version made for the dark footer. A missing logo falls back to the business name and initials.
+a version made for the dark footer. Both navigation and footer now use dark surfaces. A missing logo falls back to the business name and initials.
 Set `home.heroImage` and `home.heroImageAlt` to your own landscape photograph and description.
 The supplied photograph is illustrative and does not represent inventory. Keep your actual
 business information accurate. Website configuration is public: never add passwords or private keys.
@@ -26,11 +26,13 @@ and set `--font-body` / `--font-heading`. Keep its license and a fallback.
 
 Change `--color-accent`, `--color-accent-hover`, and `--color-on-accent` for buttons and selection.
 Change `--color-inverse`, `--color-on-inverse`, `--color-inverse-muted`, and `--color-inverse-border`
-for the selling panel and footer. Keep readable contrast across all of them. Borders, spacing,
+for the header, hero overlay, selling panel, and footer. Keep readable contrast across all of them. Borders, spacing,
 and corner radii use shared tokens, so rebranding does not require rebuilding each section.
+Use `--color-highlight`, `--color-highlight-hover`, and `--color-on-highlight` for primary actions
+on dark surfaces. These roles keep those actions readable independently of the main accent.
 
 Run `bun run dev` and open `/dev/showroom` to review the full design with sample vehicle cards,
-search, category filters, details, and Forest/Midnight blue palettes. The preview is clearly labelled,
+search, category/brand filters, new/used collections, details, and Forest/Midnight blue/Autaris palettes. The preview is clearly labelled,
 sends nothing, and is excluded from production. Its palette selector is a local design aid; it does
 not add a customer-facing setting. Sample content lives only in `src/app/development/showroom.tsx`.
 
@@ -39,6 +41,14 @@ shows buttons, labels, validation, disabled controls, and two example themes. It
 not send information or save it. The preview route is excluded from production builds.
 Use `/dev/states` to check feedback colors and messages after a style change. Read [DESIGN.md](../DESIGN.md)
 for the current visual conventions; the blue/serif preview is an example, not the production brand.
+
+The homepage uses the Autaris browsing order: full-width photo/search, quick searches, inventory,
+selling steps, buying guidance, and FAQ. Its content width stays aligned with the header/footer.
+`Home` accepts collection, quick-search, and additional-collection content from app composition;
+keep any future SDK requests in route loaders. Public search uses a native GET form and stays
+usable without JavaScript, but inventory remains unavailable until integration.
+
+For the client-specific handoff, see [Autaris migration](autaris-migration.md).
 
 ## Ask an LLM for a change
 

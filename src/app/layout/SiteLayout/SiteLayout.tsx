@@ -90,6 +90,10 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         ref={mainRef}
         tabIndex={-1}
         className={styles.main}
+        data-full-width={
+          location.pathname === "/" ||
+          (import.meta.env.DEV && location.pathname === "/dev/showroom")
+        }
         aria-busy={isNavigating}
       >
         {children}

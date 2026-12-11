@@ -119,6 +119,31 @@ to the implemented system. The final push runs the required suite again in GitHu
 [main-branch workflow history](https://github.com/orimetrics-org/orimetrics-rollcage/actions/workflows/ci.yml).
 SDK integration remains deferred.
 
+## Step 7 — Align the layout with Autaris
+
+Scope: use the existing Autaris PoC and public website as the layout reference. Add dark navigation,
+a full-width photographic hero with native GET search, quick searches, a compact collection rhythm,
+two-column selling steps, and buying guidance. Extend the local showroom with separate used/new
+collections, fictional-brand browsing, URL-based search, and an Autaris color preview. Document the
+client migration path without connecting the SDK, changing the PoC, or deploying a client site.
+
+Acceptance: public search preserves its query and lands on honest unavailable inventory, including
+without JavaScript. Sample listings remain development-only. Desktop/mobile layouts, the three
+palettes, native navigation, previous request states, and legacy URL handling continue to work.
+
+Validation: all 62 browser checks pass, including previous regression coverage and new search,
+no-JavaScript, history, and brand-filter checks. Automated accessibility passes for Forest, Midnight
+blue, and Autaris palettes. Renders were inspected at desktop, intermediate, mobile, and 320px widths.
+Formatting, lint, types, the Node/Vercel builds, and dependency audit pass. No dependency or image
+asset was added. The design scan found four advisory type-size differences against the prior record;
+these intentional new roles are captured in the refreshed design documentation. A fresh independent
+screenshot/source review returned ship with no material fixes; it did not execute the browser suite
+or validate live SDK operations.
+
+The [Autaris migration guide](autaris-migration.md) records the remaining SDK, client identity/content,
+legacy catalog and QR compatibility, privacy, and production cutover work. SDK integration remains
+deferred. The main-branch push runs the full browser suite again through Husky and remote CI.
+
 ## Remaining v1 milestones
 
 The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live

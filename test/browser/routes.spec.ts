@@ -107,3 +107,34 @@ test("unexpected error details cannot become visitor-facing copy", () => {
   expect(content.title).toBe("We couldn't load this page");
   expect(JSON.stringify(content)).not.toContain("secret");
 });
+
+test("public search preserves intent and reports unavailable inventory", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  await page.getByRole("searchbox", { name: "What are you looking for?" }).fill("Mazda CX-30");
+  await page.getByRole("button", { name: "Search vehicles", exact: true }).click();
+  await expect(page).toHaveURL(/\/vehicles\?q=Mazda\+CX-30/);
+  await expect(
+    page.getByRole("heading", { name: "Vehicles will be available soon", exact: true }),
+  ).toBeVisible();
+  expect((await request.get("/vehicles?q=Mazda+CX-30")).status()).toBe(503);
+  await page.goBack();
+  await page.getByRole("link", { name: "New vehicles", exact: true }).click();
+  await expect(page).toHaveURL(/\/vehicles\?condition=new/);
+  await expect(page.getByRole("article")).toHaveCount(0);
+});
+
+test("public search also works without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("http://127.0.0.1:4173/");
+  await page.getByRole("searchbox", { name: "What are you looking for?" }).fill("SUV");
+  await page.getByRole("button", { name: "Search vehicles", exact: true }).click();
+  await expect(page).toHaveURL(/\/vehicles\?q=SUV/);
+  await expect(
+    page.getByRole("heading", { name: "Vehicles will be available soon", exact: true }),
+  ).toBeVisible();
+  await context.close();
+});

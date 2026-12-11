@@ -7,20 +7,20 @@ test.beforeEach(async ({ page }) => {
 
 test("sample collection filters, searches and recovers from empty results", async ({ page }) => {
   await expect(page.getByRole("complementary", { name: "Local showroom preview" })).toBeVisible();
-  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByRole("article")).toHaveCount(4);
   await page.getByRole("button", { name: "SUV", exact: true }).click();
   await expect(page).toHaveURL(/category=SUV/);
-  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("article")).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "Everyday SUV", exact: true })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByRole("article")).toHaveCount(4);
   await page.getByRole("searchbox", { name: "Search sample vehicles" }).fill("city");
   await expect(page.getByRole("article")).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "City hatchback", exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search sample vehicles" }).fill("no matching car");
   await expect(page.getByRole("heading", { name: "No sample vehicles match" })).toBeVisible();
   await page.getByRole("button", { name: "Reset filters" }).click();
-  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByRole("article")).toHaveCount(4);
   await expect(page.getByRole("searchbox", { name: "Search sample vehicles" })).toHaveValue("");
 });
 
@@ -38,7 +38,7 @@ test("vehicle details identify illustrative data and allow returning to the coll
   expect(result.violations).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath("vehicle-detail.png"), fullPage: true });
   await page.getByRole("link", { name: "Back to showroom", exact: true }).click();
-  await expect(page.getByRole("article")).toHaveCount(3);
+  await expect(page.getByRole("article")).toHaveCount(4);
 });
 
 test("a missing vehicle image keeps its listing usable", async ({ page }) => {
@@ -52,10 +52,10 @@ test("a missing vehicle image keeps its listing usable", async ({ page }) => {
   await expect(page.getByText("Photo unavailable")).toBeVisible();
 });
 
-test("both brand palettes remain accessible and clean up on navigation", async ({
+test("all brand palettes remain accessible and clean up on navigation", async ({
   page,
 }, testInfo) => {
-  for (const theme of ["neutral", "blue"]) {
+  for (const theme of ["neutral", "blue", "autaris"]) {
     await page.getByRole("combobox", { name: "Brand preview" }).selectOption(theme);
     await expect(page.locator("html")).toHaveAttribute("data-showroom-theme", theme);
     await page.locator("footer").scrollIntoViewIfNeeded();
@@ -166,4 +166,21 @@ test("collection and unavailable pages reflow at narrow and intermediate widths"
     .analyze();
   expect(result.violations).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath("unavailable.png"), fullPage: true });
+});
+
+test("hero search and brand browsing stay local and survive browser history", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "New vehicles", exact: true })).toBeVisible();
+  await page.getByRole("searchbox", { name: "What are you looking for?" }).fill("city");
+  await page.getByRole("button", { name: "Search vehicles", exact: true }).click();
+  await expect(page).toHaveURL(/\/dev\/showroom\?q=city#collection/);
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "City hatchback", exact: true })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Search sample vehicles" })).toHaveValue("city");
+  await page.goBack();
+  await expect(page.getByRole("article")).toHaveCount(4);
+  await page.getByRole("link", { name: "Northline", exact: true }).click();
+  await expect(page).toHaveURL(/brand=Northline/);
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await page.getByRole("link", { name: "Clear brand", exact: true }).click();
+  await expect(page.getByRole("article")).toHaveCount(4);
 });

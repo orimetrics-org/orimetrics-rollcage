@@ -1,37 +1,116 @@
 .home {
-  display: grid;
-  gap: clamp(4rem, 7vw, 7rem);
+  width: 100%;
 }
 .hero {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  align-items: center;
-  gap: clamp(2rem, 4vw, 4rem);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+.heroImage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-inverse) 98%, transparent),
+    color-mix(in srgb, var(--color-inverse) 90%, transparent) 35%,
+    color-mix(in srgb, var(--color-inverse) 28%, transparent)
+  );
+}
+.heroInner,
+.quickInner,
+.content {
+  width: min(100% - var(--page-gutter) * 2, var(--content-width));
+  margin-inline: auto;
+}
+.heroInner {
+  padding-block: clamp(var(--space-12), 6vw, var(--space-24));
 }
 .heroContent {
-  padding-block: var(--space-8);
+  max-width: 40rem;
 }
 .hero h1 {
   white-space: pre-line;
   font-size: clamp(2.5rem, 4.4vw, 4.25rem);
-  line-height: 1.08;
+  line-height: 1.06;
   letter-spacing: -0.04em;
-  font-weight: 550;
-  text-wrap: initial;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 .introduction {
-  color: var(--color-muted);
-  max-width: 36ch;
+  color: var(--color-on-inverse);
+  max-width: 47ch;
   margin-top: var(--space-6);
   font-size: 1.0625rem;
-  line-height: 1.8;
+  line-height: 1.75;
+}
+.heroSearch {
+  margin-top: var(--space-8);
+}
+.heroSearch label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.searchControl {
+  display: flex;
+  gap: var(--space-2);
+}
+.searchControl input {
+  min-width: 0;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.searchControl input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+.searchControl button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  font-weight: 750;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--ease-out);
+}
+.searchControl button:hover {
+  background: var(--color-highlight-hover);
+}
+.hero :focus-visible,
+.sell :focus-visible {
+  outline-color: var(--color-on-inverse);
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-6);
-  margin-top: var(--space-8);
+  margin-top: var(--space-4);
 }
 .textLink {
   display: inline-flex;
@@ -46,26 +125,66 @@
   text-decoration: underline;
   text-underline-offset: 0.4em;
 }
+.heroLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-inverse-muted);
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.heroLink:hover {
+  background: var(--color-inverse);
+}
 .availability {
-  color: var(--color-muted);
+  color: var(--color-inverse-muted);
   font-size: 0.75rem;
   margin-top: var(--space-6);
 }
-.heroFigure {
-  margin: 0;
-  position: relative;
+.quickBar {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
 }
-.heroFigure img {
-  width: 100%;
-  height: 31rem;
-  object-fit: cover;
-  border-radius: var(--radius-surface);
+.quickInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  padding-block: var(--space-6);
 }
-.heroFigure figcaption {
-  margin-top: var(--space-3);
+.quickLabel {
   font-size: 0.75rem;
+  font-weight: 700;
   color: var(--color-muted);
-  text-align: right;
+}
+.quickLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.quickLinks a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+.quickLinks a:hover {
+  background: var(--color-surface);
+}
+.content {
+  display: grid;
+  gap: var(--space-16);
+  padding-block: var(--space-16);
+}
+.collection {
+  scroll-margin-top: var(--space-8);
 }
 .sectionHeading {
   display: flex;
@@ -83,41 +202,79 @@
 }
 .sell {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  align-items: center;
-  gap: var(--space-16);
-  padding: clamp(2rem, 5vw, 4rem);
-  border-radius: var(--radius-surface);
+  grid-template-columns: 1fr 1fr;
+  border-top: 2px solid var(--color-highlight);
   background: var(--color-inverse);
   color: var(--color-on-inverse);
 }
-.sell h2 {
-  font-size: clamp(2rem, 3.2vw, 3rem);
-  max-width: 15ch;
-  line-height: 1.2;
+.sellCopy {
+  padding: clamp(var(--space-6), 4vw, var(--space-12));
 }
-.sell p {
+.sellCopy h2 {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  max-width: 16ch;
+  line-height: 1.15;
+}
+.sellCopy > p {
   color: var(--color-inverse-muted);
   font-size: 0.9375rem;
   margin-block: var(--space-6);
   max-width: 42ch;
 }
-.sell :focus-visible {
-  outline-color: var(--color-on-inverse);
+.sellCopy > a {
+  --color-accent: var(--color-highlight);
+  --color-on-accent: var(--color-on-highlight);
+  --color-accent-hover: var(--color-highlight-hover);
 }
-.sellNote {
-  padding-left: var(--space-12);
+.sellSteps {
+  list-style: none;
+  display: grid;
+  align-content: center;
+  gap: var(--space-6);
+  padding: clamp(var(--space-6), 4vw, var(--space-12));
+  margin: 0;
   border-left: 1px solid var(--color-inverse-border);
 }
-.sellNote p {
-  font-size: 1.25rem;
-  max-width: 22ch;
-  color: var(--color-on-inverse);
-  line-height: 1.5;
+.sellSteps li {
+  display: flex;
+  gap: var(--space-4);
 }
-.sellNote span {
+.stepNumber {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--color-highlight);
+}
+.sellSteps h3,
+.guide h3 {
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.sellSteps p {
   color: var(--color-inverse-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+  margin-top: var(--space-2);
+}
+.guideItems {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--space-8);
+  border-block: 1px solid var(--color-border);
+}
+.guideItems > div {
+  padding: var(--space-8);
+}
+.guideItems > div:first-child {
+  padding-left: 0;
+}
+.guideItems > div + div {
+  border-left: 1px solid var(--color-border);
+}
+.guideItems p {
+  color: var(--color-muted);
+  margin-top: var(--space-3);
+  font-size: 0.875rem;
 }
 .questions {
   display: grid;
@@ -159,70 +316,50 @@
   font-size: 0.875rem;
   line-height: 1.8;
 }
-@media (min-width: 90rem) {
-  .heroFigure img {
-    height: 33rem;
-  }
-}
 @media (max-width: 56rem) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
-  }
   .heroContent {
-    padding-block: var(--space-2) 0;
+    max-width: 35rem;
   }
-  .hero h1 {
-    font-size: clamp(2.75rem, 7vw, 4.25rem);
-  }
-  .introduction {
-    max-width: 46ch;
-  }
-  .heroFigure img {
-    height: auto;
-    aspect-ratio: 1.5;
-    object-fit: cover;
-  }
-  .sell {
-    gap: var(--space-8);
-  }
-  .sellNote {
-    padding-left: var(--space-8);
+  .hero::after {
+    background: color-mix(in srgb, var(--color-inverse) 86%, transparent);
   }
   .questions {
     grid-template-columns: 1fr;
     gap: var(--space-8);
   }
+  .guideItems > div {
+    padding: var(--space-6);
+  }
 }
 @media (max-width: 38rem) {
   .hero h1 {
-    font-size: clamp(2.25rem, 9.8vw, 3.25rem);
+    font-size: clamp(2.15rem, 8.8vw, 3.25rem);
+  }
+  .introduction {
+    font-size: 1rem;
+  }
+  .searchControl button {
+    padding-inline: var(--space-4);
+  }
+  .searchControl button span {
+    display: none;
   }
   .actions {
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
-  .actions > a:first-child {
-    flex: 1;
-  }
-  .availability {
-    margin-top: var(--space-4);
-  }
-  .heroFigure figcaption {
-    text-align: left;
-  }
-  .sell {
+  .sell,
+  .guideItems {
     grid-template-columns: 1fr;
   }
-  .sellNote {
-    padding-top: var(--space-8);
-    padding-left: 0;
+  .sellSteps {
     border-left: 0;
     border-top: 1px solid var(--color-inverse-border);
   }
-  .sellNote svg {
-    display: none;
+  .guideItems > div {
+    padding: var(--space-6) 0;
   }
-  .sellNote p {
-    margin-top: 0;
+  .guideItems > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
   }
 }
