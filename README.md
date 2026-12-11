@@ -54,7 +54,8 @@ bun run start
 ```
 
 The Vercel adapter is enabled when the platform sets `VERCEL`; ordinary builds also run on Node.
-Deployment and nontechnical customization guides will be added with their corresponding steps.
+See [customization and LLM guidance](docs/customization.md) for safe style changes. Deployment
+guidance will be added with the integration handoff.
 React Router stays on the adapter-supported v7 release line. The AJV override patches a transitive
 Vercel build dependency; keep it until the adapter's dependency is updated and the audit passes
 without it. CI verifies both the ordinary production build and the Vercel adapter build.
@@ -63,6 +64,7 @@ without it. CI verifies both the ordinary production build and the Vercel adapte
 
 - [Product scope](PRODUCT.md)
 - [Architecture](src/README.md)
+- [Customization and LLM prompts](docs/customization.md)
 - [Implementation progress](docs/implementation.md)
 - [Agent and contribution instructions](AGENTS.md)
 

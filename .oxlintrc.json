@@ -1,8 +1,13 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y", "import"],
-  "categories": { "correctness": "error" },
-  "env": { "browser": true, "es2022": true },
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
   "ignorePatterns": [
     "node_modules/**",
     "build/**",
@@ -25,5 +30,55 @@
     "jsx-a11y/no-static-element-interactions": "error",
     "curly": ["error", "all"],
     "no-nested-ternary": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@app/*", "@app/**", "@features/*", "@features/**", "../../*", "../*"],
+                "message": "Shared modules use shared aliases and never depend on app or features."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@app/*", "@app/**", "../../*", "../*"],
+                "message": "Features never import app composition; use explicit source aliases."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/app/**/*.ts", "src/app/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@features/*/*", "!@features/*/index.*", "@features/*/*/**"],
+                "message": "App composition imports deliberate feature entry points."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

@@ -8,5 +8,8 @@ export default [
   route("vehicles/:listingSlug", "routes/vehicle.tsx"),
   route("o/:organizationSlug/vehicles/:listingSlug", "routes/legacy-vehicle.tsx"),
   route("robots.txt", "routes/robots.ts"),
+  ...(process.env.NODE_ENV !== "production"
+    ? [route("dev/components", "development/components.tsx")]
+    : []),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

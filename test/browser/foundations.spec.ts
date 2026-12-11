@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import AxeBuilder from "@axe-core/playwright";
+
 test("serves the English page in the initial HTML", async ({ request }) => {
   const response = await request.get("/");
 
@@ -28,5 +30,17 @@ test("hydrates without errors or horizontal overflow", async ({ page }, testInfo
 
   expect(overflows).toBe(false);
   expect(errors).toEqual([]);
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+
+  expect(accessibility.violations).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath("home.png"), fullPage: true });
+});
+
+test("development previews are absent from the production router", async ({ request }) => {
+  const response = await request.get("/dev/components");
+
+  expect(response.status()).toBe(404);
+  expect(await response.text()).not.toContain("Local development only.");
 });

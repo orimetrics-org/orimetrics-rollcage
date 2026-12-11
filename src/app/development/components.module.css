@@ -1,0 +1,48 @@
+:global(:root[data-preview-theme="blue"]) {
+  --color-accent: #1947b3;
+  --color-accent-hover: #123789;
+  --color-focus: #1947b3;
+  --radius-control: 0.125rem;
+  --font-heading: Georgia, serif;
+}
+
+.themeControl {
+  max-width: 20rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.section,
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.section {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-8);
+}
+
+.section > p {
+  color: var(--color-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 48rem) {
+  .columns {
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+  }
+}

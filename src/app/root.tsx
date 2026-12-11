@@ -3,7 +3,7 @@ import React from "react";
 import type { HeadersFunction, MetaFunction } from "react-router";
 import type { Route } from "./+types/root";
 
-import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
 import { SITE } from "@app/config/site";
 import { getEnvironment } from "@app/config/environment.server";
@@ -12,6 +12,8 @@ import { DOCUMENT_HEADERS } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 
 import SiteLayout from "@app/layout/SiteLayout/SiteLayout";
+import ButtonLink from "@shared/ui/Button/ButtonLink";
+import Page from "@shared/ui/Page/Page";
 
 import "@theme/global.css";
 
@@ -65,11 +67,13 @@ export const ErrorBoundary: React.FC<Route.ErrorBoundaryProps> = (props) => {
   const content = routeErrorContent(error);
 
   return (
-    <section aria-labelledby="route-error-title">
-      <h1 id="route-error-title">{content.title}</h1>
-      <p>{content.description}</p>
-      <Link to="/">Return home</Link>
-    </section>
+    <Page title={content.title} description={content.description}>
+      <div>
+        <ButtonLink to="/" variant="secondary">
+          Return home
+        </ButtonLink>
+      </div>
+    </Page>
   );
 };
 

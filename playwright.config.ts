@@ -8,19 +8,54 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: "http://127.0.0.1:4173", trace: "retain-on-failure" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
-  ],
-  webServer: {
-    command: "bun run start",
-    url: "http://127.0.0.1:4173",
-    env: {
-      PORT: "4173",
-      HOST: "127.0.0.1",
-      NODE_ENV: "production",
-      SITE_URL: "",
-      ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
+    {
+      name: "desktop",
+      testIgnore: "**/components.spec.ts",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
-    reuseExistingServer: false,
-  },
+    {
+      name: "mobile",
+      testIgnore: "**/components.spec.ts",
+      use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 },
+    },
+    {
+      name: "components-desktop",
+      testMatch: "**/components.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        baseURL: "http://127.0.0.1:5174",
+      },
+    },
+    {
+      name: "components-mobile",
+      testMatch: "**/components.spec.ts",
+      use: {
+        ...devices["Pixel 7"],
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 1,
+        baseURL: "http://127.0.0.1:5174",
+      },
+    },
+  ],
+  webServer: [
+    {
+      command: "bun run start",
+      url: "http://127.0.0.1:4173",
+      env: {
+        PORT: "4173",
+        HOST: "127.0.0.1",
+        NODE_ENV: "production",
+        SITE_URL: "",
+        ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
+      },
+      reuseExistingServer: false,
+    },
+    {
+      command: "bun run dev --port 5174 --strictPort",
+      url: "http://127.0.0.1:5174/dev/components",
+      env: { NODE_ENV: "development", SITE_URL: "", ORIMETRICS_ORGANIZATION_SLUG: "" },
+      reuseExistingServer: false,
+    },
+  ],
 });

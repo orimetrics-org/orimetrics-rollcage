@@ -43,6 +43,20 @@ CI actions were updated to their maintained Node 24 releases after the first run
 5. SDK handoff: document exact integration contracts and prerequisites. Do not install or connect
    the SDK, create fake production inventory, or submit inquiries/appraisals in this run.
 
+## Step 3 — Neutral components and customization
+
+Scope: semantic theme tokens; shared Page, Button/ButtonLink, Field, TextField, Textarea, SelectField,
+and Checkbox; a feature-owned home page; an isolated development component preview; and English LLM
+customization instructions. Use native controls without a component kit or runtime styling library.
+
+Acceptance: controls remain keyboard accessible, pending actions are disabled, field descriptions
+and errors are associated, two token themes work without logic changes, and the development preview
+is absent from production. Existing routing checks continue to pass.
+
+Status: implemented and locally verified. All 30 checks pass, including production regressions,
+native control behavior, preview exclusion, and automated accessibility in both themes at desktop
+and mobile widths. The mechanical UI detector found no issues. The step 2 CI run passed before work began.
+
 ## Later v1 milestones
 
 Live inventory and vehicle details; dealership profiles; inquiries; appraisals and photo recovery;
