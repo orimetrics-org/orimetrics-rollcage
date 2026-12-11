@@ -6,12 +6,14 @@ export default [
   index("routes/home.tsx"),
   route("vehicles", "routes/vehicles.tsx"),
   route("vehicles/:listingSlug", "routes/vehicle.tsx"),
+  route("sell", "routes/sell.tsx"),
   route("o/:organizationSlug/vehicles/:listingSlug", "routes/legacy-vehicle.tsx"),
   route("robots.txt", "routes/robots.ts"),
   ...(process.env.NODE_ENV !== "production"
     ? [
         route("dev/components", "development/components.tsx"),
         route("dev/states", "development/states.tsx"),
+        route("dev/showroom", "development/showroom.tsx"),
         route("dev/error", "development/error.tsx"),
       ]
     : []),

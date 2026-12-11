@@ -12,6 +12,9 @@ test("serves the English page in the initial HTML", async ({ request }) => {
 
   expect(html).toContain('<html lang="en">');
   expect(html).toContain("Our new website is coming soon.");
+  expect(html).toContain("Our collection is on its way");
+  expect(html).not.toContain("sample-hatchback");
+  expect(html).not.toContain("$28,500");
   expect(html).toContain('name="robots" content="noindex, nofollow"');
 });
 
@@ -21,7 +24,7 @@ test("hydrates without errors or horizontal overflow", async ({ page }, testInfo
   page.on("pageerror", (error) => errors.push(error.message));
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your dealership");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your next car. Starts here.");
   await expect(page).toHaveTitle("Your dealership");
 
   const overflows = await page.evaluate(
@@ -39,11 +42,12 @@ test("hydrates without errors or horizontal overflow", async ({ page }, testInfo
 });
 
 test("development previews are absent from the production router", async ({ request }) => {
-  for (const path of ["/dev/components", "/dev/states", "/dev/error"]) {
+  for (const path of ["/dev/components", "/dev/states", "/dev/error", "/dev/showroom"]) {
     const response = await request.get(path);
 
     expect(response.status()).toBe(404);
     expect(await response.text()).not.toContain("Local development only.");
     expect(await response.text()).not.toContain("Preview-only internal diagnostic");
+    expect(await response.text()).not.toContain("Local showroom preview");
   }
 });

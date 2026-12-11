@@ -5,7 +5,7 @@
   gap: var(--space-2);
   min-height: var(--control-height);
   max-width: 100%;
-  padding: 0.625rem 1.125rem;
+  padding: 0.8rem 1.25rem;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: var(--color-accent);
@@ -15,7 +15,7 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--motion-duration) ease-out;
+  transition: background-color var(--motion-duration) var(--ease-out);
 }
 
 .button:hover:not(:disabled) {

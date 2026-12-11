@@ -1,0 +1,228 @@
+.home {
+  display: grid;
+  gap: clamp(4rem, 7vw, 7rem);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+.heroContent {
+  padding-block: var(--space-8);
+}
+.hero h1 {
+  white-space: pre-line;
+  font-size: clamp(2.5rem, 4.4vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  font-weight: 550;
+  text-wrap: initial;
+}
+.introduction {
+  color: var(--color-muted);
+  max-width: 36ch;
+  margin-top: var(--space-6);
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: none;
+  min-height: 2.75rem;
+}
+.textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+.availability {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  margin-top: var(--space-6);
+}
+.heroFigure {
+  margin: 0;
+  position: relative;
+}
+.heroFigure img {
+  width: 100%;
+  height: 31rem;
+  object-fit: cover;
+  border-radius: var(--radius-surface);
+}
+.heroFigure figcaption {
+  margin-top: var(--space-3);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  text-align: right;
+}
+.sectionHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+.sectionHeading p,
+.questions > div > p {
+  color: var(--color-muted);
+  margin-top: var(--space-3);
+  font-size: 0.9375rem;
+}
+.sell {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  gap: var(--space-16);
+  padding: clamp(2rem, 5vw, 4rem);
+  border-radius: var(--radius-surface);
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+.sell h2 {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  max-width: 15ch;
+  line-height: 1.2;
+}
+.sell p {
+  color: var(--color-inverse-muted);
+  font-size: 0.9375rem;
+  margin-block: var(--space-6);
+  max-width: 42ch;
+}
+.sell :focus-visible {
+  outline-color: var(--color-on-inverse);
+}
+.sellNote {
+  padding-left: var(--space-12);
+  border-left: 1px solid var(--color-inverse-border);
+}
+.sellNote p {
+  font-size: 1.25rem;
+  max-width: 22ch;
+  color: var(--color-on-inverse);
+  line-height: 1.5;
+}
+.sellNote span {
+  color: var(--color-inverse-muted);
+  font-size: 0.75rem;
+}
+.questions {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: var(--space-16);
+  scroll-margin-top: var(--space-8);
+}
+.questionList {
+  border-top: 1px solid var(--color-border);
+}
+.questionList details {
+  border-bottom: 1px solid var(--color-border);
+}
+.questionList summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.questionList summary::-webkit-details-marker {
+  display: none;
+}
+.questionList summary svg {
+  flex-shrink: 0;
+  transition: transform var(--motion-duration) var(--ease-out);
+}
+.questionList details[open] summary svg {
+  transform: rotate(45deg);
+}
+.questionList details p {
+  padding-bottom: var(--space-6);
+  padding-right: var(--space-8);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+@media (min-width: 90rem) {
+  .heroFigure img {
+    height: 33rem;
+  }
+}
+@media (max-width: 56rem) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+  .heroContent {
+    padding-block: var(--space-2) 0;
+  }
+  .hero h1 {
+    font-size: clamp(2.75rem, 7vw, 4.25rem);
+  }
+  .introduction {
+    max-width: 46ch;
+  }
+  .heroFigure img {
+    height: auto;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+  }
+  .sell {
+    gap: var(--space-8);
+  }
+  .sellNote {
+    padding-left: var(--space-8);
+  }
+  .questions {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+}
+@media (max-width: 38rem) {
+  .hero h1 {
+    font-size: clamp(2.25rem, 9.8vw, 3.25rem);
+  }
+  .actions {
+    gap: var(--space-4);
+  }
+  .actions > a:first-child {
+    flex: 1;
+  }
+  .availability {
+    margin-top: var(--space-4);
+  }
+  .heroFigure figcaption {
+    text-align: left;
+  }
+  .sell {
+    grid-template-columns: 1fr;
+  }
+  .sellNote {
+    padding-top: var(--space-8);
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--color-inverse-border);
+  }
+  .sellNote svg {
+    display: none;
+  }
+  .sellNote p {
+    margin-top: 0;
+  }
+}

@@ -10,17 +10,17 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testIgnore: ["**/components.spec.ts", "**/states.spec.ts"],
+      testIgnore: ["**/components.spec.ts", "**/states.spec.ts", "**/showroom.spec.ts"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "mobile",
-      testIgnore: ["**/components.spec.ts", "**/states.spec.ts"],
+      testIgnore: ["**/components.spec.ts", "**/states.spec.ts", "**/showroom.spec.ts"],
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 },
     },
     {
       name: "components-desktop",
-      testMatch: ["**/components.spec.ts", "**/states.spec.ts"],
+      testMatch: ["**/components.spec.ts", "**/states.spec.ts", "**/showroom.spec.ts"],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
@@ -29,7 +29,7 @@ export default defineConfig({
     },
     {
       name: "components-mobile",
-      testMatch: ["**/components.spec.ts", "**/states.spec.ts"],
+      testMatch: ["**/components.spec.ts", "**/states.spec.ts", "**/showroom.spec.ts"],
       use: {
         ...devices["Pixel 7"],
         viewport: { width: 390, height: 844 },

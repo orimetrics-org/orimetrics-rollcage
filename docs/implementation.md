@@ -91,6 +91,34 @@ The agreed implementation scope is complete. No SDK package was installed, no li
 was made, and no hosted deployment was created. The current automated checks validate foundation
 behavior and local state presentation, not live integration.
 
+## Step 6 — Polished dealership interface and local showroom
+
+Scope: a photographic home page, responsive navigation, reusable brand/vehicle presentation,
+appraisal availability page, selling panel, FAQ, and footer. Centralize brand colors, logo paths,
+hero imagery, and main copy. Add a clearly labelled local showroom with sample vehicle cards,
+category filters, search, details, image fallback, and an alternative palette. Preserve every
+existing routing and request-state contract. No SDK connection or real submissions.
+
+Acceptance: public pages show honest unavailable inventory/appraisals, and sample listings never
+appear in the production router or home HTML. Rebranding uses configuration and semantic tokens.
+Desktop, mobile, tablet, narrow layouts, keyboard controls, and both palettes remain usable;
+previous foundation and state tests continue to pass. Node and Vercel builds must succeed.
+
+Validation: all 56 browser checks pass, including the previous routing, control, and request-state
+regressions. New checks cover sample filtering/search, details and focus, early image failures,
+keyboard navigation, FAQ, palette cleanup, production sample exclusion, and reflow at 320, 390,
+768, 1266, and 1440 pixels. Automated accessibility checks pass in both palettes. Photo failures
+before hydration and early controlled-select changes were fixed after regression tests exposed them.
+The dependency audit and both Node/Vercel builds pass. A fresh independent screenshot/source review
+returned ship with no material fixes; that review did not execute the browser suite or SDK operations.
+
+Generated WebP assets and the self-hosted Manrope font have provenance in [assets.md](assets.md).
+No new runtime dependency was added. The mechanical design scan found 29 advisory type/radius
+differences against the previous design record and no non-advisory findings; the record is refreshed
+to the implemented system. The final push runs the required suite again in GitHub Actions; see the
+[main-branch workflow history](https://github.com/orimetrics-org/orimetrics-rollcage/actions/workflows/ci.yml).
+SDK integration remains deferred.
+
 ## Remaining v1 milestones
 
 The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live

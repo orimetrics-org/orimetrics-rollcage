@@ -30,8 +30,16 @@ colors or spacing scales. `/dev/components` composes examples in app/development
 excluded from the production router. Its theme override resets on unmount; no preference or sample
 form data is persisted. Production feature modules never import the preview.
 
-Home exposes only `index.home.ts` to app composition. Oxlint enforces app/feature/shared boundaries.
-Add an ownership-specific private-import restriction when introducing another feature.
+Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for VehicleCard, VehicleImage,
+and InventoryUnavailable. App composition passes presentation props and collection content into
+these components. No sample data or SDK model lives in a feature. The image component handles
+missing URLs and failures, including failures before hydration. Oxlint enforces app/feature/shared
+boundaries and restricts cross-feature private imports. Add an owner rule for each new feature.
+
+Brand, Icon, and UnavailablePage are shared presentation. Site configuration owns business name,
+header/footer logo paths, hero imagery, and main marketing copy. The local `/dev/showroom` composes
+fixtures, filters, sample details, and a temporary palette; it is excluded from the production router.
+The public routes remain unavailable until SDK integration. Keep future live data in route loaders.
 
 ## Request presentation
 

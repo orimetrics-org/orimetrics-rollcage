@@ -15,16 +15,20 @@ test("unknown pages return HTTP 404 with a safe, usable fallback", async ({ page
 
 test("navigation works with browser history and moves focus to content", async ({ page }) => {
   await page.goto("/");
+  const menu = page.getByRole("button", { name: "Open navigation" });
+  if (await menu.isVisible()) {
+    await menu.click();
+  }
   await page.getByRole("navigation").getByRole("link", { name: "Vehicles" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Vehicles will be available soon",
   );
   await expect(page.getByRole("main")).toBeFocused();
   await expect(
-    page.getByRole("navigation").getByRole("link", { name: "Vehicles" }),
+    page.locator("#site-navigation").getByRole("link", { name: "Vehicles", includeHidden: true }),
   ).toHaveAttribute("aria-current", "page");
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your dealership");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your next car. Starts here.");
 });
 
 test("keyboard visitors can skip navigation", async ({ page }) => {
@@ -38,7 +42,7 @@ test("keyboard visitors can skip navigation", async ({ page }) => {
 test("unconnected vehicle routes report unavailable, not a false empty inventory", async ({
   request,
 }) => {
-  for (const path of ["/vehicles", "/vehicles/sample-listing"]) {
+  for (const path of ["/vehicles", "/vehicles/sample-listing", "/sell"]) {
     const response = await request.get(path);
 
     expect(response.status()).toBe(503);

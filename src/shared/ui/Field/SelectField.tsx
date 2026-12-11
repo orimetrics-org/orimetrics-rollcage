@@ -1,5 +1,6 @@
 import React from "react";
 
+import { useHydrated } from "@shared/hooks/useHydrated";
 import { fieldDescription } from "@shared/ui/Field/description";
 
 import Field from "@shared/ui/Field/Field";
@@ -30,6 +31,7 @@ const SelectField: React.FC<SelectFieldProps> = (props) => {
     disabled = false,
   } = props;
   const id = React.useId();
+  const hydrated = useHydrated();
 
   return (
     <Field id={id} label={label} hint={hint} error={error} required={required}>
@@ -40,7 +42,7 @@ const SelectField: React.FC<SelectFieldProps> = (props) => {
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         required={required}
-        disabled={disabled}
+        disabled={disabled || !hydrated}
         aria-invalid={Boolean(error)}
         aria-describedby={fieldDescription(id, hint, error)}
       >

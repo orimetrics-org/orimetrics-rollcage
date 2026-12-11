@@ -39,7 +39,7 @@ Failed browser runs upload `browser-failures` artifacts to the workflow run.
 
 ## Review visible behavior
 
-Run `bun run dev` and use `/dev/components` for controls and token themes, `/dev/states` for read and
+Run `bun run dev` and use `/dev/showroom` for sample inventory and branding, `/dev/components` for controls and token themes, `/dev/states` for read and
 submission outcomes, and `/dev/error` for the safe error boundary. These local examples send no
 requests and are excluded from production. The error example intentionally logs a diagnostic on
 the development server while showing safe visitor copy.
@@ -48,9 +48,9 @@ For interface changes, inspect desktop and mobile, keyboard focus, readable cont
 disabled controls, and relevant request states. Automated accessibility checks support this review;
 they do not certify every assistive-technology experience.
 
-The 44 existing checks cover server-rendered HTML, navigation and focus, status codes, organization
+The browser checks cover server-rendered HTML, navigation and focus, status codes, organization
 scope, configuration, native fields, theme changes, development-route exclusion, state transitions,
-and automated accessibility. Submission checks exercise presentation callbacks only. Future SDK
+image failure fallback, sample collection filters/details, mobile navigation, and automated accessibility. Submission checks exercise presentation callbacks only. Future SDK
 features need their own request, cancellation, consent, idempotency, and upload regression coverage.
 
 ## Dependency changes

@@ -30,7 +30,10 @@ submit vehicles for appraisal. Developers can extend the template through explic
 ## Brand commitments
 
 Brand neutral, lightweight, and easy to customize. No Orimetrics marketing identity should be imposed
-on customer websites. Prefer ordinary, clear language and familiar controls. Do not invent customer
+on customer websites. The approved visual direction is a polished dealership foundation inspired by
+the browsing hierarchy of Autaris Motors, with replaceable colors, logos, and photography. Sample
+listings and prices belong only in a clearly labelled local showroom; public pages must remain
+honest about unavailable inventory until integration. Prefer ordinary, clear language and familiar controls. Do not invent customer
 inventory, testimonials, contact details, business claims, or successful API operations.
 
 ## Operating constraints

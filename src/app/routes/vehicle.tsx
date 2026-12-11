@@ -7,8 +7,7 @@ import { data } from "react-router";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 
-import ButtonLink from "@shared/ui/Button/ButtonLink";
-import Page from "@shared/ui/Page/Page";
+import UnavailablePage from "@shared/ui/UnavailablePage/UnavailablePage";
 
 export const loader = () => data(null, { status: 503, headers: DOCUMENT_HEADERS });
 export const headers: HeadersFunction = () => DOCUMENT_HEADERS;
@@ -19,16 +18,12 @@ export const meta: MetaFunction = () =>
   );
 
 const VehicleRoute = (): React.JSX.Element => (
-  <Page
+  <UnavailablePage
     title="Vehicle information is unavailable"
     description="Please try again later to see this vehicle's details."
-  >
-    <div>
-      <ButtonLink to="/vehicles" variant="secondary">
-        Back to vehicles
-      </ButtonLink>
-    </div>
-  </Page>
+    returnTo="/vehicles"
+    returnLabel="Back to vehicles"
+  />
 );
 
 export default VehicleRoute;

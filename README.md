@@ -3,7 +3,8 @@
 A lightweight, brand-neutral React website template for Orimetrics dealerships.
 
 **Foundations complete; SDK integration is next.** The template includes routing, safe error pages,
-reusable accessible controls, theme tokens, request-state presentation, automated checks, and guides.
+a polished dealership layout, reusable vehicle cards and accessible controls, theme tokens,
+request-state presentation, automated checks, and guides.
 Live inventory, inquiries, and appraisal/photo submissions are planned. It does not connect to the SDK
 or send requests. The interface and documentation are English-only.
 
@@ -28,11 +29,15 @@ an HTTPS origin; leave it empty for local development. The organization slug ena
 vehicle links. The origin is validated but canonical metadata is deferred to integration. Neither
 setting connects the SDK. No private key or password belongs in this project.
 
-`/vehicles` and `/vehicles/:listingSlug` deliberately return HTTP 503 until SDK integration.
+`/vehicles`, `/vehicles/:listingSlug`, and `/sell` deliberately return HTTP 503 until SDK integration.
 Unknown pages return HTTP 404. The unfinished template sends noindex instructions and disallows
 crawling. Enabling production indexing is a later release step, after real content and canonical URLs.
 
-For local previews, open `/dev/components` to try controls and two token themes, or `/dev/states`
+Open `/dev/showroom` for the full dealership design with clearly labelled sample listings, filters,
+vehicle details, and a second brand palette. These vehicles and prices are illustrative, never public
+inventory. The public home page honestly says the collection is coming soon.
+
+For other local previews, open `/dev/components` to try controls and two token themes, or `/dev/states`
 to exercise loading, empty, error, refresh, accepted, and uncertain outcomes. These examples send no
 requests and are excluded from production. `/dev/error` exercises the safe error boundary.
 
@@ -51,7 +56,7 @@ bun run fmt
 bun run check:ci
 ```
 
-Verification checks formatting, lint, types, and a production build, then runs 44 browser checks
+Verification checks formatting, lint, types, and a production build, then runs browser checks
 across desktop and mobile. Husky runs checks before commits and the complete suite before pushes. GitHub Actions
 runs the same suite on main and pull requests. `bun run audit` checks dependency advisories separately.
 
@@ -75,6 +80,7 @@ without it. CI verifies both the ordinary production build and the Vercel adapte
 - [Architecture](src/README.md)
 - [Customization and LLM prompts](docs/customization.md)
 - [Design conventions](DESIGN.md)
+- [Image prompts and font license](docs/assets.md)
 - [Deployment](docs/deployment.md)
 - [Development workflow](docs/development-workflow.md)
 - [SDK integration handoff](docs/sdk-integration.md)

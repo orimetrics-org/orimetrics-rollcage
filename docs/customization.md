@@ -5,7 +5,11 @@ The current template stops before live SDK integration; the vehicle pages are in
 
 ## Change the name and words
 
-Open `src/app/config/site.ts`. Change the business name, description, and home text. Keep your actual
+Open `src/app/config/site.ts`. Change the business name, description, and home text.
+Set `logoSrc` to a file in `public/` (for example `/images/your-logo.svg`); `footerLogoSrc` can use
+a version made for the dark footer. A missing logo falls back to the business name and initials.
+Set `home.heroImage` and `home.heroImageAlt` to your own landscape photograph and description.
+The supplied photograph is illustrative and does not represent inventory. Keep your actual
 business information accurate. Website configuration is public: never add passwords or private keys.
 
 ## Change the visual style
@@ -16,10 +20,21 @@ these values over editing every component. Keep accent text readable against bot
 
 Component-specific layout lives beside the component in a `.module.css` file. The global baseline
 lives in `src/theme/global.css`. The shell lives in `src/app/layout/SiteLayout/`.
-System fonts keep the starting template small and avoid external font requests. Add licensed,
-self-hosted fonts if your brand needs them, and retain a fallback.
+The template self-hosts one compact Manrope variable font, with system fallbacks and no font service
+requests. To use your brand font, add its licensed WOFF2 file, update the font-face in global.css,
+and set `--font-body` / `--font-heading`. Keep its license and a fallback.
 
-Run `bun run dev` and open `/dev/components` after the printed local address. This local-only page
+Change `--color-accent`, `--color-accent-hover`, and `--color-on-accent` for buttons and selection.
+Change `--color-inverse`, `--color-on-inverse`, `--color-inverse-muted`, and `--color-inverse-border`
+for the selling panel and footer. Keep readable contrast across all of them. Borders, spacing,
+and corner radii use shared tokens, so rebranding does not require rebuilding each section.
+
+Run `bun run dev` and open `/dev/showroom` to review the full design with sample vehicle cards,
+search, category filters, details, and Forest/Midnight blue palettes. The preview is clearly labelled,
+sends nothing, and is excluded from production. Its palette selector is a local design aid; it does
+not add a customer-facing setting. Sample content lives only in `src/app/development/showroom.tsx`.
+
+Open `/dev/components` after the printed local address. This local-only page
 shows buttons, labels, validation, disabled controls, and two example themes. Its sample form does
 not send information or save it. The preview route is excluded from production builds.
 Use `/dev/states` to check feedback colors and messages after a style change. Read [DESIGN.md](../DESIGN.md)
@@ -29,6 +44,11 @@ for the current visual conventions; the blue/serif preview is an example, not th
 
 Give the agent this repository, your brand requirements, and one specific change. Ask it to read
 `AGENTS.md`, `PRODUCT.md`, and `src/README.md` first. Examples:
+
+> Rebrand the site using our supplied name, logo, hero photo, and colors. Update site configuration
+> and semantic theme tokens, including the dark footer. Keep sample listings confined to the local
+> showroom. Check the home, showroom, unavailable pages, and existing request states on desktop and
+> mobile, then run the project checks.
 
 > Change our primary button color to our brand blue, #1947b3, with white text. Update the theme
 > tokens, keep readable hover and keyboard-focus states, and check the home page and component

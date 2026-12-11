@@ -1,35 +1,35 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T18:03:18.141812Z",
+  "generatedAt": "2026-12-11T18:44:47.805450Z",
   "title": "Design System: Orimetrics Rollcage",
   "extensions": {
     "colorMeta": {
       "accent": {
         "role": "primary",
-        "displayName": "Charcoal action",
+        "displayName": "Forest action",
         "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
+          "oklch(15.00% 0.0078 169.75)",
+          "oklch(26.43% 0.0172 169.75)",
+          "oklch(37.86% 0.0265 169.75)",
+          "oklch(49.29% 0.0312 169.75)",
+          "oklch(60.71% 0.0312 169.75)",
+          "oklch(72.14% 0.0265 169.75)",
+          "oklch(83.57% 0.0172 169.75)",
+          "oklch(95.00% 0.0047 169.75)"
         ]
       },
       "accent-hover": {
         "role": "primary",
-        "displayName": "Charcoal hover",
+        "displayName": "Deep forest hover",
         "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
+          "oklch(15.00% 0.0068 167.92)",
+          "oklch(26.43% 0.0150 167.92)",
+          "oklch(37.86% 0.0232 167.92)",
+          "oklch(49.29% 0.0273 167.92)",
+          "oklch(60.71% 0.0273 167.92)",
+          "oklch(72.14% 0.0232 167.92)",
+          "oklch(83.57% 0.0150 167.92)",
+          "oklch(95.00% 0.0041 167.92)"
         ]
       },
       "on-accent": {
@@ -48,72 +48,72 @@
       },
       "background": {
         "role": "neutral",
-        "displayName": "White background",
+        "displayName": "Warm white background",
         "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
+          "oklch(15.00% 0.0007 106.45)",
+          "oklch(26.43% 0.0014 106.45)",
+          "oklch(37.86% 0.0022 106.45)",
+          "oklch(49.29% 0.0026 106.45)",
+          "oklch(60.71% 0.0026 106.45)",
+          "oklch(72.14% 0.0022 106.45)",
+          "oklch(83.57% 0.0014 106.45)",
+          "oklch(95.00% 0.0004 106.45)"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Pale neutral surface",
+        "displayName": "Pale green-grey surface",
         "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
+          "oklch(15.00% 0.0013 117.92)",
+          "oklch(26.43% 0.0030 117.92)",
+          "oklch(37.86% 0.0046 117.92)",
+          "oklch(49.29% 0.0054 117.92)",
+          "oklch(60.71% 0.0054 117.92)",
+          "oklch(72.14% 0.0046 117.92)",
+          "oklch(83.57% 0.0030 117.92)",
+          "oklch(95.00% 0.0008 117.92)"
         ]
       },
       "text": {
         "role": "neutral",
-        "displayName": "Dark text",
+        "displayName": "Deep green-grey ink",
         "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
+          "oklch(15.00% 0.0028 156.35)",
+          "oklch(26.43% 0.0062 156.35)",
+          "oklch(37.86% 0.0096 156.35)",
+          "oklch(49.29% 0.0114 156.35)",
+          "oklch(60.71% 0.0114 156.35)",
+          "oklch(72.14% 0.0096 156.35)",
+          "oklch(83.57% 0.0062 156.35)",
+          "oklch(95.00% 0.0017 156.35)"
         ]
       },
       "muted": {
         "role": "neutral",
-        "displayName": "Muted text",
+        "displayName": "Muted green-grey text",
         "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
+          "oklch(15.00% 0.0038 141.76)",
+          "oklch(26.43% 0.0083 141.76)",
+          "oklch(37.86% 0.0129 141.76)",
+          "oklch(49.29% 0.0151 141.76)",
+          "oklch(60.71% 0.0151 141.76)",
+          "oklch(72.14% 0.0129 141.76)",
+          "oklch(83.57% 0.0083 141.76)",
+          "oklch(95.00% 0.0023 141.76)"
         ]
       },
       "border": {
         "role": "neutral",
-        "displayName": "Light separator",
+        "displayName": "Soft green-grey separator",
         "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
+          "oklch(15.00% 0.0029 128.60)",
+          "oklch(26.43% 0.0064 128.60)",
+          "oklch(37.86% 0.0098 128.60)",
+          "oklch(49.29% 0.0116 128.60)",
+          "oklch(60.71% 0.0116 128.60)",
+          "oklch(72.14% 0.0098 128.60)",
+          "oklch(83.57% 0.0064 128.60)",
+          "oklch(95.00% 0.0017 128.60)"
         ]
       },
       "control-border": {
@@ -132,16 +132,72 @@
       },
       "focus": {
         "role": "primary",
-        "displayName": "Charcoal focus",
+        "displayName": "Forest focus",
         "tonalRamp": [
-          "oklch(15.00% 0.0000 0.00)",
-          "oklch(26.43% 0.0000 0.00)",
-          "oklch(37.86% 0.0000 0.00)",
-          "oklch(49.29% 0.0000 0.00)",
-          "oklch(60.71% 0.0000 0.00)",
-          "oklch(72.14% 0.0000 0.00)",
-          "oklch(83.57% 0.0000 0.00)",
-          "oklch(95.00% 0.0000 0.00)"
+          "oklch(15.00% 0.0078 169.75)",
+          "oklch(26.43% 0.0172 169.75)",
+          "oklch(37.86% 0.0265 169.75)",
+          "oklch(49.29% 0.0312 169.75)",
+          "oklch(60.71% 0.0312 169.75)",
+          "oklch(72.14% 0.0265 169.75)",
+          "oklch(83.57% 0.0172 169.75)",
+          "oklch(95.00% 0.0047 169.75)"
+        ]
+      },
+      "inverse": {
+        "role": "neutral",
+        "displayName": "Deep forest surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.0048 160.87)",
+          "oklch(26.43% 0.0105 160.87)",
+          "oklch(37.86% 0.0162 160.87)",
+          "oklch(49.29% 0.0190 160.87)",
+          "oklch(60.71% 0.0190 160.87)",
+          "oklch(72.14% 0.0162 160.87)",
+          "oklch(83.57% 0.0105 160.87)",
+          "oklch(95.00% 0.0029 160.87)"
+        ]
+      },
+      "on-inverse": {
+        "role": "neutral",
+        "displayName": "Light inverse text",
+        "tonalRamp": [
+          "oklch(15.00% 0.0014 128.52)",
+          "oklch(26.43% 0.0031 128.52)",
+          "oklch(37.86% 0.0048 128.52)",
+          "oklch(49.29% 0.0057 128.52)",
+          "oklch(60.71% 0.0057 128.52)",
+          "oklch(72.14% 0.0048 128.52)",
+          "oklch(83.57% 0.0031 128.52)",
+          "oklch(95.00% 0.0008 128.52)"
+        ]
+      },
+      "inverse-muted": {
+        "role": "neutral",
+        "displayName": "Muted inverse text",
+        "tonalRamp": [
+          "oklch(15.00% 0.0034 152.56)",
+          "oklch(26.43% 0.0076 152.56)",
+          "oklch(37.86% 0.0117 152.56)",
+          "oklch(49.29% 0.0138 152.56)",
+          "oklch(60.71% 0.0138 152.56)",
+          "oklch(72.14% 0.0117 152.56)",
+          "oklch(83.57% 0.0076 152.56)",
+          "oklch(95.00% 0.0021 152.56)"
+        ]
+      },
+      "inverse-border": {
+        "role": "neutral",
+        "displayName": "Inverse divider",
+        "tonalRamp": [
+          "oklch(15.00% 0.0053 153.01)",
+          "oklch(26.43% 0.0116 153.01)",
+          "oklch(37.86% 0.0180 153.01)",
+          "oklch(49.29% 0.0211 153.01)",
+          "oklch(60.71% 0.0211 153.01)",
+          "oklch(72.14% 0.0180 153.01)",
+          "oklch(83.57% 0.0116 153.01)",
+          "oklch(95.00% 0.0032 153.01)"
         ]
       },
       "error": {
@@ -230,48 +286,132 @@
       }
     },
     "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Desktop home hero."
+      },
+      "display-tablet": {
+        "displayName": "Display tablet",
+        "purpose": "Home hero at widths up to 56rem."
+      },
+      "display-mobile": {
+        "displayName": "Display mobile",
+        "purpose": "Home hero at widths up to 38rem."
+      },
       "headline": {
-        "displayName": "Page heading",
-        "purpose": "Fluid h1; system font by explicit lightweight brief."
+        "displayName": "Headline",
+        "purpose": "General page h1."
+      },
+      "headline-unavailable": {
+        "displayName": "Headline unavailable",
+        "purpose": "Public unavailable-page h1."
+      },
+      "headline-detail": {
+        "displayName": "Headline detail",
+        "purpose": "Local showroom vehicle-detail h1."
       },
       "title": {
-        "displayName": "Section heading",
-        "purpose": "Fluid h2 for sections and empty states."
+        "displayName": "Title",
+        "purpose": "Section h2."
+      },
+      "title-callout": {
+        "displayName": "Title callout",
+        "purpose": "Inverse selling callout heading."
+      },
+      "title-card": {
+        "displayName": "Title card",
+        "purpose": "Vehicle-card and inventory-feedback h3."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Browser-default size; paragraphs have a 65ch maximum width."
+        "purpose": "Ordinary copy and inherited control text."
+      },
+      "introduction": {
+        "displayName": "Introduction",
+        "purpose": "Relaxed home introduction."
       },
       "description": {
-        "displayName": "Page description",
-        "purpose": "Larger muted introduction beneath h1."
+        "displayName": "Description",
+        "purpose": "Page heading description."
+      },
+      "section-description": {
+        "displayName": "Section description",
+        "purpose": "Section and selling-callout support copy."
+      },
+      "callout-note": {
+        "displayName": "Callout note",
+        "purpose": "Larger supporting statement in the inverse callout."
       },
       "label": {
-        "displayName": "Control label",
-        "purpose": "Semibold field labels and button text; buttons use 1.4 line height."
+        "displayName": "Label",
+        "purpose": "Semibold field labels and button text."
+      },
+      "navigation": {
+        "displayName": "Navigation",
+        "purpose": "Header links and compact header action."
+      },
+      "question": {
+        "displayName": "Question",
+        "purpose": "Native FAQ summary."
       },
       "supporting": {
-        "displayName": "Supporting copy",
-        "purpose": "Hints, required markers, errors, and footer."
+        "displayName": "Supporting",
+        "purpose": "Hints, errors, unavailable descriptions, and footer copy."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Media captions, status labels, vehicle specifications, and footer bottom text."
+      },
+      "compact-label": {
+        "displayName": "Compact label",
+        "purpose": "Local category controls and detail disclaimers."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Small label over vehicle-card media."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Vehicle-card price, with tabular numerals."
+      },
+      "detail-price": {
+        "displayName": "Detail price",
+        "purpose": "Local vehicle-detail price, with tabular numerals."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "Configured dealership name."
       }
     },
     "shadows": [],
     "motion": [
       {
         "name": "--motion-duration",
-        "value": "140ms",
-        "purpose": "Button background-color transitions; overridden to 0ms by prefers-reduced-motion: reduce."
+        "value": "180ms",
+        "purpose": "Button background and FAQ icon transitions; vehicle-image transitions use twice this value. Reduced-motion preference overrides it to 0ms."
       },
       {
-        "name": "button-easing",
-        "value": "ease-out",
-        "purpose": "Background-color transition easing from Button.module.css."
+        "name": "--ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Shared easing for buttons, FAQ icons, and vehicle images."
       }
     ],
     "breakpoints": [
       {
-        "name": "development-preview-single-column",
+        "name": "narrow-layout-max",
+        "value": "38rem"
+      },
+      {
+        "name": "component-preview-single-column-max",
         "value": "48rem"
+      },
+      {
+        "name": "mobile-navigation-and-stacked-layout-max",
+        "value": "56rem"
+      },
+      {
+        "name": "wide-hero-min",
+        "value": "90rem"
       }
     ]
   },
@@ -282,7 +422,7 @@
       "refersTo": "button-primary",
       "description": "Native action button; pending uses disabled, aria-busy, and a replacement label. ButtonLink shares this treatment for navigation.",
       "html": "<button class=\"ds-button-primary\" type=\"button\">Primary action</button>",
-      "css": ".ds-button-primary { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-2); min-height: var(--control-height); max-width: 100%; padding: 0.625rem 1.125rem; border: 1px solid transparent; border-radius: var(--radius-control); font-family: var(--font-body); font-size: inherit; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--motion-duration) ease-out; background: var(--color-accent); color: var(--color-on-accent); } .ds-button-primary:hover:not(:disabled) { background: var(--color-accent-hover); } .ds-button-primary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-button-primary:disabled { cursor: not-allowed; opacity: 0.55; } .ds-button-primary[aria-busy=\"true\"] { cursor: progress; }"
+      "css": ".ds-button-primary { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-2); min-height: var(--control-height); max-width: 100%; padding: 0.8rem 1.25rem; border: 1px solid transparent; border-radius: var(--radius-control); font-family: var(--font-body); font-size: inherit; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--motion-duration) var(--ease-out); background: var(--color-accent); color: var(--color-on-accent); } .ds-button-primary:hover:not(:disabled) { background: var(--color-accent-hover); } .ds-button-primary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-button-primary:disabled { cursor: not-allowed; opacity: 0.55; } .ds-button-primary[aria-busy=\"true\"] { cursor: progress; }"
     },
     {
       "name": "Secondary button",
@@ -290,30 +430,14 @@
       "refersTo": "button-secondary",
       "description": "Native action button; pending uses disabled, aria-busy, and a replacement label. ButtonLink shares this treatment for navigation.",
       "html": "<button class=\"ds-button-secondary\" type=\"button\">Reset count</button>",
-      "css": ".ds-button-secondary { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-2); min-height: var(--control-height); max-width: 100%; padding: 0.625rem 1.125rem; border: 1px solid transparent; border-radius: var(--radius-control); font-family: var(--font-body); font-size: inherit; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--motion-duration) ease-out; border-color: var(--color-control-border); background: var(--color-background); color: var(--color-text); } .ds-button-secondary:hover:not(:disabled) { background: var(--color-surface); } .ds-button-secondary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-button-secondary:disabled { cursor: not-allowed; opacity: 0.55; } .ds-button-secondary[aria-busy=\"true\"] { cursor: progress; }"
+      "css": ".ds-button-secondary { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-2); min-height: var(--control-height); max-width: 100%; padding: 0.8rem 1.25rem; border: 1px solid transparent; border-radius: var(--radius-control); font-family: var(--font-body); font-size: inherit; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--motion-duration) var(--ease-out); border-color: var(--color-control-border); background: var(--color-background); color: var(--color-text); } .ds-button-secondary:hover:not(:disabled) { background: var(--color-surface); } .ds-button-secondary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-button-secondary:disabled { cursor: not-allowed; opacity: 0.55; } .ds-button-secondary[aria-busy=\"true\"] { cursor: progress; }"
     },
     {
       "name": "Text field",
       "kind": "input",
       "refersTo": "text-field",
-      "description": "Visible label and native control; hint and validation text are associated with aria-describedby.",
+      "description": "Visible labels, native text/select/textarea controls, associated hints and validation, and disabled/error treatments. All share the same control CSS.",
       "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-example-name\">Full name <span class=\"ds-field-required\">(required)</span></label><p class=\"ds-field-hint\" id=\"ds-example-name-hint\">Use sample text in this preview.</p><input class=\"ds-field-control\" id=\"ds-example-name\" name=\"name\" autocomplete=\"name\" required aria-describedby=\"ds-example-name-hint\" /></div>",
-      "css": ".ds-field { display: grid; gap: var(--space-2); min-width: 0; font-family: var(--font-body); color: var(--color-text); line-height: 1.6; } .ds-field-label { font-weight: 600; } .ds-field-hint, .ds-field-required { color: var(--color-muted); font-size: 0.875rem; font-weight: 400; } .ds-field-hint, .ds-field-error { margin: 0; max-width: var(--text-width); overflow-wrap: anywhere; } .ds-field-control { display: block; width: 100%; min-width: 0; min-height: var(--control-height); padding: 0.625rem var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); color: var(--color-text); background: var(--color-background); font: inherit; line-height: 1.5; caret-color: var(--color-accent); } .ds-field-control::placeholder { color: var(--color-muted); opacity: 1; } .ds-field-control:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-field-control[aria-invalid=\"true\"] { border-color: var(--color-error); } .ds-field-control:disabled { color: var(--color-muted); background: var(--color-surface); cursor: not-allowed; } .ds-field-error { color: var(--color-error); font-size: 0.875rem; } textarea.ds-field-control { min-height: 8rem; resize: vertical; }"
-    },
-    {
-      "name": "Select field",
-      "kind": "input",
-      "refersTo": "text-field",
-      "description": "Visible label and native control; hint and validation text are associated with aria-describedby.",
-      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-example-contact\">Preferred contact</label><select class=\"ds-field-control\" id=\"ds-example-contact\"><option value=\"email\">Email</option><option value=\"phone\">Phone</option></select></div>",
-      "css": ".ds-field { display: grid; gap: var(--space-2); min-width: 0; font-family: var(--font-body); color: var(--color-text); line-height: 1.6; } .ds-field-label { font-weight: 600; } .ds-field-hint, .ds-field-required { color: var(--color-muted); font-size: 0.875rem; font-weight: 400; } .ds-field-hint, .ds-field-error { margin: 0; max-width: var(--text-width); overflow-wrap: anywhere; } .ds-field-control { display: block; width: 100%; min-width: 0; min-height: var(--control-height); padding: 0.625rem var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); color: var(--color-text); background: var(--color-background); font: inherit; line-height: 1.5; caret-color: var(--color-accent); } .ds-field-control::placeholder { color: var(--color-muted); opacity: 1; } .ds-field-control:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-field-control[aria-invalid=\"true\"] { border-color: var(--color-error); } .ds-field-control:disabled { color: var(--color-muted); background: var(--color-surface); cursor: not-allowed; } .ds-field-error { color: var(--color-error); font-size: 0.875rem; } textarea.ds-field-control { min-height: 8rem; resize: vertical; }"
-    },
-    {
-      "name": "Textarea",
-      "kind": "input",
-      "refersTo": "text-field",
-      "description": "Visible label and native control; hint and validation text are associated with aria-describedby.",
-      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-example-message\">Message</label><p class=\"ds-field-hint\" id=\"ds-example-message-hint\">Optional sample message.</p><textarea class=\"ds-field-control\" id=\"ds-example-message\" maxlength=\"300\" aria-describedby=\"ds-example-message-hint\"></textarea></div>",
       "css": ".ds-field { display: grid; gap: var(--space-2); min-width: 0; font-family: var(--font-body); color: var(--color-text); line-height: 1.6; } .ds-field-label { font-weight: 600; } .ds-field-hint, .ds-field-required { color: var(--color-muted); font-size: 0.875rem; font-weight: 400; } .ds-field-hint, .ds-field-error { margin: 0; max-width: var(--text-width); overflow-wrap: anywhere; } .ds-field-control { display: block; width: 100%; min-width: 0; min-height: var(--control-height); padding: 0.625rem var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); color: var(--color-text); background: var(--color-background); font: inherit; line-height: 1.5; caret-color: var(--color-accent); } .ds-field-control::placeholder { color: var(--color-muted); opacity: 1; } .ds-field-control:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-field-control[aria-invalid=\"true\"] { border-color: var(--color-error); } .ds-field-control:disabled { color: var(--color-muted); background: var(--color-surface); cursor: not-allowed; } .ds-field-error { color: var(--color-error); font-size: 0.875rem; } textarea.ds-field-control { min-height: 8rem; resize: vertical; }"
     },
     {
@@ -328,9 +452,9 @@
       "name": "Main navigation",
       "kind": "nav",
       "refersTo": "nav-link",
-      "description": "Text links with an underlined current page; the containing header wraps naturally.",
-      "html": "<nav class=\"ds-navigation\" aria-label=\"Main navigation\"><a href=\"/\" aria-current=\"page\">Home</a><a href=\"/vehicles\">Vehicles</a></nav>",
-      "css": ".ds-navigation { display: flex; gap: var(--space-2); font-family: var(--font-body); color: var(--color-text); line-height: 1.6; } .ds-navigation a { padding: 0.5rem 0.75rem; color: inherit; text-decoration: none; } .ds-navigation a[aria-current=\"page\"] { text-decoration: underline; text-underline-offset: 0.4em; } .ds-navigation a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }"
+      "description": "Desktop navigation and its expanded mobile state. The application uses an aria-expanded menu button, closes on link choice, and restores toggle focus on Escape.",
+      "html": "<nav class=\"ds-navigation\" data-open=\"true\" aria-label=\"Main navigation\"><a href=\"/\" aria-current=\"page\">Home</a><a href=\"/vehicles\">Vehicles</a><a href=\"/sell\">Sell your car</a></nav>",
+      "css": ".ds-navigation { display: flex; align-items: center; gap: var(--space-8); font-family: var(--font-body); line-height: 1.6; } .ds-navigation a { display: flex; min-height: 3rem; align-items: center; font-size: 0.875rem; font-weight: 600; text-decoration: none; color: var(--color-muted); } .ds-navigation a:hover, .ds-navigation a[aria-current=\"page\"] { color: var(--color-text); text-decoration: underline; text-underline-offset: 0.6em; } .ds-navigation a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } @media (max-width: 56rem) { .ds-navigation { display: none; width: 100%; padding-top: var(--space-4); padding-bottom: var(--space-2); gap: var(--space-2); } .ds-navigation[data-open=\"true\"] { display: grid; } .ds-navigation a { padding-inline: var(--space-4); } .ds-navigation a[aria-current=\"page\"] { background: var(--color-surface); text-decoration: none; border-radius: var(--radius-control); } }"
     },
     {
       "name": "Notice",
@@ -341,30 +465,46 @@
       "css": ".ds-notice { display: block; padding: var(--space-4) var(--space-6); border-radius: var(--radius-surface); background: var(--color-surface); color: var(--color-text); overflow-wrap: anywhere; font-family: var(--font-body); line-height: 1.6; } .ds-notice-title { display: block; margin-bottom: var(--space-1); } .ds-notice[data-tone=\"success\"] { color: var(--color-success); background: var(--color-success-surface); } .ds-notice[data-tone=\"warning\"] { color: var(--color-warning); background: var(--color-warning-surface); } .ds-notice[data-tone=\"error\"] { color: var(--color-error); background: var(--color-error-surface); }"
     },
     {
-      "name": "Empty state",
-      "kind": "custom",
-      "refersTo": "empty-state",
-      "description": "Plain section title and description, with an optional action in the React component.",
-      "html": "<section class=\"ds-empty\" aria-labelledby=\"ds-empty-title\"><h2 id=\"ds-empty-title\">No results match your filters</h2><p>Try removing a filter to see more results.</p></section>",
-      "css": ".ds-empty { display: grid; gap: var(--space-4); padding-block: var(--space-8); font-family: var(--font-body); color: var(--color-text); line-height: 1.6; } .ds-empty h2 { margin: 0; font-family: var(--font-heading); font-size: clamp(1.375rem, 1.2rem + 0.5vw, 1.75rem); font-weight: 650; line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; } .ds-empty p { margin: 0; max-width: var(--text-width); color: var(--color-muted); overflow-wrap: anywhere; }"
-    },
-    {
       "name": "Initial loading",
       "kind": "custom",
       "refersTo": "loading-indicator",
       "description": "Loading text plus three static decorative bars; the React boundary also announces state changes.",
       "html": "<div class=\"ds-loading\" aria-busy=\"true\" aria-label=\"Loading example results…\"><p>Loading example results…</p><div class=\"ds-skeleton\" aria-hidden=\"true\"><span></span><span></span><span></span></div></div>",
       "css": ".ds-loading { font-family: var(--font-body); line-height: 1.6; } .ds-loading p { margin: 0; max-width: var(--text-width); color: var(--color-muted); overflow-wrap: anywhere; } .ds-skeleton { display: grid; gap: var(--space-3); padding-block: var(--space-6); } .ds-skeleton span { height: 1rem; background: var(--color-border); border-radius: var(--space-1); } .ds-skeleton span:last-child { width: 65%; }"
+    },
+    {
+      "name": "Category chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Local showroom filter button. Selection is exposed through aria-pressed and uses the brand accent.",
+      "html": "<div class=\"ds-categories\" aria-label=\"Vehicle categories\"><button type=\"button\" aria-pressed=\"true\">All vehicles</button><button type=\"button\" aria-pressed=\"false\">SUV</button></div>",
+      "css": ".ds-categories { display: flex; flex-wrap: wrap; gap: var(--space-2); font-family: var(--font-body); line-height: 1.6; } .ds-categories button { padding: 0.6rem 1rem; min-height: 2.75rem; border: 1px solid var(--color-border); border-radius: 2rem; background: transparent; color: var(--color-muted); font: inherit; font-size: 0.8125rem; cursor: pointer; } .ds-categories button[aria-pressed=\"true\"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); } .ds-categories button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }"
+    },
+    {
+      "name": "Vehicle card",
+      "kind": "card",
+      "refersTo": "vehicle-card",
+      "description": "Image-led browsing card with a whole-card link, tabular price, specifications, and inset focus. This preview demonstrates the implemented missing-image fallback; sample data belongs only in the local showroom.",
+      "html": "<article class=\"ds-vehicle-card\"><a class=\"ds-vehicle-link\" href=\"#ds-vehicle-preview\"><div class=\"ds-vehicle-media\"><div class=\"ds-vehicle-placeholder\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m5 8 2-4h10l2 4m-16 6V9l2-1h14l2 1v5H3Zm2 0v4m14-4v4M6 11h2m8 0h2\" /></svg><span>Photo unavailable</span></div><span class=\"ds-vehicle-label\">Sample vehicle</span></div><div class=\"ds-vehicle-body\"><h3>Everyday SUV</h3><p class=\"ds-vehicle-subtitle\">Room for a little more</p><p class=\"ds-vehicle-price\">$28,500</p><ul class=\"ds-vehicle-specifications\" aria-label=\"Vehicle specifications\"><li>2024</li><li>24,000km</li><li>Automatic</li></ul><span class=\"ds-vehicle-details\">View vehicle <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 12h15m-6-6 6 6-6 6\" /></svg></span></div></a></article>",
+      "css": ".ds-vehicle-card {\n  min-width: 0;\n  border: 1px solid var(--color-border);\n  border-radius: var(--radius-surface);\n  background: var(--color-background);\n  overflow: clip;\n}\n.ds-vehicle-link {\n  display: block;\n  height: 100%;\n  text-decoration: none;\n}\n.ds-vehicle-link:focus-visible {\n  outline-offset: -4px;\n}\n.ds-vehicle-media {\n  position: relative;\n  aspect-ratio: 1.5;\n  background: var(--color-surface);\n  overflow: hidden;\n}\n.ds-vehicle-media img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  transition: transform calc(var(--motion-duration) * 2) var(--ease-out);\n}\n.ds-vehicle-link:hover .ds-vehicle-media img {\n  transform: scale(1.035);\n}\n.ds-vehicle-label {\n  position: absolute;\n  top: var(--space-4);\n  left: var(--space-4);\n  padding: 0.35rem 0.65rem;\n  border-radius: var(--radius-control);\n  color: var(--color-text);\n  background: var(--color-background);\n  font-size: 0.6875rem;\n  font-weight: 650;\n}\n.ds-vehicle-body {\n  padding: var(--space-6);\n}\n.ds-vehicle-subtitle {\n  color: var(--color-muted);\n  font-size: 0.75rem;\n  margin-top: var(--space-2);\n}\n.ds-vehicle-body h3 {\n  font-size: 1.125rem;\n  font-weight: 650;\n}\n.ds-vehicle-price {\n  font-size: 1.375rem;\n  font-weight: 650;\n  margin-top: var(--space-4);\n  font-variant-numeric: tabular-nums;\n  letter-spacing: -0.025em;\n}\n.ds-vehicle-specifications {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.4rem 0.75rem;\n  padding: 0;\n  margin-block: var(--space-4) var(--space-6);\n  list-style: none;\n  font-size: 0.75rem;\n  color: var(--color-muted);\n  font-variant-numeric: tabular-nums;\n}\n.ds-vehicle-specifications li + li {\n  border-left: 1px solid var(--color-border);\n  padding-left: 0.75rem;\n}\n.ds-vehicle-details {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding-top: var(--space-4);\n  border-top: 1px solid var(--color-border);\n  font-size: 0.75rem;\n  font-weight: 650;\n}\n.ds-vehicle-card { font-family: var(--font-body); color: var(--color-text); line-height: 1.6; } .ds-vehicle-card p, .ds-vehicle-card h3 { margin-bottom: 0; } .ds-vehicle-card h3 { margin: 0; font-family: var(--font-heading); line-height: 1.15; } .ds-vehicle-link { color: inherit; } .ds-vehicle-link:focus-visible { outline: 2px solid var(--color-focus); } .ds-vehicle-placeholder { display: flex; height: 100%; min-height: 12rem; justify-content: center; align-items: center; flex-direction: column; gap: var(--space-3); color: var(--color-muted); background: var(--color-surface); font-size: 0.75rem; }"
+    },
+    {
+      "name": "Native FAQ",
+      "kind": "custom",
+      "refersTo": "faq-summary",
+      "description": "Native details/summary disclosure with fine dividers and a rotating SVG plus.",
+      "html": "<div class=\"ds-questions\"><details><summary>When can I browse the vehicle collection?<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M5 12h14M12 5v14\" /></svg></summary><p>Our online vehicle collection is coming soon.</p></details></div>",
+      "css": ".ds-questions { border-top: 1px solid var(--color-border); font-family: var(--font-body); color: var(--color-text); line-height: 1.6; } .ds-questions details { border-bottom: 1px solid var(--color-border); } .ds-questions summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-6); font-size: 0.9375rem; font-weight: 650; cursor: pointer; list-style: none; } .ds-questions summary::-webkit-details-marker { display: none; } .ds-questions summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-questions summary svg { flex-shrink: 0; transition: transform var(--motion-duration) var(--ease-out); } .ds-questions details[open] summary svg { transform: rotate(45deg); } .ds-questions p { margin: 0; padding-bottom: var(--space-6); padding-right: var(--space-8); max-width: var(--text-width); color: var(--color-muted); font-size: 0.875rem; line-height: 1.8; }"
     }
   ],
   "narrative": {
     "northStar": "Brand neutral, lightweight, and easy to customize",
-    "overview": "The template uses familiar top navigation, responsive whitespace, readable system typography,\nand native controls. Its visual character comes from clear hierarchy and consistent spacing.\nThe system font is an intentional lightweight choice in the approved brief.\n\nNontechnical owners can customize the template through an LLM. Keep shared visual decisions in\n`src/theme/tokens.css` and component rules in their colocated CSS Modules. This document records\nthe implemented foundation; it does not establish a dealership identity or add roadmap features.",
+    "overview": "The template gives a dealership a polished, image-led starting point. Warm white surfaces,\nforest actions, generous whitespace, and Manrope typography create a calm browsing hierarchy.\nLarge vehicle imagery carries the visual weight; restrained borders and clear controls keep the\ninterface familiar. The default palette is replaceable, not a customer brand commitment.\n\nKeep shared visual decisions in `src/theme/tokens.css`, component rules in their colocated CSS\nModules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.\nThe public home explains that the collection and appraisal service are coming soon. Sample\nvehicles, prices, search, filters, and vehicle details are confined to the labelled local showroom.",
     "keyCharacteristics": [
-      "White backgrounds and charcoal actions, with semantic feedback colors.",
-      "Fluid headings, readable text widths, and flexible horizontal navigation.",
-      "Native controls, visible focus, and plain English status feedback.",
-      "Flat surfaces with subtle borders and two shared corner radii."
+      "Warm white and forest surfaces, with independent semantic feedback colors.",
+      "Self-hosted Manrope, fluid headings, and compact supporting information.",
+      "Image-led layouts, softly rounded media and cards, and a substantial dark footer.",
+      "Native controls, a collapsible mobile navigation, visible focus, and honest status feedback."
     ],
     "rules": [
       {
@@ -385,12 +525,14 @@
     ],
     "dos": [
       "Do use semantic theme tokens and the existing shared components before adding visual variants.",
+      "Do customize the name, logos, copy, images, and coordinated color roles through their existing configuration points.",
       "Do preserve readable contrast, native control behavior, visible focus, and text explanations.",
-      "Do check long content and narrow viewports when changing typography, spacing, or brand tokens."
+      "Do check long content and narrow viewports when changing typography, spacing, or brand tokens.",
+      "Do keep illustrative imagery and local sample vehicles clearly distinguished from available inventory."
     ],
     "donts": [
-      "Don't treat the blue and serif development preview as the default customer identity.",
-      "Don't add decorative assets, brand claims, or sample inventory to fill intentional whitespace.",
+      "Don't treat the blue showroom or alternate component preview as the default customer identity.",
+      "Don't add invented stock, prices, testimonials, contact details, or business claims to public pages.",
       "Don't turn preview outcomes or an unconfirmed request into a claim of a successful live operation."
     ]
   }

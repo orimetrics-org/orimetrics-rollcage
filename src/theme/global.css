@@ -1,5 +1,13 @@
 @import "./tokens.css";
 
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   font-family: var(--font-body);
@@ -8,6 +16,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--color-control-border) var(--color-surface);
 }
 
 * {
@@ -17,6 +26,11 @@
 body {
   margin: 0;
   line-height: 1.6;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
 
 h1,
@@ -36,8 +50,9 @@ h1 {
 }
 
 h2 {
-  font-size: clamp(1.375rem, 1.2rem + 0.5vw, 1.75rem);
-  font-weight: 650;
+  font-size: clamp(1.75rem, 1.35rem + 1vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 p {

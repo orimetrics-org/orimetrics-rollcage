@@ -74,5 +74,5 @@ test("theme preview cleans up when leaving the development page", async ({ page 
   await page.getByRole("combobox", { name: "Preview theme" }).selectOption("blue");
   await page.getByRole("link", { name: "Visit home" }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-preview-theme");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your dealership");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your next car. Starts here.");
 });
