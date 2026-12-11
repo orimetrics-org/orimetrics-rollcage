@@ -51,6 +51,9 @@ three palettes, including Autaris colors; all preview overrides reset on unmount
 query/category/brand filters. Return navigation restores card focus and visibility, or the collection
 heading when that card does not match. Resetting empty results focuses search. The public availability
 notice sits beside the search label and describes the input through `aria-describedby`.
+Public unavailable search results echo the submitted query and state that availability was not
+checked. Edit your search returns to `/?q=...#home-search`, restoring the input and focusing it
+after route navigation. This URL-based recovery also works without JavaScript; responses stay 503.
 
 ## Request presentation
 

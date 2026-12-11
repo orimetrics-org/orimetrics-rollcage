@@ -212,6 +212,22 @@ feedback were inspected. A transition race in the previous reflow test now expli
 public route before clicking its navigation; an old self-link assertion follows the new behavior.
 No dependencies or assets were added. The main-branch push reruns the suite and remote CI.
 
+## Step 11 — Preserve public search intent through unavailable results
+
+Scope: keep the approved active public search while acknowledging its submitted query on the
+unavailable page. Offer Edit your search with the original text restored and keyboard focus on the
+input. Direct inventory visits retain Return home; no inventory lookup is performed.
+
+Acceptance: query recovery works through normal navigation, reload, and JavaScript-free GET forms.
+The unavailable response remains HTTP 503 with the existing headers, and clearly states that no
+availability was checked. Special characters render safely and long queries wrap without overflow.
+
+Validation: all 80 browser checks pass across desktop/mobile, including restored value/focus,
+reload, JavaScript-free recovery, long/special-character queries, and all earlier regressions.
+Desktop/mobile unavailable-result screenshots were inspected. Formatting, lint, types and
+Node/Vercel builds pass. No dependency or asset was added. The main-branch push reruns the full
+suite and remote CI. SDK integration remains deferred.
+
 ## Remaining v1 milestones
 
 The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live

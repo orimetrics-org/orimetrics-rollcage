@@ -472,6 +472,8 @@ previewing a brand to changing site configuration and tokens. The guide stays ou
 Active category and brand labels with separate clear actions stay beside the results. The local
 collection omits its redundant self-link. The guide's Copy action uses the shared secondary button
 and a semantic live output for completion or manual recovery.
+Public unavailable search results acknowledge the submitted query and offer an edit action that
+restores the text and input focus. Long query text wraps within the existing message width.
 
 ### Questions, selling steps, and buying guide
 

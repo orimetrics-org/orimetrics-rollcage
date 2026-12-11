@@ -111,7 +111,7 @@ test("unexpected error details cannot become visitor-facing copy", () => {
 test("public search preserves intent and reports unavailable inventory", async ({
   page,
   request,
-}) => {
+}, testInfo) => {
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "What are you looking for?" });
   await expect(search).toHaveAccessibleDescription(
@@ -134,8 +134,16 @@ test("public search preserves intent and reports unavailable inventory", async (
   await expect(
     page.getByRole("heading", { name: "Vehicles will be available soon", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByText("We can’t search for “Mazda CX-30” yet.", { exact: false }),
+  ).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("unavailable-search.png"), fullPage: true });
   expect((await request.get("/vehicles?q=Mazda+CX-30")).status()).toBe(503);
-  await page.goBack();
+  await page.getByRole("link", { name: "Edit your search" }).click();
+  await expect(search).toHaveValue("Mazda CX-30");
+  await expect(search).toBeFocused();
+  await page.reload();
+  await expect(search).toHaveValue("Mazda CX-30");
   await page.getByRole("link", { name: "New vehicles", exact: true }).click();
   await expect(page).toHaveURL(/\/vehicles\?condition=new/);
   await expect(page.getByRole("article")).toHaveCount(0);
@@ -166,5 +174,23 @@ test("public search also works without JavaScript", async ({ browser }) => {
   await expect(
     page.getByRole("heading", { name: "Vehicles will be available soon", exact: true }),
   ).toBeVisible();
+  await expect(page.getByText("We can’t search for “SUV” yet.", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "Edit your search" }).click();
+  await expect(search).toHaveValue("SUV");
   await context.close();
+});
+
+test("unavailable search safely presents long and special-character queries", async ({ page }) => {
+  const query = '<SUV & "hybrid">' + "x".repeat(105);
+  await page.goto("/vehicles?" + new URLSearchParams({ q: query }));
+  await expect(
+    page.getByText(`We can’t search for “${query}” yet.`, { exact: false }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
+    false,
+  );
+  await page.getByRole("link", { name: "Edit your search" }).click();
+  await expect(page.getByRole("searchbox", { name: "What are you looking for?" })).toHaveValue(
+    query,
+  );
 });

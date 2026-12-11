@@ -25,6 +25,7 @@
 }
 .page p {
   max-width: 46ch;
+  overflow-wrap: anywhere;
   color: var(--color-muted);
   margin-block: var(--space-6) var(--space-8);
 }

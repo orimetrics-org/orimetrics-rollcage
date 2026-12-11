@@ -27,10 +27,14 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const menuButton = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
     if (previousPath.current !== location.pathname) {
-      mainRef.current?.focus({ preventScroll: true });
+      const searchTarget =
+        location.pathname === "/" && location.hash === "#home-search"
+          ? document.getElementById("home-search")
+          : null;
+      (searchTarget ?? mainRef.current)?.focus({ preventScroll: true });
       previousPath.current = location.pathname;
     }
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   React.useEffect(() => {
     if (!menuOpen) {

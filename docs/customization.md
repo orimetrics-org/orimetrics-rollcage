@@ -67,6 +67,8 @@ Active category and brand labels stay beside the results, with separate clear ac
 category also preserves the brand and search text.
 The header, hero, and footer keep browsing inside the showroom. “View public selling page” and
 “Exit preview to public site” explicitly leave it. Public navigation is unchanged.
+Public searches still report unavailable inventory, show the submitted text, and offer Edit your
+search to restore it. Preserve this honest recovery behavior when changing copy or styling.
 
 The palette selector explains that changes are temporary. Use “How to apply your brand” to reach
 an expandable guide with the exact files, a ready-to-use LLM request, and verification steps. This
