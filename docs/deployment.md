@@ -1,0 +1,88 @@
+# Deploy your copy
+
+This foundation can be deployed for a design preview. Live vehicles, inquiries, and appraisal/photo
+requests need the next integration milestones. Vehicle pages currently return HTTP 503, and all pages
+discourage indexing. Deployment does not connect the Orimetrics SDK.
+
+## Create your website repository
+
+1. Open [Orimetrics Rollcage](https://github.com/orimetrics-org/orimetrics-rollcage).
+2. Choose **Use this template**, then **Create a new repository**. Name the copy for your business.
+3. Clone your copy or open it in your coding assistant. Follow the [README](../README.md) to preview it.
+4. Change your name, home copy, and theme using the [customization guide](customization.md).
+5. Run the project checks and save the change in a Git commit.
+
+The repository is configured as a GitHub template. A public customer release still needs an explicit
+reuse license from Orimetrics; the template setting itself does not grant that license.
+
+## Import into Vercel
+
+1. Sign in to Vercel and choose **Add New → Project**. Connect GitHub and select your copied repository.
+2. Use the repository root as the root directory. Use the **React Router** framework preset.
+3. Keep the install and build commands from `vercel.json`. Leave the output-directory override off.
+4. Use Node.js **24.x**, matching `package.json`, `.node-version`, and CI.
+5. Leave the two optional application settings below unset for an initial preview. Choose **Deploy**.
+6. Open the deployment URL and run the checks below. Connect your production domain when the live
+   integration and release checks are complete.
+
+The included preset builds the server-rendered application for Vercel when `VERCEL` is set by the
+platform. Keep system environment variables available to the build. See
+[Vercel's React Router guide](https://vercel.com/docs/frameworks/frontend/react-router).
+
+`vercel.json` explicitly runs Bun 1.4.4 for installation and build commands, since lockfile detection
+alone uses the platform's Bun release. `HUSKY=0` skips Git-hook installation in the deployment container;
+GitHub Actions still runs all checks. See [Bun version selection](https://vercel.com/docs/package-managers).
+
+The Node engine is limited to 24.x because an open-ended version range can select a newer platform
+default. See [Vercel's Node version rules](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions).
+
+## Application settings
+
+Set these under your project's environment variables. For local work, copy `.env.example` to `.env`.
+Restart local development or redeploy after changing settings.
+
+| Setting                        | Current behavior                                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                     | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Validated now; canonical metadata is a later milestone. |
+| `ORIMETRICS_ORGANIZATION_SLUG` | Optional public organization slug. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`.                 |
+
+Neither setting creates an SDK connection, enables search indexing, or registers a domain with
+Orimetrics. There are no permanent API keys or ERP passwords to configure. Set environment values
+for the intended Vercel environment; keep preview deployments separate from production domain settings.
+See [Vercel environments](https://vercel.com/docs/deployments/environments).
+
+## Check a deployment
+
+- Open the home page, then navigate with the keyboard and a narrow screen.
+- Open `/vehicles` directly and refresh. The current unavailable message and HTTP 503 are expected.
+- Open an unknown address. It should show the site shell, a helpful message, and HTTP 404.
+- Confirm `/dev/components`, `/dev/states`, and `/dev/error` return 404.
+- Confirm `/robots.txt` disallows crawling and page responses retain `X-Robots-Tag: noindex, nofollow`.
+- If the organization slug is configured, check a matching ERP vehicle link. It should redirect
+  within this site; a different organization must return 404.
+
+CI verifies the Node production app, all 44 browser checks, and the Vercel adapter build. Those checks
+do not prove a live Vercel deployment, custom domain, CORS, Turnstile, or SDK flow works. Verify those
+against the chosen environment before customer release. No live deployment was created in this run.
+
+## Other Node hosts
+
+The ordinary build runs on a Node server:
+
+```sh
+bun install --frozen-lockfile
+bun run build
+bun run start
+```
+
+Use Node 24, retain the built server/client files and production dependencies, and let the host set
+`PORT`. This is a server-rendered application; uploading only `build/client` to static hosting is
+insufficient. The Vercel output is separate and platform-specific. Other managed-host adapters have
+not been verified. See [React Router deployment options](https://reactrouter.com/start/framework/deploying).
+
+## Fix or roll back
+
+Read the first failing build or CI message. Restore the locked dependency installation and required
+Node/Bun versions before changing application code. Keep checks enabled. For a published regression,
+revert the relevant commit, rerun the checks, and push the revert. Confirm the replacement deployment
+serves the corrected commit.

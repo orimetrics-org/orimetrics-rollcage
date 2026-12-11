@@ -14,10 +14,11 @@ hydrates on desktop/mobile, and passes the same verification locally and in CI.
 
 Status: implemented and locally verified. Four production browser checks pass across desktop and
 mobile. Formatting, lint, types, the Node build, the Vercel adapter build, and dependency audit pass.
-The first push will run the same production checks in GitHub Actions.
 
 Remote verification: the first main-branch GitHub Actions run passed, including a frozen install,
 Node 24, Chromium, the dependency audit, and the Vercel adapter build.
+
+Commit: `f16a00e` — Establish React website foundations and CI.
 
 ## Step 2 — Application foundations
 
@@ -33,15 +34,7 @@ Status: implemented and locally verified. All 20 production checks pass across d
 including the original foundation checks. Desktop and mobile screenshots were visually inspected.
 CI actions were updated to their maintained Node 24 releases after the first run reported deprecation.
 
-## Following steps
-
-2. Application foundations: site configuration, navigation, not-found handling, safe errors,
-   route metadata, and regression checks.
-3. Neutral global components: theme tokens, accessible controls, layout, and customization guides.
-4. Request states: loading, refreshing, empty, error, success, and uncertain outcomes;
-   development-only interactive verification and regression tests.
-5. SDK handoff: document exact integration contracts and prerequisites. Do not install or connect
-   the SDK, create fake production inventory, or submit inquiries/appraisals in this run.
+Commit: `f9e9b86` — Add site routing, configuration, and safe error handling. Remote CI passed.
 
 ## Step 3 — Neutral components and customization
 
@@ -57,10 +50,7 @@ Status: implemented and locally verified. All 30 checks pass, including producti
 native control behavior, preview exclusion, and automated accessibility in both themes at desktop
 and mobile widths. The mechanical UI detector found no issues. The step 2 CI run passed before work began.
 
-## Later v1 milestones
-
-Live inventory and vehicle details; dealership profiles; inquiries; appraisals and photo recovery;
-production domain onboarding; metadata and sitemap from real inventory; final release validation.
+Commit: `d78e4f2` — Add neutral theme and accessible shared components. Remote CI passed.
 
 ## Step 4 — Request states and recovery presentation
 
@@ -77,3 +67,33 @@ regressions, desktop/mobile accessibility, request-state transitions, and safe r
 Screenshots were inspected at both widths. The mechanical UI detector reported no issues, and an
 independent source/screenshot finish review found no material fixes. That review did not execute
 SDK operations or replace the browser suite. The step 3 main-branch CI run passed before this step began.
+
+Commit: `5871406` — Add request states and explicit recovery feedback. Remote CI passed all 44 checks,
+the dependency audit, and the Vercel adapter build.
+
+## Step 5 — Deployment and SDK handoff
+
+Scope: nontechnical setup/deployment guidance; repeatable development workflow; implemented design
+conventions; exact SDK integration contracts; and pinned Vercel build commands and Node runtime.
+The repository is enabled as a GitHub template. No SDK connection or live deployment is part of this step.
+
+Acceptance: instructions match actual scripts and current behavior, a clean install uses the lockfile,
+all existing checks remain green, and both Node and Vercel builds pass. The handoff must distinguish
+presentation previews from real requests and include inquiry recovery and appraisal photo workflows.
+
+Status: implemented and locally verified. All 44 checks, formatting, lint, types, dependency audit,
+and both build modes pass. The exact pinned Vercel install/build commands were exercised. Documentation
+links and JSON files were validated, and the design record was checked against implemented tokens.
+The step 4 main-branch CI run passed before this step began. The final push runs the same remote checks;
+see the [main-branch workflow history](https://github.com/orimetrics-org/orimetrics-rollcage/actions/workflows/ci.yml).
+
+The agreed implementation scope is complete. No SDK package was installed, no live API submission
+was made, and no hosted deployment was created. The current automated checks validate foundation
+behavior and local state presentation, not live integration.
+
+## Remaining v1 milestones
+
+The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live
+inventory and vehicle details, dealership profiles, inquiries, appraisals and photo recovery,
+production domain onboarding, metadata/sitemap from real inventory, and deployed release validation.
+SDK distribution, the template reuse license, and the target organization/domain remain release decisions.

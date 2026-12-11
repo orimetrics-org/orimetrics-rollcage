@@ -22,6 +22,8 @@ self-hosted fonts if your brand needs them, and retain a fallback.
 Run `bun run dev` and open `/dev/components` after the printed local address. This local-only page
 shows buttons, labels, validation, disabled controls, and two example themes. Its sample form does
 not send information or save it. The preview route is excluded from production builds.
+Use `/dev/states` to check feedback colors and messages after a style change. Read [DESIGN.md](../DESIGN.md)
+for the current visual conventions; the blue/serif preview is an example, not the production brand.
 
 ## Ask an LLM for a change
 

@@ -32,3 +32,15 @@ form data is persisted. Production feature modules never import the preview.
 
 Home exposes only `index.home.ts` to app composition. Oxlint enforces app/feature/shared boundaries.
 Add an ownership-specific private-import restriction when introducing another feature.
+
+## Request presentation
+
+Notice and EmptyState render semantic feedback. RequestBoundary distinguishes initial loading,
+empty results, failures, and ready content with optional refresh feedback. SubmissionFeedback
+distinguishes pending, accepted, rejected, and uncertain outcomes with an explicit recovery action.
+These components never fetch, submit, persist, or retry by themselves.
+
+The consuming feature owns the request lifecycle and safe copy. Read the
+[state contracts](shared/ui/RequestBoundary/README.md) before integrating requests. Use `/dev/states`
+to inspect outcomes locally; the preview is excluded from production. Follow the
+[SDK handoff](../docs/sdk-integration.md) when the next integration scope is authorized.
