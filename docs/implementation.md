@@ -144,6 +144,33 @@ The [Autaris migration guide](autaris-migration.md) records the remaining SDK, c
 legacy catalog and QR compatibility, privacy, and production cutover work. SDK integration remains
 deferred. The main-branch push runs the full browser suite again through Husky and remote CI.
 
+## Step 8 — Complete customization and preserve browsing context
+
+Scope: address all three critique priorities together. Move homepage editorial groups and footer
+prose into typed site configuration, document the owner/LLM editing surface, retain public search
+with explicit availability copy beside its label, and preserve local browsing context through details.
+No SDK connection or client deployment.
+
+Acceptance: owners can replace collection introductions, selling steps, buying advice, FAQs, and
+footer prose without editing JSX. Both detail return links preserve query/category/brand after reload,
+restore card focus and visibility, and fall back to the collection heading when needed. Browser
+history, empty-result recovery, and JavaScript-free public GET search continue to work. Collection
+links preserve filters; clearing a brand leaves other filters intact. Sample inventory stays local.
+
+Validation: all 66 browser checks pass across desktop/mobile, including the previous routing,
+request-state, accessibility, palette, and production sample-exclusion regressions. Added checks cover
+filtered detail reload/return, browser Back/Forward focus, direct detail entry, mismatched filter
+fallback, and the visibility/accessible description of search availability with and without JavaScript.
+Reset and clear-brand recovery restore search focus. Manual inspection covered 390, 768, and 1440px;
+the existing reflow checks also cover 320 and 1266px. Formatting, lint, types, Node/Vercel builds, and
+the dependency audit pass. No runtime dependency or image asset was added. The initial sandboxed
+browser attempt could not bind its localhost port; the permitted local-server run completed normally.
+
+The customization guide now maps each editorial group to its configuration field and distinguishes
+business copy from functional labels and unavailable-state behavior. DESIGN.md and its component
+preview reflect the availability note's new position and typography. The main-branch push runs the
+full suite again through Husky and remote CI. SDK integration remains deferred.
+
 ## Remaining v1 milestones
 
 The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live

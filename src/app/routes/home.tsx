@@ -7,15 +7,6 @@ import { InventoryUnavailable } from "@features/inventory/index.inventory";
 
 export const meta: MetaFunction = () => pageMetadata(SITE.name, SITE.description);
 const HomeRoute = (): React.JSX.Element => (
-  <Home
-    title={SITE.home.title}
-    description={SITE.home.description}
-    availability={SITE.home.availability}
-    heroImage={SITE.home.heroImage}
-    heroImageAlt={SITE.home.heroImageAlt}
-    sellTitle={SITE.home.sellTitle}
-    sellDescription={SITE.home.sellDescription}
-    collection={<InventoryUnavailable />}
-  />
+  <Home {...SITE.home} collection={<InventoryUnavailable />} />
 );
 export default HomeRoute;

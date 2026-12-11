@@ -13,6 +13,7 @@ export interface VehicleCardProps {
   imageAlt: string;
   to: string;
   label?: string;
+  linkId?: string;
 }
 const VehicleCard: React.FC<VehicleCardProps> = ({
   title,
@@ -23,10 +24,11 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
   imageAlt,
   to,
   label,
+  linkId,
 }) => {
   return (
     <article className={styles.card}>
-      <Link className={styles.link} to={to}>
+      <Link id={linkId} className={styles.link} to={to}>
         <div className={styles.media}>
           <VehicleImage src={imageSrc} alt={imageAlt} />
           {label ? <span className={styles.label}>{label}</span> : null}

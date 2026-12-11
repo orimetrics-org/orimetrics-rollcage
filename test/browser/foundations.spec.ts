@@ -11,7 +11,9 @@ test("serves the English page in the initial HTML", async ({ request }) => {
   const html = await response.text();
 
   expect(html).toContain('<html lang="en">');
-  expect(html).toContain("Our new website is coming soon.");
+  expect(html).toContain(
+    "Vehicle search is not available yet. Our online collection is coming soon.",
+  );
   expect(html).toContain("Our collection is on its way");
   expect(html).not.toContain("sample-hatchback");
   expect(html).not.toContain("$28,500");

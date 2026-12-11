@@ -105,9 +105,26 @@ const ShowroomRoute = (): React.JSX.Element => {
     };
   }, [theme]);
   const detailHeading = React.useRef<HTMLHeadingElement>(null);
+  const previousVehicle = React.useRef<string | null>(null);
+  const collectionParams = new URLSearchParams(params);
+  collectionParams.delete("vehicle");
+  const returnTo =
+    "/dev/showroom" + (collectionParams.size ? "?" + collectionParams : "") + "#collection";
+  const withoutBrand = new URLSearchParams(collectionParams);
+  withoutBrand.delete("brand");
+  const clearBrandTo =
+    "/dev/showroom" + (withoutBrand.size ? "?" + withoutBrand : "") + "#collection";
   React.useEffect(() => {
     if (selected) {
+      previousVehicle.current = selected.id;
       detailHeading.current?.focus({ preventScroll: true });
+    } else if (previousVehicle.current) {
+      const target =
+        document.getElementById("showroom-" + previousVehicle.current) ??
+        document.getElementById("collection-heading");
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+      previousVehicle.current = null;
     }
   }, [selected]);
   const quickSearches = (
@@ -134,19 +151,24 @@ const ShowroomRoute = (): React.JSX.Element => {
       ))}
     </fieldset>
   );
-  const renderCard = (vehicle: SampleVehicle) => (
-    <VehicleCard
-      key={vehicle.id}
-      title={vehicle.title}
-      subtitle={vehicle.subtitle}
-      price={vehicle.price}
-      specifications={vehicle.specifications}
-      imageSrc={vehicle.imageSrc}
-      imageAlt={vehicle.imageAlt}
-      to={"/dev/showroom?vehicle=" + vehicle.id}
-      label={vehicle.condition === "new" ? "Sample · New vehicle" : "Sample vehicle"}
-    />
-  );
+  const renderCard = (vehicle: SampleVehicle) => {
+    const detailParams = new URLSearchParams(collectionParams);
+    detailParams.set("vehicle", vehicle.id);
+    return (
+      <VehicleCard
+        key={vehicle.id}
+        title={vehicle.title}
+        subtitle={vehicle.subtitle}
+        price={vehicle.price}
+        specifications={vehicle.specifications}
+        imageSrc={vehicle.imageSrc}
+        imageAlt={vehicle.imageAlt}
+        to={"/dev/showroom?" + detailParams}
+        linkId={"showroom-" + vehicle.id}
+        label={vehicle.condition === "new" ? "Sample · New vehicle" : "Sample vehicle"}
+      />
+    );
+  };
   const collectionVehicles = browsing
     ? filtered.filter((vehicle) => vehicle.condition === "used")
     : filtered;
@@ -164,7 +186,15 @@ const ShowroomRoute = (): React.JSX.Element => {
         </div>
         {brand && (
           <p>
-            Sample brand: {brand} · <Link to="/dev/showroom#collection">Clear brand</Link>
+            Sample brand: {brand} ·{" "}
+            <Link
+              to={clearBrandTo}
+              onClick={() => {
+                document.getElementById("showroom-search")?.focus({ preventScroll: true });
+              }}
+            >
+              Clear brand
+            </Link>
           </p>
         )}
       </div>
@@ -182,7 +212,8 @@ const ShowroomRoute = (): React.JSX.Element => {
           action={
             <Button
               onClick={() => {
-                setParams({});
+                document.getElementById("showroom-search")?.focus({ preventScroll: true });
+                setParams({}, { preventScrollReset: true });
               }}
             >
               Reset filters
@@ -215,7 +246,7 @@ const ShowroomRoute = (): React.JSX.Element => {
       </aside>
       {selected ? (
         <div className={styles.detail}>
-          <Link className={styles.back} to="/dev/showroom">
+          <Link className={styles.back} to={returnTo}>
             Back to showroom
           </Link>
           <div className={styles.detailGrid}>
@@ -241,7 +272,7 @@ const ShowroomRoute = (): React.JSX.Element => {
                 This sample demonstrates the design. It is not available for purchase and no
                 inquiries are sent from this preview.
               </p>
-              <ButtonLink to="/dev/showroom" variant="secondary">
+              <ButtonLink to={returnTo} variant="secondary">
                 Explore sample vehicles <Icon name="arrow" />
               </ButtonLink>
             </div>
@@ -249,17 +280,13 @@ const ShowroomRoute = (): React.JSX.Element => {
         </div>
       ) : (
         <Home
-          title={SITE.home.title}
-          description={SITE.home.description}
-          availability="Local preview only. Browse the sample collection below."
-          heroImage={SITE.home.heroImage}
-          heroImageAlt={SITE.home.heroImageAlt}
-          sellTitle={SITE.home.sellTitle}
-          sellDescription={SITE.home.sellDescription}
+          {...SITE.home}
+          availability="Local preview only. Search the sample collection below."
+          collectionTitle={browsing ? "Used vehicles" : SITE.home.collectionTitle}
           collection={collection}
           searchAction="/dev/showroom#collection"
           searchQuery={search}
-          collectionHref="/dev/showroom#collection"
+          collectionHref={returnTo}
           quickSearches={quickSearches}
           moreCollections={
             browsing ? (

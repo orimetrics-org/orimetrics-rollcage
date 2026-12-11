@@ -334,9 +334,10 @@ text. Native controls inherit the body font. Body size follows the browser defau
   use `description`; section and callout support text use `section-description`.
 - **Labels and support:** `label` supplies semibold field and button text; button line height
   is (1.4). Navigation uses its compact role. Questions use `question`; hints, errors, and footer
-  descriptions use `supporting`. FAQ answers use the supporting size with line height (1.8).
+  descriptions and search availability use `supporting`. FAQ answers use the supporting size
+  with line height (1.8).
 - **Captions and compact labels:** `caption` covers media captions, vehicle specifications,
-  availability notes, and footer legal text. `compact-label` covers showroom filter labels and
+  and footer legal text. `compact-label` covers showroom filter labels and
   detail disclaimers. `badge` is reserved for the small vehicle media label.
 - **Prices:** card and local detail prices use `price` and `detail-price` with tabular numerals.
 - **Brand:** a compact bold name accompanies either a configured logo or an outlined monogram.
@@ -356,8 +357,8 @@ mobile header is at least (4.75rem).
 
 The hero photograph covers its full region and crops at (center 58%). Its copy sits over the
 image in a column up to (40rem), with `clamp(3rem, 6vw, 6rem)` vertical padding. A labelled
-search row, two navigation actions, and the availability note follow the heading. The quick-search
-strip sits directly below, with wrapping controls and (1.5rem) vertical padding. Subsequent home
+search row with an explicit availability note beneath its label precedes the two navigation actions.
+The quick-search strip sits directly below, with wrapping controls and (1.5rem) vertical padding. Subsequent home
 content uses (4rem) section gaps and vertical padding. The selling section has two equal columns;
 the buying guide has three divided columns; the FAQ uses (0.8fr / 1.2fr). Footer content groups
 the brand and two link columns above a separated bottom row.
@@ -457,9 +458,12 @@ and compact bottom text. Footer links have generous targets and a light focus ou
 The hero contains a native GET form inside a named `search` landmark. Keep its visible label,
 `q` search field, (120) character limit, (3.5rem) minimum field height, and accessible submit name.
 Public searches navigate to `/vehicles`; the showroom uses `/dev/showroom#collection` and reads
-the query from the URL. The availability note stays visible beneath the actions. Public quick
+the query from the URL. The availability note sits beneath the label, before the field, in the
+supporting text size and on-inverse color. It is the field’s accessible description. Public quick
 links lead to all, used, and new vehicle routes or selling; they do not imply live stock. The
-showroom replaces these links with local category buttons.
+showroom replaces these links with local category buttons. Its detail links preserve URL filters;
+return navigation focuses and reveals the originating card, falling back to the collection heading.
+Empty-result reset returns focus to search.
 
 ### Questions, selling steps, and buying guide
 

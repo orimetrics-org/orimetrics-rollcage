@@ -22,6 +22,7 @@ test("sample collection filters, searches and recovers from empty results", asyn
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(page.getByRole("article")).toHaveCount(4);
   await expect(page.getByRole("searchbox", { name: "Search sample vehicles" })).toHaveValue("");
+  await expect(page.getByRole("searchbox", { name: "Search sample vehicles" })).toBeFocused();
 });
 
 test("vehicle details identify illustrative data and allow returning to the collection", async ({
@@ -183,4 +184,66 @@ test("hero search and brand browsing stay local and survive browser history", as
   await expect(page.getByRole("article")).toHaveCount(2);
   await page.getByRole("link", { name: "Clear brand", exact: true }).click();
   await expect(page.getByRole("article")).toHaveCount(4);
+});
+
+test("detail return links preserve all filters after reload and restore the originating card", async ({
+  page,
+}) => {
+  for (const returnLabel of ["Back to showroom", "Explore sample vehicles"]) {
+    await page.goto("/dev/showroom?q=Everyday&category=SUV&brand=Northline#collection");
+    const card = page.getByRole("article").filter({ hasText: "Everyday SUV" }).getByRole("link");
+    await card.click();
+    await expect(page).toHaveURL(/q=Everyday&category=SUV&brand=Northline&vehicle=sample-suv/);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    await page.getByRole("link", { name: returnLabel, exact: true }).click();
+    await expect(page).toHaveURL(
+      "/dev/showroom?q=Everyday&category=SUV&brand=Northline#collection",
+    );
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await expect(page.getByRole("searchbox", { name: "Search sample vehicles" })).toHaveValue(
+      "Everyday",
+    );
+    await expect(page.getByRole("button", { name: "SUV", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByText("Sample brand: Northline", { exact: false })).toBeVisible();
+    await expect(card).toBeFocused();
+    await expect(card).toBeInViewport();
+    await page.getByRole("link", { name: "View collection", exact: true }).click();
+    await expect(page).toHaveURL(
+      "/dev/showroom?q=Everyday&category=SUV&brand=Northline#collection",
+    );
+    await page.getByRole("link", { name: "Clear brand", exact: true }).click();
+    await expect(page).toHaveURL("/dev/showroom?q=Everyday&category=SUV#collection");
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await expect(page.getByRole("searchbox", { name: "Search sample vehicles" })).toBeFocused();
+  }
+});
+
+test("browser history restores collection focus and direct details have a safe return", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "SUV", exact: true }).click();
+  const card = page.getByRole("article").filter({ hasText: "Compact crossover" }).getByRole("link");
+  await card.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Compact crossover");
+  await page.goBack();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(card).toBeFocused();
+  await expect(card).toBeInViewport();
+  await page.goForward();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await page.goto("/dev/showroom?vehicle=sample-hatchback");
+  await page.getByRole("link", { name: "Back to showroom", exact: true }).click();
+  await expect(page.getByRole("article")).toHaveCount(4);
+  await expect(
+    page.getByRole("article").filter({ hasText: "City hatchback" }).getByRole("link"),
+  ).toBeFocused();
+  // A shared detail URL can contain filters that exclude its vehicle. Fall back to the collection.
+  await page.goto("/dev/showroom?q=no-match&vehicle=sample-suv");
+  await page.getByRole("link", { name: "Back to showroom", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "No sample vehicles match" })).toBeVisible();
+  await expect(page.locator("#collection-heading")).toBeFocused();
 });

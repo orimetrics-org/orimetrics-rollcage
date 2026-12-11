@@ -105,9 +105,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
               <Link className={styles.brand} to="/" aria-label={SITE.name + " home"}>
                 <Brand name={SITE.name} logoSrc={SITE.footerLogoSrc} />
               </Link>
-              <p>
-                A place to start your next journey. Our online vehicle collection is coming soon.
-              </p>
+              <p>{SITE.footer.description}</p>
             </div>
             <div className={styles.footerLinks}>
               <div>
@@ -125,7 +123,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
           </div>
           <div className={styles.footerBottom}>
             <span>© {SITE.name}</span>
-            <span>Every journey starts somewhere.</span>
+            <span>{SITE.footer.closingLine}</span>
           </div>
         </div>
       </footer>

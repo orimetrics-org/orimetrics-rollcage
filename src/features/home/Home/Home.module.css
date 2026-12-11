@@ -140,9 +140,9 @@
   background: var(--color-inverse);
 }
 .availability {
-  color: var(--color-inverse-muted);
-  font-size: 0.75rem;
-  margin-top: var(--space-6);
+  color: var(--color-on-inverse);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-4);
 }
 .quickBar {
   border-bottom: 1px solid var(--color-border);

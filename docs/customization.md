@@ -5,7 +5,33 @@ The current template stops before live SDK integration; the vehicle pages are in
 
 ## Change the name and words
 
-Open `src/app/config/site.ts`. Change the business name, description, and home text.
+Open `src/app/config/site.ts`. Change the values inside `SITE`; you do not need to edit React
+components to replace the homepage's editorial content or footer prose.
+
+| Content                                          | Configuration field                                           |
+| ------------------------------------------------ | ------------------------------------------------------------- |
+| Business name and page description               | `name`, `description`                                         |
+| Hero headline, introduction, search availability | `home.title`, `home.description`, `home.availability`         |
+| Main collection heading and introduction         | `home.collectionTitle`, `home.collectionDescription`          |
+| Selling introduction and ordered steps           | `home.sellTitle`, `home.sellDescription`, `home.sellingSteps` |
+| Buying-guide heading and advice                  | `home.guide.title`, `home.guide.items`                        |
+| FAQ heading, introduction, questions and answers | `home.faq.title`, `home.faq.description`, `home.faq.items`    |
+| Footer introduction and closing line             | `footer.description`, `footer.closingLine`                    |
+
+Keep the existing object structure and edit the quoted text. Each selling/guide item has a `title`
+and `description`; each FAQ item has a `question` and `answer`. Keep titles/questions unique within
+a group. The default three-item groups are a useful starting point; check the layout if adding more.
+Use plain text, not HTML. Type checking catches missing fields, but cannot verify business claims.
+
+`home.availability` appears directly below the search label and is also announced as the input's
+accessible description. Keep it explicit that search is unavailable until real inventory is connected.
+The local showroom supplies its own sample-search explanation and used-collection heading.
+
+Functional labels such as Search, Reset filters, navigation links, and unavailable/error states stay
+with the components or routes that own their behavior. They are not dealership marketing copy.
+Ask your agent for a tested functional change if those need to change; editing copy never enables
+inventory, reservations, appraisals, or submissions.
+
 Set `logoSrc` to a file in `public/` (for example `/images/your-logo.svg`); `footerLogoSrc` can use
 a version made for the dark footer. Both navigation and footer now use dark surfaces. A missing logo falls back to the business name and initials.
 Set `home.heroImage` and `home.heroImageAlt` to your own landscape photograph and description.
@@ -33,7 +59,10 @@ on dark surfaces. These roles keep those actions readable independently of the m
 
 Run `bun run dev` and open `/dev/showroom` to review the full design with sample vehicle cards,
 search, category/brand filters, new/used collections, details, and Forest/Midnight blue/Autaris palettes. The preview is clearly labelled,
-sends nothing, and is excluded from production. Its palette selector is a local design aid; it does
+sends nothing, and is excluded from production. Detail links retain the search/category/brand
+filters, including after reload. Both return links and browser Back restore collection focus; an
+empty-result reset returns keyboard focus to search. Clearing a brand preserves other filters;
+collection links retain the current browsing context. Its palette selector is a local design aid; it does
 not add a customer-facing setting. Sample content lives only in `src/app/development/showroom.tsx`.
 
 Open `/dev/components` after the printed local address. This local-only page
@@ -64,8 +93,10 @@ Give the agent this repository, your brand requirements, and one specific change
 > tokens, keep readable hover and keyboard-focus states, and check the home page and component
 > preview on desktop and mobile. Preserve routing, configuration, and all form behavior.
 
-> Change the business name to the name I provide and replace the home description with my text.
-> Keep the change in site configuration. Do not invent inventory, reviews, or business claims.
+> Replace the business name, homepage introduction, selling steps, buying advice, FAQs, and footer
+> with the text I provide. Keep editorial changes in `src/app/config/site.ts`, preserve the typed
+> structure and truthful search-availability notice, and leave functional labels and routes intact.
+> Check desktop/mobile wrapping and run the project checks. Do not invent business claims.
 
 > Make the layout more compact using the spacing tokens. Preserve touch targets, readable labels,
 > error messages, and keyboard access. Show me before/after previews and run the project checks.

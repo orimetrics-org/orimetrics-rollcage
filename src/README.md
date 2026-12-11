@@ -37,7 +37,8 @@ missing URLs and failures, including failures before hydration. Oxlint enforces 
 boundaries and restricts cross-feature private imports. Add an owner rule for each new feature.
 
 Brand, Icon, and UnavailablePage are shared presentation. Site configuration owns business name,
-header/footer logo paths, hero imagery, and main marketing copy. The local `/dev/showroom` composes
+header/footer logo paths, hero imagery, all home editorial groups, and footer prose. Home exports the `HomeContent`
+presentation contract; application configuration supplies its values without reversing dependencies. The local `/dev/showroom` composes
 fixtures, filters, sample details, and a temporary palette; it is excluded from the production router.
 The public routes remain unavailable until SDK integration. Keep future live data in route loaders.
 
@@ -46,7 +47,10 @@ Home owns the photographic/search hero, quick-search strip, selling steps, buyin
 Its collection, quickSearches, and moreCollections props are deliberate composition slots. Public
 search uses GET `/vehicles?q=...`; its unavailable response remains HTTP 503. The showroom searches
 locally with URL-based query/category/brand state and a separate new-vehicle collection. It demonstrates
-three palettes, including Autaris colors; all preview overrides reset on unmount.
+three palettes, including Autaris colors; all preview overrides reset on unmount. Detail URLs retain
+query/category/brand filters. Return navigation restores card focus and visibility, or the collection
+heading when that card does not match. Resetting empty results focuses search. The public availability
+notice sits beside the search label and describes the input through `aria-describedby`.
 
 ## Request presentation
 

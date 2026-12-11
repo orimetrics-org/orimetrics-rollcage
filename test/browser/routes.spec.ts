@@ -113,7 +113,22 @@ test("public search preserves intent and reports unavailable inventory", async (
   request,
 }) => {
   await page.goto("/");
-  await page.getByRole("searchbox", { name: "What are you looking for?" }).fill("Mazda CX-30");
+  const search = page.getByRole("searchbox", { name: "What are you looking for?" });
+  await expect(search).toHaveAccessibleDescription(
+    "Vehicle search is not available yet. Our online collection is coming soon.",
+  );
+  const availability = page.getByText(
+    "Vehicle search is not available yet. Our online collection is coming soon.",
+    { exact: true },
+  );
+  await expect(availability).toBeVisible();
+  const hintBounds = await availability.boundingBox();
+  const searchBounds = await search.boundingBox();
+  if (!hintBounds || !searchBounds) {
+    throw new Error("Search and its availability explanation must be rendered.");
+  }
+  expect(hintBounds.y + hintBounds.height).toBeLessThanOrEqual(searchBounds.y);
+  await search.fill("Mazda CX-30");
   await page.getByRole("button", { name: "Search vehicles", exact: true }).click();
   await expect(page).toHaveURL(/\/vehicles\?q=Mazda\+CX-30/);
   await expect(
@@ -130,7 +145,22 @@ test("public search also works without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4173/");
-  await page.getByRole("searchbox", { name: "What are you looking for?" }).fill("SUV");
+  const search = page.getByRole("searchbox", { name: "What are you looking for?" });
+  await expect(search).toHaveAccessibleDescription(
+    "Vehicle search is not available yet. Our online collection is coming soon.",
+  );
+  const availability = page.getByText(
+    "Vehicle search is not available yet. Our online collection is coming soon.",
+    { exact: true },
+  );
+  await expect(availability).toBeVisible();
+  const hintBounds = await availability.boundingBox();
+  const searchBounds = await search.boundingBox();
+  if (!hintBounds || !searchBounds) {
+    throw new Error("Search and its availability explanation must be rendered.");
+  }
+  expect(hintBounds.y + hintBounds.height).toBeLessThanOrEqual(searchBounds.y);
+  await search.fill("SUV");
   await page.getByRole("button", { name: "Search vehicles", exact: true }).click();
   await expect(page).toHaveURL(/\/vehicles\?q=SUV/);
   await expect(
