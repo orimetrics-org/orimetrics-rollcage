@@ -63,3 +63,15 @@ The consuming feature owns the request lifecycle and safe copy. Read the
 [state contracts](shared/ui/RequestBoundary/README.md) before integrating requests. Use `/dev/states`
 to inspect outcomes locally; the preview is excluded from production. Follow the
 [SDK handoff](../docs/sdk-integration.md) when the next integration scope is authorized.
+
+The showroom uses a development-only shell navigation variant: home/collection/selling/FAQ links
+stay in the preview and preserve relevant collection filters. Only explicitly labelled public exits
+leave it. Production and other development routes retain ordinary public navigation. Home's
+`searchFields` composition slot supplies hidden category/brand inputs for the native preview GET
+form; the public form still submits only `q`. `onSearchSubmit` lets the preview focus results after
+navigation. `sellHref` and `sellActionLabel` let the preview name
+its public selling-page exit without leaking sample destinations into the feature owner.
+
+VehicleCard uses a concise vehicle-specific link name and a price description; its visible content
+remains available in normal reading order. Brand links provide at least a 44px target. Local brand
+instructions use native disclosure and link to a focusable guide within the page.

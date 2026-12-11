@@ -90,7 +90,7 @@ test("all brand palettes remain accessible and clean up on navigation", async ({
       fullPage: true,
     });
   }
-  await page.getByRole("link", { name: "Back to home", exact: true }).click();
+  await page.getByRole("link", { name: "Exit preview to public site", exact: true }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-showroom-theme");
   await expect(page.getByRole("heading", { name: "Our collection is on its way" })).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(0);
@@ -117,9 +117,8 @@ test("FAQ and mobile navigation support keyboard interaction", async ({ page }) 
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await menu.click();
     await page.getByRole("navigation").getByRole("link", { name: "Sell your car" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "A new beginning for your car.",
-    );
+    await expect(page).toHaveURL(/\/dev\/showroom#sell-heading/);
+    await expect(page.getByRole("heading", { name: "Ready for your next move?" })).toBeFocused();
     await expect(page.getByRole("button", { name: "Open navigation" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -155,6 +154,7 @@ test("collection and unavailable pages reflow at narrow and intermediate widths"
       fullPage: true,
     });
   }
+  await page.getByRole("link", { name: "Exit preview to public site", exact: true }).click();
   await page.getByRole("link", { name: "Our vehicles", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Vehicles will be available soon",
@@ -246,4 +246,83 @@ test("browser history restores collection focus and direct details have a safe r
   await page.getByRole("link", { name: "Back to showroom", exact: true }).click();
   await expect(page.getByRole("heading", { name: "No sample vehicles match" })).toBeVisible();
   await expect(page.locator("#collection-heading")).toBeFocused();
+});
+
+test("hero and collection searches refine the same category and brand", async ({ page }) => {
+  await page.goto("/dev/showroom?category=SUV&brand=Northline#collection");
+  const heroSearch = page.getByRole("searchbox", { name: "What are you looking for?" });
+  await heroSearch.fill("Everyday");
+  await page.getByRole("button", { name: "Search vehicles", exact: true }).click();
+  await expect(page).toHaveURL(/category=SUV&brand=Northline&q=Everyday#collection/);
+  await expect(page.locator("#collection-heading")).toBeFocused();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "SUV", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByText("Sample brand: Northline", { exact: false })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search sample vehicles" }).fill("Compact");
+  await expect(
+    page.getByRole("link", { name: "View vehicle: Compact crossover", exact: true }),
+  ).toHaveAccessibleDescription("$31,200");
+  await expect(page).toHaveURL(/category=SUV&brand=Northline&q=Compact/);
+  await page.reload();
+  await expect(heroSearch).toHaveValue("Compact");
+  await heroSearch.fill("");
+  await page.getByRole("button", { name: "Search vehicles", exact: true }).click();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page).toHaveURL(/category=SUV&brand=Northline&q=#collection/);
+  await page.goBack();
+  await expect(page.getByRole("article")).toHaveCount(1);
+});
+
+test("showroom navigation stays local and public exits are explicit", async ({ page }) => {
+  await page.goto("/dev/showroom?q=Everyday&category=SUV&brand=Northline");
+  const localCollection = "/dev/showroom?q=Everyday&category=SUV&brand=Northline#collection";
+  for (const link of await page
+    .getByRole("link", { name: "Explore vehicles", exact: true })
+    .all()) {
+    await expect(link).toHaveAttribute("href", localCollection);
+  }
+  await page.getByRole("link", { name: "Our vehicles", exact: true }).click();
+  await expect(page).toHaveURL(localCollection);
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.getByRole("link", { name: "View vehicle: Everyday SUV", exact: true }).click();
+  await page.getByRole("link", { name: "Common questions", exact: true }).click();
+  await expect(page).toHaveURL(/brand=Northline#questions/);
+  await expect(page.locator("#questions")).toBeFocused();
+  await page.getByRole("link", { name: "View public selling page", exact: true }).click();
+  await expect(page).toHaveURL("/sell");
+  await expect(page.locator("html")).not.toHaveAttribute("data-showroom-theme");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A new beginning for your car.");
+});
+
+test("brand preview explains temporary changes and offers keyboard-accessible guidance", async ({
+  page,
+}) => {
+  await expect(page.getByRole("combobox", { name: "Brand preview" })).toHaveAccessibleDescription(
+    "Preview only. Changes are not saved.",
+  );
+  await page.getByRole("link", { name: "View vehicle: Everyday SUV", exact: true }).click();
+  await page.getByRole("link", { name: "How to apply your brand" }).click();
+  await expect(page.locator("#customize")).toBeFocused();
+  await expect(page).toHaveURL(/vehicle=sample-suv#customize/);
+  await page.getByRole("link", { name: "How to apply your brand" }).click();
+  await expect(page.locator("#customize")).toBeFocused();
+  await expect(page).toHaveURL(/vehicle=sample-suv#customize/);
+  const guide = page.locator("summary").filter({ hasText: "Apply your brand to the template" });
+  await guide.focus();
+  await page.keyboard.press("Enter");
+  await expect(guide.locator("..")).toHaveAttribute("open", "");
+  await expect(page.getByText("Ready-to-use request for your assistant:")).toBeVisible();
+  for (const brand of await page
+    .getByRole("link", { name: "Your dealership home", exact: true })
+    .all()) {
+    const bounds = await brand.boundingBox();
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  }
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(result.violations).toEqual([]);
 });

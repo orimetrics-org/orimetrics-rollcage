@@ -26,9 +26,16 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
   label,
   linkId,
 }) => {
+  const priceId = React.useId();
   return (
     <article className={styles.card}>
-      <Link id={linkId} className={styles.link} to={to}>
+      <Link
+        id={linkId}
+        className={styles.link}
+        to={to}
+        aria-label={"View vehicle: " + title}
+        aria-describedby={priceId}
+      >
         <div className={styles.media}>
           <VehicleImage src={imageSrc} alt={imageAlt} />
           {label ? <span className={styles.label}>{label}</span> : null}
@@ -36,7 +43,9 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
         <div className={styles.body}>
           <h3>{title}</h3>
           <p className={styles.subtitle}>{subtitle}</p>
-          <p className={styles.price}>{price}</p>
+          <p id={priceId} className={styles.price}>
+            {price}
+          </p>
           <ul className={styles.specifications} aria-label="Vehicle specifications">
             {specifications.map((item) => (
               <li key={item}>{item}</li>

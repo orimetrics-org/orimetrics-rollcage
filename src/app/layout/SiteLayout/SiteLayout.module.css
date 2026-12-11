@@ -18,6 +18,9 @@
   gap: var(--space-8);
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   text-decoration: none;
 }
 .navigation {

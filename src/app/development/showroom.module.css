@@ -9,7 +9,7 @@
   margin: var(--space-4) auto;
   border: 1px dashed var(--color-control-border);
   border-radius: var(--radius-control);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 .preview p {
   color: var(--color-muted);
@@ -244,4 +244,39 @@
     border-left: 0;
     border-top: 1px solid var(--color-border);
   }
+}
+
+.previewHelp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+}
+.brandCheck {
+  scroll-margin-top: var(--space-8);
+}
+.customizationGuide {
+  margin-top: var(--space-6);
+  max-width: var(--text-width);
+}
+.customizationGuide summary {
+  min-height: 2.75rem;
+  padding-block: var(--space-3);
+  font-weight: 650;
+  cursor: pointer;
+}
+.customizationGuide ol {
+  padding-left: var(--space-6);
+}
+.customizationGuide li + li {
+  margin-top: var(--space-3);
+}
+.customizationGuide code {
+  overflow-wrap: anywhere;
+}
+.customizationGuide blockquote {
+  margin: 0;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border-radius: var(--radius-control);
 }

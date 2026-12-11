@@ -62,8 +62,13 @@ search, category/brand filters, new/used collections, details, and Forest/Midnig
 sends nothing, and is excluded from production. Detail links retain the search/category/brand
 filters, including after reload. Both return links and browser Back restore collection focus; an
 empty-result reset returns keyboard focus to search. Clearing a brand preserves other filters;
-collection links retain the current browsing context. Its palette selector is a local design aid; it does
-not add a customer-facing setting. Sample content lives only in `src/app/development/showroom.tsx`.
+collection links retain the current browsing context. Both search fields preserve category and brand.
+The header, hero, and footer keep browsing inside the showroom. “View public selling page” and
+“Exit preview to public site” explicitly leave it. Public navigation is unchanged.
+
+The palette selector explains that changes are temporary. Use “How to apply your brand” to reach
+an expandable guide with the exact files, a ready-to-use LLM request, and verification steps. This
+local design aid does not add a customer-facing setting. Sample content lives only in `src/app/development/showroom.tsx`.
 
 Open `/dev/components` after the printed local address. This local-only page
 shows buttons, labels, validation, disabled controls, and two example themes. Its sample form does

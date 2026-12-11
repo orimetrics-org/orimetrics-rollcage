@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { SITE } from "@app/config/site";
 import { Home } from "@features/home/index.home";
 import { VehicleCard, VehicleImage } from "@features/inventory/index.inventory";
@@ -73,6 +73,7 @@ const categories = ["All vehicles", "SUV", "Hatchback", "Sedan"] as const;
 
 const ShowroomRoute = (): React.JSX.Element => {
   const hydrated = useHydrated();
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [theme, setTheme] = React.useState("neutral");
   const search = params.get("q") ?? "";
@@ -106,6 +107,13 @@ const ShowroomRoute = (): React.JSX.Element => {
   }, [theme]);
   const detailHeading = React.useRef<HTMLHeadingElement>(null);
   const previousVehicle = React.useRef<string | null>(null);
+  const focusSearchResults = React.useRef(false);
+  React.useEffect(() => {
+    if (focusSearchResults.current) {
+      document.getElementById("collection-heading")?.focus({ preventScroll: true });
+      focusSearchResults.current = false;
+    }
+  }, [location.key]);
   const collectionParams = new URLSearchParams(params);
   collectionParams.delete("vehicle");
   const returnTo =
@@ -115,9 +123,16 @@ const ShowroomRoute = (): React.JSX.Element => {
   const clearBrandTo =
     "/dev/showroom" + (withoutBrand.size ? "?" + withoutBrand : "") + "#collection";
   React.useEffect(() => {
-    if (selected) {
+    if (location.hash === "#customize") {
+      document.getElementById("customize")?.focus({ preventScroll: true });
+    } else if (selected) {
       previousVehicle.current = selected.id;
       detailHeading.current?.focus({ preventScroll: true });
+    } else if (["#sell-heading", "#questions"].includes(location.hash)) {
+      const target = document.getElementById(location.hash.slice(1));
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "start" });
+      previousVehicle.current = null;
     } else if (previousVehicle.current) {
       const target =
         document.getElementById("showroom-" + previousVehicle.current) ??
@@ -126,7 +141,7 @@ const ShowroomRoute = (): React.JSX.Element => {
       target?.scrollIntoView({ block: "center" });
       previousVehicle.current = null;
     }
-  }, [selected]);
+  }, [selected, location.hash]);
   const quickSearches = (
     <fieldset className={styles.categories}>
       <legend className={styles.visuallyHidden}>Sample vehicle category</legend>
@@ -229,20 +244,33 @@ const ShowroomRoute = (): React.JSX.Element => {
         <div>
           <strong>Local showroom preview</strong>
           <p>Sample vehicles and generated images. Nothing here is for sale.</p>
-        </div>
-        <label htmlFor="showroom-theme">
-          Brand preview{" "}
-          <select
-            id="showroom-theme"
-            value={theme}
-            disabled={!hydrated}
-            onChange={(event) => setTheme(event.target.value)}
+          <Link
+            to={location.pathname + location.search + "#customize"}
+            className={styles.previewHelp}
+            onClick={() => {
+              document.getElementById("customize")?.focus({ preventScroll: true });
+            }}
           >
-            <option value="neutral">Forest</option>
-            <option value="blue">Midnight blue</option>
-            <option value="autaris">Autaris colors</option>
-          </select>
-        </label>
+            How to apply your brand <Icon name="arrow" size={18} />
+          </Link>
+        </div>
+        <div>
+          <label htmlFor="showroom-theme">
+            Brand preview{" "}
+            <select
+              id="showroom-theme"
+              value={theme}
+              disabled={!hydrated}
+              aria-describedby="palette-hint"
+              onChange={(event) => setTheme(event.target.value)}
+            >
+              <option value="neutral">Forest</option>
+              <option value="blue">Midnight blue</option>
+              <option value="autaris">Autaris colors</option>
+            </select>
+          </label>
+          <p id="palette-hint">Preview only. Changes are not saved.</p>
+        </div>
       </aside>
       {selected ? (
         <div className={styles.detail}>
@@ -286,6 +314,17 @@ const ShowroomRoute = (): React.JSX.Element => {
           collection={collection}
           searchAction="/dev/showroom#collection"
           searchQuery={search}
+          onSearchSubmit={() => {
+            focusSearchResults.current = true;
+          }}
+          searchFields={
+            <>
+              {params.get("category") && <input type="hidden" name="category" value={category} />}
+              {brand && <input type="hidden" name="brand" value={brand} />}
+            </>
+          }
+          sellHref={returnTo.replace("#collection", "#sell-heading")}
+          sellActionLabel="View public selling page"
           collectionHref={returnTo}
           quickSearches={quickSearches}
           moreCollections={
@@ -323,13 +362,44 @@ const ShowroomRoute = (): React.JSX.Element => {
           }
         />
       )}
-      <section className={styles.brandCheck} aria-label="Brand configuration example">
+      <section
+        id="customize"
+        className={styles.brandCheck}
+        aria-label="Brand configuration example"
+        tabIndex={-1}
+      >
         <h2>One foundation. Your identity.</h2>
         <p>
-          Try Forest, Midnight blue, or Autaris colors using the same layout. Replace the name and
-          logo in site configuration to make it yours.
+          The palette selector is temporary. To keep your branding, change the template files with
+          your preferred coding assistant.
         </p>
         <Brand name="Northline Motors" />
+        <details className={styles.customizationGuide}>
+          <summary>Apply your brand to the template</summary>
+          <ol>
+            <li>Provide your business name, logo, landscape photo, colors, and approved text.</li>
+            <li>
+              Ask your assistant to update <code>src/app/config/site.ts</code> for content and
+              images, and <code>src/theme/tokens.css</code> for colors. For a preview palette, use
+              the matching values in <code>src/app/development/showroom.module.css</code>.
+            </li>
+            <li>
+              Review the public homepage and this showroom on desktop and mobile, run the project
+              checks, then save the change in Git. Changing the brand does not enable inventory.
+            </li>
+          </ol>
+          <p>Ready-to-use request for your assistant:</p>
+          <blockquote>
+            Read AGENTS.md and docs/customization.md. Apply my supplied name, logo, photo, colors,
+            and approved copy through site configuration and theme tokens. Keep samples local and
+            availability messages honest. Check desktop and mobile, run the project checks, and show
+            me the changes before saving.
+          </blockquote>
+          <p>
+            For the complete guide and undo instructions, open <code>docs/customization.md</code> in
+            this repository.
+          </p>
+        </details>
       </section>
     </>
   );

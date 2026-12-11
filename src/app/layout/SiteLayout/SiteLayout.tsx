@@ -12,6 +12,14 @@ interface SiteLayoutProps {
 const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const location = useLocation();
   const navigation = useNavigation();
+  const isShowroom = import.meta.env.DEV && location.pathname === "/dev/showroom";
+  const homeHref = isShowroom ? "/dev/showroom" : "/";
+  const collectionParams = new URLSearchParams(location.search);
+  collectionParams.delete("vehicle");
+  const previewCollection = "/dev/showroom" + (collectionParams.size ? "?" + collectionParams : "");
+  const vehiclesHref = isShowroom ? previewCollection + "#collection" : "/vehicles";
+  const sellHref = isShowroom ? previewCollection + "#sell-heading" : "/sell";
+  const questionsHref = isShowroom ? previewCollection + "#questions" : "/#questions";
   const mainRef = React.useRef<HTMLElement>(null);
   const previousPath = React.useRef(location.pathname);
   const isNavigating = navigation.state !== "idle";
@@ -45,7 +53,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link className={styles.brand} to="/" aria-label={SITE.name + " home"}>
+          <Link className={styles.brand} to={homeHref} aria-label={SITE.name + " home"}>
             <Brand name={SITE.name} logoSrc={SITE.logoSrc} />
           </Link>
           <button
@@ -65,18 +73,30 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
             className={styles.navigation}
             data-open={menuOpen}
           >
-            <NavLink to="/" end onClick={() => setMenuOpen(false)}>
+            <NavLink to={homeHref} end onClick={() => setMenuOpen(false)}>
               Home
             </NavLink>
-            <NavLink to="/vehicles" onClick={() => setMenuOpen(false)}>
-              Vehicles
-            </NavLink>
-            <NavLink to="/sell" onClick={() => setMenuOpen(false)}>
-              Sell your car
-            </NavLink>
+            {isShowroom ? (
+              <Link to={vehiclesHref} onClick={() => setMenuOpen(false)}>
+                Vehicles
+              </Link>
+            ) : (
+              <NavLink to="/vehicles" onClick={() => setMenuOpen(false)}>
+                Vehicles
+              </NavLink>
+            )}
+            {isShowroom ? (
+              <Link to={sellHref} onClick={() => setMenuOpen(false)}>
+                Sell your car
+              </Link>
+            ) : (
+              <NavLink to="/sell" onClick={() => setMenuOpen(false)}>
+                Sell your car
+              </NavLink>
+            )}
           </nav>
           <div className={styles.headerAction}>
-            <ButtonLink to="/vehicles">
+            <ButtonLink to={vehiclesHref}>
               Explore vehicles <Icon name="arrow" size={18} />
             </ButtonLink>
           </div>
@@ -90,10 +110,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         ref={mainRef}
         tabIndex={-1}
         className={styles.main}
-        data-full-width={
-          location.pathname === "/" ||
-          (import.meta.env.DEV && location.pathname === "/dev/showroom")
-        }
+        data-full-width={location.pathname === "/" || isShowroom}
         aria-busy={isNavigating}
       >
         {children}
@@ -102,7 +119,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         <div className={styles.footerInner}>
           <div className={styles.footerTop}>
             <div className={styles.footerBrand}>
-              <Link className={styles.brand} to="/" aria-label={SITE.name + " home"}>
+              <Link className={styles.brand} to={homeHref} aria-label={SITE.name + " home"}>
                 <Brand name={SITE.name} logoSrc={SITE.footerLogoSrc} />
               </Link>
               <p>{SITE.footer.description}</p>
@@ -110,14 +127,14 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
             <div className={styles.footerLinks}>
               <div>
                 <strong>Explore</strong>
-                <Link to="/">Home</Link>
-                <Link to="/vehicles">Our vehicles</Link>
-                <Link to="/sell">Sell your car</Link>
+                <Link to={homeHref}>Home</Link>
+                <Link to={vehiclesHref}>Our vehicles</Link>
+                <Link to={sellHref}>Sell your car</Link>
               </div>
               <div>
                 <strong>Good to know</strong>
-                <Link to="/#questions">Common questions</Link>
-                <Link to="/">Back to home</Link>
+                <Link to={questionsHref}>Common questions</Link>
+                <Link to="/">{isShowroom ? "Exit preview to public site" : "Back to home"}</Link>
               </div>
             </div>
           </div>

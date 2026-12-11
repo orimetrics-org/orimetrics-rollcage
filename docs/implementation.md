@@ -171,6 +171,28 @@ business copy from functional labels and unavailable-state behavior. DESIGN.md a
 preview reflect the availability note's new position and typography. The main-branch push runs the
 full suite again through Husky and remote CI. SDK integration remains deferred.
 
+## Step 9 — Unify showroom navigation and search
+
+Scope: keep sample browsing within the local showroom, make public exits explicit, give both
+search fields the same filter policy, and connect the palette preview to practical branding guidance.
+Improve keyboard focus, brand touch targets, and vehicle-card accessible names. No SDK connection.
+
+Acceptance: header, hero, and footer collection links retain filters; selling and FAQ links remain
+local. Hero and collection searches preserve category/brand, and hero submission focuses results.
+Branding help preserves the current detail and filters, explains that palettes are temporary, and
+provides an assistant prompt plus configuration paths. Public search and unavailable routes remain
+honest; preview data and navigation stay excluded from production.
+
+Validation: all 72 browser checks pass across desktop/mobile, including previous routing, request
+states, accessibility, palettes, production exclusion, and reflow coverage. New checks exercise
+combined filters across both searches, browser history, local navigation, explicit public exits,
+branding-help focus and detail preservation, native disclosure, card price descriptions, and 44px
+brand targets. Desktop/mobile renders were inspected. Formatting, lint, types, Node/Vercel builds,
+and the dependency audit pass. No runtime dependency or image asset was added.
+
+The customization guide, source ownership guide, and design record document the preview behavior.
+The main-branch push reruns the full suite through Husky and remote CI. SDK integration remains deferred.
+
 ## Remaining v1 milestones
 
 The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live

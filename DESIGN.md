@@ -420,7 +420,8 @@ The vehicle media badge is a separate, smaller rectangular label and is not an i
 ### Cards / Containers
 
 Vehicle cards have a warm background, thin outline, clipped media, and a padded information
-area. A single link wraps the card; its focus outline is inset by (4px). The hover image scale
+area. A single link wraps the card, with a concise vehicle-specific accessible name and a price description;
+its focus outline is inset by (4px). The hover image scale
 is (1.035). Title, subtitle, price, specifications, and a divided action row create the hierarchy.
 Missing or failed images use a labelled car-icon fallback, not an empty media block. The local
 showroom demonstrates this pattern with explicitly labelled samples.
@@ -441,7 +442,8 @@ neutral surface. Checkbox labels provide a full clickable row.
 
 ### Navigation
 
-The configured brand, Home, Vehicles, and Sell your car links sit in a dark header beside a
+The configured brand link has a minimum (44px) target. Home, Vehicles, and Sell your car links
+sit in a dark header beside a
 highlight desktop action. Links use muted inverse text; current and hovered links use the
 light inverse foreground and an underline offset of (0.6em). Below (56rem),
 the action is hidden and a labelled button controls the navigation with `aria-expanded` and
@@ -463,7 +465,10 @@ supporting text size and on-inverse color. It is the field’s accessible descri
 links lead to all, used, and new vehicle routes or selling; they do not imply live stock. The
 showroom replaces these links with local category buttons. Its detail links preserve URL filters;
 return navigation focuses and reveals the originating card, falling back to the collection heading.
-Empty-result reset returns focus to search.
+Empty-result reset returns focus to search. Both showroom searches preserve category and brand;
+its header/footer navigation stays in the sample journey. Explicit public-site exits leave the
+preview. The palette selector explains its temporary state, and an expandable local guide connects
+previewing a brand to changing site configuration and tokens. The guide stays out of public pages.
 
 ### Questions, selling steps, and buying guide
 

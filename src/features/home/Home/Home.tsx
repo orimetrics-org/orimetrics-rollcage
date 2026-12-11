@@ -26,6 +26,10 @@ interface HomeProps extends HomeContent {
   collection: React.ReactNode;
   searchAction?: string;
   searchQuery?: string;
+  searchFields?: React.ReactNode;
+  onSearchSubmit?: React.FormEventHandler<HTMLFormElement>;
+  sellHref?: string;
+  sellActionLabel?: string;
   collectionHref?: string;
   quickSearches?: React.ReactNode;
   moreCollections?: React.ReactNode;
@@ -46,6 +50,10 @@ const Home: React.FC<HomeProps> = ({
   collection,
   searchAction = "/vehicles",
   searchQuery = "",
+  searchFields,
+  onSearchSubmit,
+  sellHref = "/sell",
+  sellActionLabel = "About selling your car",
   collectionHref = "/vehicles",
   quickSearches,
   moreCollections,
@@ -65,7 +73,13 @@ const Home: React.FC<HomeProps> = ({
           <h1 id="home-heading">{title}</h1>
           <p className={styles.introduction}>{description}</p>
           <search aria-label="Vehicle search">
-            <Form className={styles.heroSearch} method="get" action={searchAction}>
+            <Form
+              className={styles.heroSearch}
+              method="get"
+              action={searchAction}
+              onSubmit={(event) => onSearchSubmit?.(event)}
+            >
+              {searchFields}
               <label htmlFor="home-search">What are you looking for?</label>
               <p id="home-search-availability" className={styles.availability}>
                 {availability}
@@ -92,7 +106,7 @@ const Home: React.FC<HomeProps> = ({
             <Link className={styles.heroLink} to={collectionHref}>
               Explore vehicles <Icon name="arrow" />
             </Link>
-            <Link className={styles.textLink} to="/sell">
+            <Link className={styles.textLink} to={sellHref}>
               Sell your car <Icon name="arrow" size={18} />
             </Link>
           </div>
@@ -130,10 +144,12 @@ const Home: React.FC<HomeProps> = ({
       {moreCollections}
       <section className={styles.sell} aria-labelledby="sell-heading">
         <div className={styles.sellCopy}>
-          <h2 id="sell-heading">{sellTitle}</h2>
+          <h2 id="sell-heading" tabIndex={-1}>
+            {sellTitle}
+          </h2>
           <p>{sellDescription}</p>
           <ButtonLink to="/sell">
-            About selling your car <Icon name="arrow" />
+            {sellActionLabel} <Icon name="arrow" />
           </ButtonLink>
         </div>
         <ol className={styles.sellSteps}>
@@ -159,7 +175,12 @@ const Home: React.FC<HomeProps> = ({
           ))}
         </div>
       </section>
-      <section id="questions" className={styles.questions} aria-labelledby="questions-heading">
+      <section
+        id="questions"
+        className={styles.questions}
+        aria-labelledby="questions-heading"
+        tabIndex={-1}
+      >
         <div>
           <h2 id="questions-heading">{faq.title}</h2>
           <p>{faq.description}</p>
