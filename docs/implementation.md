@@ -222,11 +222,13 @@ Acceptance: query recovery works through normal navigation, reload, and JavaScri
 The unavailable response remains HTTP 503 with the existing headers, and clearly states that no
 availability was checked. Special characters render safely and long queries wrap without overflow.
 
-Validation: all 80 browser checks pass across desktop/mobile, including restored value/focus,
+Validation: all 82 browser checks pass across desktop/mobile, including restored value/focus,
 reload, JavaScript-free recovery, long/special-character queries, and all earlier regressions.
 Desktop/mobile unavailable-result screenshots were inspected. Formatting, lint, types and
 Node/Vercel builds pass. No dependency or asset was added. The main-branch push reruns the full
-suite and remote CI. SDK integration remains deferred.
+suite and remote CI. The pre-push run exposed an existing component-preview hydration race;
+client-only preview controls now wait for attached handlers, with JavaScript-disabled coverage.
+SDK integration remains deferred.
 
 ## Remaining v1 milestones
 

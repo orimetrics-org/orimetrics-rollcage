@@ -1,4 +1,5 @@
 import React from "react";
+import { useHydrated } from "@shared/hooks/useHydrated";
 
 import Button from "@shared/ui/Button/Button";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
@@ -19,6 +20,7 @@ const CONTACT_METHODS = [
 ] as const;
 
 const ComponentPreview = (): React.JSX.Element => {
+  const hydrated = useHydrated();
   const [theme, setTheme] = React.useState("neutral");
   const [name, setName] = React.useState("");
   const [note, setNote] = React.useState("");
@@ -69,8 +71,10 @@ const ComponentPreview = (): React.JSX.Element => {
           <h2 id="actions-title">Actions</h2>
           <p>Buttons perform actions. Links move between pages.</p>
           <div className={styles.actions}>
-            <Button onClick={() => setClicks((value) => value + 1)}>Primary action</Button>
-            <Button variant="secondary" onClick={() => setClicks(0)}>
+            <Button disabled={!hydrated} onClick={() => setClicks((value) => value + 1)}>
+              Primary action
+            </Button>
+            <Button disabled={!hydrated} variant="secondary" onClick={() => setClicks(0)}>
               Reset count
             </Button>
             <Button disabled>Unavailable action</Button>
@@ -98,12 +102,14 @@ const ComponentPreview = (): React.JSX.Element => {
               hint="Use sample text in this preview."
               error={error}
               required
+              disabled={!hydrated}
             />
             <SelectField
               label="Preferred contact"
               value={method}
               onChange={setMethod}
               options={CONTACT_METHODS}
+              disabled={!hydrated}
             />
             <Textarea
               label="Message"
@@ -111,11 +117,13 @@ const ComponentPreview = (): React.JSX.Element => {
               onChange={setNote}
               hint="Optional sample message."
               maxLength={300}
+              disabled={!hydrated}
             />
             <Checkbox
               label="I understand this is a local example"
               checked={checked}
               onChange={setChecked}
+              disabled={!hydrated}
             />
             <TextField
               label="Disabled field"
@@ -124,9 +132,12 @@ const ComponentPreview = (): React.JSX.Element => {
               disabled
             />
             <div className={styles.actions}>
-              <Button type="submit">Validate example</Button>
+              <Button type="submit" disabled={!hydrated}>
+                Validate example
+              </Button>
               <Button
                 variant="secondary"
+                disabled={!hydrated}
                 onClick={() => {
                   setName("");
                   setError("");

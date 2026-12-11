@@ -6,6 +6,20 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/dev/components");
 });
 
+test("client-only preview controls wait for JavaScript before accepting changes", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("http://127.0.0.1:5174/dev/components");
+  await expect(page.getByRole("button", { name: "Validate example" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Primary action" })).toBeDisabled();
+  await expect(page.getByRole("textbox", { name: "Full name" })).toBeDisabled();
+  await expect(page.getByRole("textbox", { name: "Message" })).toBeDisabled();
+  await expect(page.getByRole("checkbox")).toBeDisabled();
+  await context.close();
+});
+
 test("native controls retain values and expose validation accessibly", async ({ page }) => {
   await page.getByRole("button", { name: "Validate example" }).click();
   const name = page.getByRole("textbox", { name: "Full name" });
