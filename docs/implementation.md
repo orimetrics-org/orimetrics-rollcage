@@ -115,8 +115,7 @@ returned ship with no material fixes; that review did not execute the browser su
 Generated WebP assets and the self-hosted Manrope font have provenance in [assets.md](assets.md).
 No new runtime dependency was added. The mechanical design scan found 29 advisory type/radius
 differences against the previous design record and no non-advisory findings; the record is refreshed
-to the implemented system. The final push runs the required suite again in GitHub Actions; see the
-[main-branch workflow history](https://github.com/orimetrics-org/orimetrics-rollcage/actions/workflows/ci.yml).
+to the implemented system. Verification for this step originally used the hosted workflow.
 SDK integration remains deferred.
 
 ## Step 7 — Align the layout with Autaris
@@ -244,8 +243,15 @@ Validation: all 86 browser checks pass across desktop/mobile, covering category 
 HTTP 503 on reload, focus, safe unknown-condition handling, JavaScript-free shortcuts, and existing
 query recovery, showroom, accessibility, and request-state regressions. Desktop/mobile renders were
 inspected. Formatting, lint, types, and the Node build pass. No dependency or asset was added. The
-main-branch push reruns the full suite; remote CI also validates the Vercel build and dependency audit.
+main-branch push used the former hosted workflow for the full suite, Vercel build and audit.
 SDK integration remains deferred.
+
+## Local verification
+
+Removed the hosted workflow. Keep the Husky checks and run the full browser suite, audit and
+Vercel adapter build locally using [the development workflow](development-workflow.md).
+Local checks passed on Bun 1.4.4 and Node 24, including all 86 Chromium cases, the dependency audit and both production builds.
+This change affects verification only. The remaining product milestones are unchanged.
 
 ## Remaining v1 milestones
 

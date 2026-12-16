@@ -20,7 +20,7 @@ reuse license from Orimetrics; the template setting itself does not grant that l
 1. Sign in to Vercel and choose **Add New → Project**. Connect GitHub and select your copied repository.
 2. Use the repository root as the root directory. Use the **React Router** framework preset.
 3. Keep the install and build commands from `vercel.json`. Leave the output-directory override off.
-4. Use Node.js **24.x**, matching `package.json`, `.node-version`, and CI.
+4. Use Node.js **24.x**, matching `package.json`, `.node-version`, and local verification.
 5. Leave the two optional application settings below unset for an initial preview. Choose **Deploy**.
 6. Open the deployment URL and run the checks below. Connect your production domain when the live
    integration and release checks are complete.
@@ -31,7 +31,7 @@ platform. Keep system environment variables available to the build. See
 
 `vercel.json` explicitly runs Bun 1.4.4 for installation and build commands, since lockfile detection
 alone uses the platform's Bun release. `HUSKY=0` skips Git-hook installation in the deployment container;
-GitHub Actions still runs all checks. See [Bun version selection](https://vercel.com/docs/package-managers).
+run the full local checks before pushing. See [Bun version selection](https://vercel.com/docs/package-managers).
 
 The Node engine is limited to 24.x because an open-ended version range can select a newer platform
 default. See [Vercel's Node version rules](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions).
@@ -61,7 +61,7 @@ See [Vercel environments](https://vercel.com/docs/deployments/environments).
 - If the organization slug is configured, check a matching ERP vehicle link. It should redirect
   within this site; a different organization must return 404.
 
-CI verifies the Node production app, all 44 browser checks, and the Vercel adapter build. Those checks
+Verify the Node app and browser suite with `bun run check:ci`, then run `VERCEL=1 bun run build` locally. Those checks
 do not prove a live Vercel deployment, custom domain, CORS, Turnstile, or SDK flow works. Verify those
 against the chosen environment before customer release. No live deployment was created in this run.
 
@@ -82,7 +82,7 @@ not been verified. See [React Router deployment options](https://reactrouter.com
 
 ## Fix or roll back
 
-Read the first failing build or CI message. Restore the locked dependency installation and required
+Read the first failing build or local check message. Restore the locked dependency installation and required
 Node/Bun versions before changing application code. Keep checks enabled. For a published regression,
 revert the relevant commit, rerun the checks, and push the revert. Confirm the replacement deployment
 serves the corrected commit.

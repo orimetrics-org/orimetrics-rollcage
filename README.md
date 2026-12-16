@@ -57,8 +57,7 @@ bun run check:ci
 ```
 
 Verification checks formatting, lint, types, and a production build, then runs browser checks
-across desktop and mobile. Husky runs checks before commits and the complete suite before pushes. GitHub Actions
-runs the same suite on main and pull requests. `bun run audit` checks dependency advisories separately.
+across desktop and mobile. Husky runs checks before commits and the complete suite before pushes. Run verification locally before pushing. `bun run audit` checks dependency advisories separately.
 
 ## Production build
 
@@ -72,7 +71,7 @@ The Vercel adapter is enabled when the platform sets `VERCEL`; ordinary builds r
 and [customization and LLM guidance](docs/customization.md) for style changes.
 React Router stays on the adapter-supported v7 release line. The AJV override patches a transitive
 Vercel build dependency; keep it until the adapter's dependency is updated and the audit passes
-without it. CI verifies both the ordinary production build and the Vercel adapter build.
+without it. Run `VERCEL=1 bun run build` locally to verify the adapter after the ordinary build.
 
 ## Project guide
 

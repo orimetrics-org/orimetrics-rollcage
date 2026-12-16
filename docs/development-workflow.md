@@ -14,7 +14,7 @@ components, request states, and their guides are complete. Connecting the SDK re
 4. Review the diff. Include only intended changes, with no credentials, invented inventory, or
    misleading success claims. Update the implementation record with validation and limitations.
 5. Commit with a short, verb-led message describing the result. The owner authorized direct pushes
-   to `main` for this run. Push each tested step separately and wait for its GitHub Actions run.
+   to `main` for this run. Verify each step locally before pushing.
 6. Fix any failed check before beginning the next step. Preserve published history with a follow-up
    fix or revert; do not force push or bypass hooks.
 
@@ -26,6 +26,7 @@ bunx playwright install chromium
 bun run fmt
 bun run check:ci
 bun run audit
+VERCEL=1 bun run build
 ```
 
 `check:ci` checks formatting, Oxlint, strict types, the production build, and Playwright. The suite
@@ -33,9 +34,7 @@ starts its own production and development servers on ports 4173 and 5174. Keep t
 On Linux systems missing browser libraries, use Playwright's `install --with-deps chromium` setup.
 Check commands do not rewrite source; formatting is a separate, explicit action.
 
-Husky runs format/lint/type checks before commits and the full suite before pushes. GitHub Actions
-uses Node 24 and Bun 1.4.4, repeats the suite, audits dependencies, and builds the Vercel output.
-Failed browser runs upload `browser-failures` artifacts to the workflow run.
+Husky runs format/lint/type checks before commits and the full suite before pushes. Use Node 24 and Bun 1.4.4. Run the audit and adapter build locally. Inspect failed browser traces in `test-results/`.
 
 ## Review visible behavior
 
