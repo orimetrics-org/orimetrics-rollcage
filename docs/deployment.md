@@ -2,6 +2,14 @@
 
 Choose a host that runs a Node 24 web service. A static file host alone cannot run the inventory loaders. Use an isolated preview first. No SDK build or separate account key is required.
 
+**Current readiness** — Preview and customize your catalog. Leave forms and indexing off until Orimetrics confirms the [hosted checks](implementation.md#fresh-template-rehearsal). Protect private previews with host access controls. Search settings do not restrict access.
+
+## Prepare Orimetrics
+
+1. As an administrator, select the right organization. Under **Settings → Public presence**, check **Company defaults** and any dealership overrides your plan supports. Publish only business details. A cleared override inherits the company value. Check the actual listing and location on the website.
+2. Publish an approved listing. Open **Settings → Business → Public website → Copy slug**. For `/o/example-motors/`, use only `example-motors`. This is all you need for read-only inventory.
+3. Before taking requests, open **Settings → Customer requests**. Under **Vehicle inquiries** and **Appraisal submissions**, supply each chosen form’s approved public HTTPS privacy notice and version. Change its version whenever the link or text changes. Turn on **Accept public appraisals** only if eligible and ready. Keep the notice and version when switching it off. Save and recheck both sections. One can succeed while the other fails. These settings affect the whole company.
+
 ## Create your website repository
 
 1. Open [Orimetrics Rollcage](https://github.com/orimetrics-org/orimetrics-rollcage).
@@ -18,9 +26,8 @@ Keep the [MIT notice](../LICENSE) and asset licenses in your copy.
 2. Use the repository root as the root directory. Use the **React Router** framework preset.
 3. Keep the install and build commands from `vercel.json`. Leave the output-directory override off.
 4. Use Node.js **24.x**, matching `package.json`, `.node-version`, and local verification.
-5. Leave the optional application settings below unset for an initial preview. Choose **Deploy**.
-6. Open the deployment URL and run the checks below. Connect your production domain when the live
-   integration and release checks are complete.
+5. Set only `ORIMETRICS_ORGANIZATION_SLUG` for inventory, or leave it unset for a design preview. Choose **Deploy**.
+6. Open the deployment URL and run the checks below. Connect your HTTPS domain for verification before opting in to launch features.
 
 The included preset builds the server-rendered application for Vercel when `VERCEL` is set by the
 platform. Keep system environment variables available to the build. See
@@ -49,6 +56,14 @@ Restart local development or redeploy after changing settings.
 
 These settings cannot register a domain. Keep [preview environments](https://vercel.com/docs/deployments/environments)
 separate and keep ERP passwords and API keys out of the website.
+
+## Operator checklist
+
+- **Owner and host** supply the canonical slug, exact HTTPS address, proof of domain control, valid certificate and a published listing link. Confirm the intended dealership, plan and approved notices. Never share account credentials.
+- **Orimetrics** verifies ownership and registers that exact origin for the company. Check the public profile reports `registered`, generate a fresh QR code if supported and scan it on a phone. Confirm the right listing and a 404 for another organization. Stop printing if a fallback address or wrong vehicle appears.
+- **Orimetrics** verifies [public API access](sdk-integration.md#before-enabling-visitor-submissions) without cookies. Deny private routes and other organizations. Keep the domain off the staff app allowlist. Match the Turnstile hostname and each form action in the widget and API. For photos, check signed uploads to private R2 and confirm the image worker processes them.
+- **Before release**, rehearse on an approved, access-controlled HTTPS site with isolated services and synthetic data. Verify one inquiry and one appraisal at the intended location in Orimetrics, including retry after a lost receipt. Also check no-photo delivery, partial upload recovery, QR links, search and rollback on phone and desktop. Keep test pages inaccessible to crawlers.
+- **To retire access**, the owner pauses all three switches and takes the deployment offline. Orimetrics clears the registered origin against the current revision, verifies fallback links and loss of browser access, and removes that site’s Turnstile and R2 permissions. Allow for in-flight requests and unexpired signed links. Recheck printed codes.
 
 ## Launch in search
 
@@ -107,7 +122,7 @@ After the request is received, keep the page open and save the reference. Each p
 - Open the home page, then navigate with the keyboard and a narrow screen.
 - Open `/vehicles` directly and refresh. Confirm the right vehicles or an accurate empty list. For a coming-soon message, check the slug environment variable and restart. For a load failure check the slug, plan status and access to https://eng.orimetrics.com. Never add a private key to fix an error.
 - Open an unknown address. It should show the site shell, a helpful message, and HTTP 404.
-- Confirm `/dev/components`, `/dev/states`, and `/dev/error` return 404.
+- Confirm `/dev/showroom`, `/dev/components`, `/dev/states`, and `/dev/error` return 404.
 - On preview, confirm `/robots.txt` disallows crawling and page responses retain `X-Robots-Tag: noindex, nofollow`. On launch, check [search visibility](#launch-in-search).
 - If the organization slug is configured, check a matching ERP vehicle link. It should redirect
   within this site; a different organization must return 404.
@@ -134,6 +149,11 @@ not been verified. See [React Router deployment options](https://reactrouter.com
 Run with `NODE_ENV=production`. Leave `ORIMETRICS_HTTPS_PROXY` off for adapters that supply HTTPS request URLs directly. The included Node server listens over HTTP. If a proxy terminates TLS, enable `ORIMETRICS_HTTPS_PROXY=true` only when the Node port is private, the trusted proxy validates and preserves the external `Host` and overwrites `X-Forwarded-Proto` with the actual scheme. Never trust a forwarded hostname or expose this proxy mode to direct client requests. If unsure, keep this off and ask your host to confirm the setup. Keep page and crawler responses uncached.
 
 ## Fix or roll back
+
+- **Wrong contacts or missing form** — Check the company defaults, dealership overrides, plan, privacy notice and exact registered address. Verify the appropriate switch and redeploy. For appraisals, check company acceptance and select a location.
+- **Turnstile fails** — Allow JavaScript and the verification widget. Ask the operator to check the hostname and form action. Never bypass the challenge.
+- **Photo interrupted** — Keep the receipt and [recover the affected photo](#optional-vehicle-photos) without resubmitting the appraisal.
+- **QR or search mismatch** — Compare the slug and address against the [registration](#operator-checklist). Recheck [robots and sitemap](#launch-in-search) after redeploying.
 
 Read the first failing build or local check message. Restore the locked dependency installation and required
 Node/Bun versions before changing application code. Keep checks enabled. For a published regression,

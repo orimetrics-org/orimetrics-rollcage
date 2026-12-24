@@ -1,4 +1,6 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "@playwright/test";
+import { SITE } from "@app/config/site";
 
 import AxeBuilder from "@axe-core/playwright";
 
@@ -11,9 +13,7 @@ test("serves the English page in the initial HTML", async ({ request }) => {
   const html = await response.text();
 
   expect(html).toContain('<html lang="en">');
-  expect(html).toContain(
-    "Vehicle search is not available yet. Our online collection is coming soon.",
-  );
+  expect(html).toContain(renderToStaticMarkup(SITE.home.availability));
   expect(html).toContain("Our collection is on its way");
   expect(html).not.toContain("sample-hatchback");
   expect(html).not.toContain("$28,500");
@@ -26,8 +26,8 @@ test("hydrates without errors or horizontal overflow", async ({ page }, testInfo
   page.on("pageerror", (error) => errors.push(error.message));
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your next car. Starts here.");
-  await expect(page).toHaveTitle("Your dealership");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(SITE.home.title);
+  await expect(page).toHaveTitle(SITE.name);
 
   const overflows = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,

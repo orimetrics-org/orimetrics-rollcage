@@ -93,13 +93,7 @@ For the client-specific handoff, see [Autaris migration](autaris-migration.md).
 
 ## Ask an LLM for a change
 
-Give the agent this repository, your brand requirements, and one specific change. Ask it to read
-`AGENTS.md`, `PRODUCT.md`, and `src/README.md` first. Examples:
-
-> Rebrand the site using our supplied name, logo, hero photo, and colors. Update site configuration
-> and semantic theme tokens, including the dark footer. Keep sample listings confined to the local
-> showroom. Check the home, showroom, unavailable pages, and existing request states on desktop and
-> mobile, then run the project checks.
+Start with the [branding request](../README.md#copy-this-into-your-coding-assistant). Give the assistant your copy and approved public assets. Keep the organization slug and launch switches in your host settings. For later edits, ask for one change at a time. Try one of these requests.
 
 > Change our primary button color to our brand blue, #1947b3, with white text. Update the theme
 > tokens, keep readable hover and keyboard-focus states, and check the home page and component

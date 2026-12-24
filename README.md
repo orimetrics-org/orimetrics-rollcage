@@ -4,16 +4,19 @@ A lightweight, brand-neutral React website template for Orimetrics dealerships.
 
 ## Start here
 
-1. [Create an Orimetrics account](https://app.orimetrics.com/auth/register), select your organization and publish a vehicle you want the public to see. Check its price, photos and the dealership's public contact details.
-2. [Make your own website copy](https://github.com/orimetrics-org/orimetrics-rollcage/generate). Sign in to GitHub, name the repository and choose **Private**. Keep ownership of your GitHub, hosting and domain accounts.
-3. Open **your copy** in a coding assistant. Attach your public logo and a licensed hero image. Paste the request below, replacing the brackets. Review its desktop and mobile previews before merging changes.
-4. Import the copy into a [Node 24 host](docs/deployment.md). Set one environment variable in the host's project settings, then redeploy. Copy the value from **Public website** in Orimetrics organization settings. For example, for an app address containing `/o/example-motors/`, enter `example-motors` as the value of `ORIMETRICS_ORGANIZATION_SLUG`.
-5. Open the preview address in a private window. Search for the vehicle, verify the dealership and open its detail page. Connect your own domain with HTTPS. Ask Orimetrics to verify the address for customer links and QR codes. Test a QR link before printing it.
-6. [Launch in search](docs/deployment.md#launch-in-search) when the public site is ready. On the verified production deployment, set `SITE_URL` to the full HTTPS origin and `ORIMETRICS_INDEXING_ENABLED=true`, then redeploy. Change the switch to `false` and redeploy to return to preview. Each visitor form has its own switch.
+Follow the guide in [English](https://www.orimetrics.com/docs/) or [Spanish](https://www.orimetrics.com/es/documentacion/). The starter website is in English.
+
+1. [Create an Orimetrics account](https://app.orimetrics.com/auth/register). [Prepare your public contacts and inventory](docs/deployment.md#prepare-orimetrics) and copy your organization slug.
+2. [Create a private GitHub copy](https://github.com/orimetrics-org/orimetrics-rollcage/generate) in your own account. Give your coding assistant the request below, your logo and an approved photo. Check the result on a phone and computer.
+3. [Import your copy into a Node 24 host](docs/deployment.md). Set only `ORIMETRICS_ORGANIZATION_SLUG` to your slug and redeploy. Search for your published vehicle in a private window. Check the price, photos, location and contact links.
+4. Connect your domain over HTTPS. Give Orimetrics the exact address and slug for [verification and QR setup](docs/deployment.md#operator-checklist). Scan a new code before printing.
+5. **Stop at read-only preview for now.** Local checks passed. Hosted verification is still open. Leave [inquiries](docs/deployment.md#vehicle-inquiries), [appraisals](docs/deployment.md#appraisal-requests) and [search indexing](docs/deployment.md#launch-in-search) off until cleared. You can enable or pause each separately.
+
+Annual Pro and Enterprise include one initial configuration. You arrange hosting, domain costs and ongoing maintenance. Custom development is separate.
 
 ### Copy this into your coding assistant
 
-> Read AGENTS.md and docs/customization.md. Customize this copy for [dealership name] in [city]. Use [colors], [tone], my supplied logo and my approved photo. First ask for anything missing. Work in src/app/config/site.ts, src/theme/tokens.css and public/images. Keep inventory, navigation, availability, accessibility, inquiry and appraisal verification, photo recovery, privacy consent and the SDK intact. Never invent stock, prices, reviews or contact details. Do not ask for passwords, API keys or customer files. Show a phone and desktop preview and run the documented checks. Explain how I can undo the changes. Wait for my approval before publishing.
+> Read AGENTS.md and docs/customization.md. Brand my copy for [business] in [city] using [colors], [tone] and the approved assets I supply. Ask what is missing. Edit only site copy, theme tokens and public brand images. Keep samples local, preserve routing, the SDK, consent, retries, photo recovery and accessibility. Leave domain, indexing and form switches untouched. Never invent listings or contacts or request secrets or customer data. Run the documented checks, show phone and desktop previews and explain how to undo the edits. Wait for approval before publishing.
 
 ### What works
 
