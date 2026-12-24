@@ -60,13 +60,21 @@ test("the unfinished template tells crawlers not to index it", async ({ request 
 });
 
 test("configuration accepts an optional trusted origin and rejects unsafe values", () => {
-  expect(parseEnvironment({})).toEqual({ siteOrigin: null, organizationSlug: null });
+  expect(parseEnvironment({})).toEqual({
+    inquiryOrigin: null,
+    siteOrigin: null,
+    organizationSlug: null,
+  });
   expect(
     parseEnvironment({
       SITE_URL: "https://Cars.Example.com/",
       ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
     }),
-  ).toEqual({ siteOrigin: "https://cars.example.com", organizationSlug: "example-motors" });
+  ).toEqual({
+    inquiryOrigin: null,
+    siteOrigin: "https://cars.example.com",
+    organizationSlug: "example-motors",
+  });
 
   for (const siteUrl of [
     "http://cars.example.com",
@@ -81,6 +89,25 @@ test("configuration accepts an optional trusted origin and rejects unsafe values
   for (const slug of ["../another", "a/b", "a%2Fb", ".", "..", "a b"]) {
     expect(() => parseEnvironment({ ORIMETRICS_ORGANIZATION_SLUG: slug })).toThrow("public slug");
   }
+});
+
+test("only an explicit opt-in with a slug and HTTPS site enables inquiry configuration", () => {
+  const site = {
+    SITE_URL: "https://dealer.example",
+    ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
+  };
+  const enabled = { ORIMETRICS_INQUIRIES_ENABLED: "true" };
+  expect(parseEnvironment({ ...site, ...enabled }).inquiryOrigin).toBe(site.SITE_URL);
+  expect(
+    parseEnvironment({ ...site, ORIMETRICS_INQUIRIES_ENABLED: "false" }).inquiryOrigin,
+  ).toBeNull();
+  expect(parseEnvironment({ ...enabled, SITE_URL: site.SITE_URL }).inquiryOrigin).toBeNull();
+  expect(
+    parseEnvironment({
+      ...enabled,
+      ORIMETRICS_ORGANIZATION_SLUG: site.ORIMETRICS_ORGANIZATION_SLUG,
+    }).inquiryOrigin,
+  ).toBeNull();
 });
 
 test("unexpected error details cannot become visitor-facing copy", () => {

@@ -10,10 +10,11 @@ interface SubmissionFeedbackProps {
   state: SubmissionState;
   onRecover?: () => void;
   recovering?: boolean;
+  recoveryPrompt?: React.ReactNode;
 }
 
 const SubmissionFeedback: React.FC<SubmissionFeedbackProps> = (props) => {
-  const { state, onRecover, recovering = false } = props;
+  const { state, onRecover, recovering = false, recoveryPrompt } = props;
 
   switch (state.status) {
     case "idle":
@@ -33,6 +34,7 @@ const SubmissionFeedback: React.FC<SubmissionFeedbackProps> = (props) => {
       return (
         <div className={styles.boundary}>
           <Notice tone="warning" title="We couldn't confirm the result" message={state.message} />
+          {recoveryPrompt}
           {onRecover && (
             <div>
               <Button onClick={onRecover} pending={recovering} pendingLabel="Confirming…">

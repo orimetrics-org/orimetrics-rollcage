@@ -1,8 +1,7 @@
 # Implementation record
 
 The approved v1 includes inventory, inquiries, and appraisal requests with photo uploads.
-All website copy and documentation are English-only. The user confirmed that this run stops before
-connecting SDK data, after foundations, reusable components, and states.
+All website copy and documentation are English-only. The original foundations milestone stopped before connecting SDK data. Later authorized integration steps are recorded below.
 
 ## Step 1 — Repository foundations
 
@@ -259,6 +258,12 @@ Scope and acceptance: a fresh template copy reads public inventory with one orga
 
 Validation: a clean exported tree passed a frozen install, audit, formatting, lint, types, Node 24 and Vercel builds and 92 Playwright cases on desktop and mobile. Reviewed responsive renders. The loopback API exercised no-JavaScript navigation, active filters, paging, contact details, sold listings, mismatched organizations, missing pages and unavailable responses. No customer data, production organization, deployment or live submission was used.
 
+## Vehicle inquiries
+
+Scope and acceptance: let visitors ask about eligible available and reserved vehicles on a verified website. Leave the form off by default. Preserve read-only browsing and contact links when the form is unavailable. Check the registered organization, exact website origin, privacy version and Turnstile challenge. Keep one logical request across uncertain retries and never treat a lost response as a rejection.
+
+Validation: Node 24 and Bun 1.4.4 passed formatting, lint, type checks, the production build and 116 Chromium checks. Reviewed desktop and phone renders, keyboard focus and automated accessibility results. A clean export passed a frozen install, dependency audit, Node and Vercel builds and the 22 inquiry checks. These used an intercepted API and simulated widget, including an SDK timeout, duplicate clicks, changed notices, blocked verification and cooldowns. No live submissions or provider changes. Public browser permissions and hosted verification remain release prerequisites.
+
 ## Remaining v1 milestones
 
-Add standalone dealership profiles, vehicle inquiries, appraisal submissions and photo recovery. Verify real domain ownership, deployment, QR destinations and canonical metadata before enabling search indexing. See [integration notes](sdk-integration.md).
+Add standalone dealership profiles, appraisal submissions and photo recovery. Verify real domain ownership, deployment, QR destinations and canonical metadata before enabling search indexing. See [integration notes](sdk-integration.md).

@@ -1,4 +1,5 @@
 export interface SiteEnvironment {
+  inquiryOrigin: string | null;
   siteOrigin: string | null;
   organizationSlug: string | null;
 }
@@ -49,5 +50,7 @@ export const parseEnvironment = (
     throw new Error("ORIMETRICS_ORGANIZATION_SLUG must be a single public slug.");
   }
 
-  return { siteOrigin, organizationSlug };
+  const inquiryOrigin =
+    values.ORIMETRICS_INQUIRIES_ENABLED === "true" && organizationSlug ? siteOrigin : null;
+  return { siteOrigin, organizationSlug, inquiryOrigin };
 };

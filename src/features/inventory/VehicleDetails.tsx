@@ -7,10 +7,11 @@ import styles from "@features/inventory/Inventory.module.css";
 
 interface VehicleDetailsProps {
   item: VehicleListing;
+  inquiry?: React.ReactNode;
   images: readonly { src: string; alt: string }[];
 }
 
-const VehicleDetails: React.FC<VehicleDetailsProps> = ({ item, images }) => {
+const VehicleDetails: React.FC<VehicleDetailsProps> = ({ item, images, inquiry }) => {
   const { dealership, availability } = item;
   return (
     <Page
@@ -62,6 +63,7 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({ item, images }) => {
                   {dealership.publicEmail}
                 </a>
               )}
+              {inquiry}
             </>
           )}
         </div>

@@ -30,6 +30,11 @@ colors or spacing scales. `/dev/components` composes examples in app/development
 excluded from the production router. Its theme override resets on unmount; no preference or sample
 form data is persisted. Production feature modules never import the preview.
 
+Vehicle details accept an inquiry slot from the route. The inquiries feature exposes
+`VehicleInquiry` through `index.inquiries.ts`. It loads the SDK and controls on demand, scoped
+to the organization, listing and configured origin. InquiryPanel owns eligibility and refresh,
+InquiryForm owns submission and recovery, and Turnstile owns the widget lifecycle.
+
 Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for VehicleCard, VehicleImage,
 and InventoryUnavailable. App composition passes presentation props and collection content into
 these components. No sample data or SDK model lives in a feature. The image component handles

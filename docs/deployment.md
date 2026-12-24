@@ -18,7 +18,7 @@ Keep the [MIT notice](../LICENSE) and asset licenses in your copy.
 2. Use the repository root as the root directory. Use the **React Router** framework preset.
 3. Keep the install and build commands from `vercel.json`. Leave the output-directory override off.
 4. Use Node.js **24.x**, matching `package.json`, `.node-version`, and local verification.
-5. Leave the two optional application settings below unset for an initial preview. Choose **Deploy**.
+5. Leave the optional application settings below unset for an initial preview. Choose **Deploy**.
 6. Open the deployment URL and run the checks below. Connect your production domain when the live
    integration and release checks are complete.
 
@@ -40,13 +40,26 @@ Restart local development or redeploy after changing settings.
 
 | Setting                        | Current behavior                                                                                                                                                                    |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`                     | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Validated now; canonical metadata is a later milestone.                     |
+| `SITE_URL`                     | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Required for inquiries. Canonical metadata is a later milestone.            |
 | `ORIMETRICS_ORGANIZATION_SLUG` | Required for live inventory. Enter the public organization slug alone. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`. |
+| `ORIMETRICS_INQUIRIES_ENABLED` | Leave unset or `false` on previews. Only the exact value `true` opts in to inquiries.                                                                                               |
 
-Neither setting enables search indexing or registers a domain with
+None of these settings enables search indexing or registers a domain with
 Orimetrics. There are no permanent API keys or ERP passwords to configure. Set environment values
 for the intended Vercel environment; keep preview deployments separate from production domain settings.
 See [Vercel environments](https://vercel.com/docs/deployments/environments).
+
+## Vehicle inquiries
+
+Inventory, phone and email links work without the form. Keep inquiries off until Orimetrics confirms the public API and verification setup for your domain.
+
+1. In Orimetrics, check the dealership’s public contact details and configure its inquiry privacy notice with a public HTTPS link and current version. Confirm your plan supports inquiries.
+2. Have Orimetrics verify and register the exact HTTPS website address. Ask the operator to confirm public-only API access and the Turnstile hostname and action. A default website address or a QR redirect alone is insufficient. Never put a Turnstile secret or ERP credentials in your website.
+3. On an approved deployment, set `SITE_URL` to that origin and `ORIMETRICS_INQUIRIES_ENABLED` to `true`. Redeploy. Keep preview hosts separate. If your host enforces a content security policy, allow the [Turnstile widget](https://developers.cloudflare.com/turnstile/reference/content-security-policy/) and the public API connection.
+4. Open an eligible available or reserved vehicle and choose **Ask about this vehicle**. Check the notice, verification and dealership contact links. Verify delivery with synthetic data in an isolated environment before accepting customer inquiries. A sold vehicle must never offer intake.
+5. To pause the website form, set the flag to `false` and redeploy. This hides intake on fresh page loads. Ask the operator to revoke API access separately when retiring a domain.
+
+If no button appears, confirm the exact site address, opt-in and listing eligibility. For an unavailable form check registration, the public API origin and the current privacy notice. If a visitor cannot confirm delivery, they should retry the same request on the open page or contact the dealership before starting over.
 
 ## Check a deployment
 

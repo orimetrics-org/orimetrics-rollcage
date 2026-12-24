@@ -39,6 +39,14 @@ createServer((req, res) => {
   if (pathname === path + "/sample-listing") {
     return send(200, vehicle);
   }
+  if (pathname === path + "/inquiry") {
+    return send(200, {
+      ...vehicle,
+      slug: "inquiry",
+      path: "/vehicles/inquiry",
+      interestRequestsEnabled: true,
+    });
+  }
   if (pathname === path + "/wrong") {
     return send(200, {
       ...vehicle,
@@ -47,7 +55,12 @@ createServer((req, res) => {
     });
   }
   if (pathname === path + "/sold") {
-    return send(200, { ...vehicle, slug: "sold", availability: "sold" });
+    return send(200, {
+      ...vehicle,
+      slug: "sold",
+      availability: "sold",
+      interestRequestsEnabled: true,
+    });
   }
   if (pathname !== path) {
     return send(404, {});

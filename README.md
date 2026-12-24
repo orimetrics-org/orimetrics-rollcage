@@ -12,11 +12,11 @@ A lightweight, brand-neutral React website template for Orimetrics dealerships.
 
 ### Copy this into your coding assistant
 
-> Read AGENTS.md and docs/customization.md. Customize this copy for [dealership name] in [city]. Use [colors], [tone], my supplied logo and my approved photo. First ask for anything missing. Work in src/app/config/site.ts, src/theme/tokens.css and public/images. Keep inventory, navigation, availability, accessibility and the SDK intact. Never invent stock, prices, reviews or contact details. Do not ask for passwords, API keys or customer files. Show a phone and desktop preview and run the documented checks. Explain how I can undo the changes. Wait for my approval before publishing.
+> Read AGENTS.md and docs/customization.md. Customize this copy for [dealership name] in [city]. Use [colors], [tone], my supplied logo and my approved photo. First ask for anything missing. Work in src/app/config/site.ts, src/theme/tokens.css and public/images. Keep inventory, navigation, availability, accessibility, inquiry verification, privacy consent and the SDK intact. Never invent stock, prices, reviews or contact details. Do not ask for passwords, API keys or customer files. Show a phone and desktop preview and run the documented checks. Explain how I can undo the changes. Wait for my approval before publishing.
 
 ### What works
 
-The included SDK reads published inventory without an API key. Visitors can search, filter by condition, browse pages, view photos and contact the listed dealership. Changes to **published** inventory appear on the next request. Website inquiries and online appraisal submissions are still pending. The template discourages search indexing until the owner has reviewed their launch settings.
+The included SDK reads published inventory without an API key. Visitors can search, filter by condition, browse pages, view photos and contact the listed dealership. Changes to **published** inventory appear on the next request. The optional [vehicle inquiry form](docs/deployment.md#vehicle-inquiries) is off by default and requires a verified website. Online appraisal submissions are still pending. The template discourages search indexing until the owner has reviewed their launch settings.
 
 ## Run locally
 
