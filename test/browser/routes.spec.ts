@@ -51,24 +51,6 @@ test("unconnected vehicle routes report unavailable, not a false empty inventory
   }
 });
 
-test("legacy links redirect only for the configured organization", async ({ request }) => {
-  const correct = await request.get("/o/example-motors/vehicles/sample-listing?utm_source=qr", {
-    maxRedirects: 0,
-  });
-  const foreign = await request.get("/o/another-company/vehicles/sample-listing", {
-    maxRedirects: 0,
-  });
-  const invalid = await request.get("/o/example-motors/vehicles/invalid%2Fslug", {
-    maxRedirects: 0,
-  });
-
-  expect(correct.status()).toBe(308);
-  expect(correct.headers().location).toBe("/vehicles/sample-listing?utm_source=qr");
-  expect(foreign.status()).toBe(404);
-  expect(await foreign.text()).toContain("Page not found");
-  expect(invalid.status()).toBe(404);
-});
-
 test("the unfinished template tells crawlers not to index it", async ({ request }) => {
   const response = await request.get("/robots.txt");
 

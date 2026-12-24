@@ -1,23 +1,11 @@
 # SDK integration handoff
 
-**Stop condition reached:** this repository does not install or call `@orimetrics/sdk`. Its read and
-submission components render outcomes supplied by a future feature. This guide defines the next
-implementation work, including the approved v1 appraisals and photo uploads. Everything stays English-only.
+Rollcage includes the [SDK source revision 6486c16](https://github.com/orimetrics-org/orimetrics-sdk/commit/6486c16501e4c9f46bf4a33a6994a12b9392e987) as a local package archive under `vendor/`. Keep it with the lockfile. No registry release or sibling checkout is needed. Maintainers updating it should run the SDK checks and build, pack with `bun pm pack --ignore-scripts`, rename the archive with the new commit, update the dependency and lockfile, and verify a clean install.
 
-The contracts below were checked against SDK commit `d558ed1febca7d8fe39fae5890329be63bdd11cf`.
-Recheck the released package and its documentation before integrating:
-[SDK README](https://github.com/orimetrics-org/orimetrics-sdk/blob/d558ed1febca7d8fe39fae5890329be63bdd11cf/README.md)
-and [transport behavior](https://github.com/orimetrics-org/orimetrics-sdk/blob/d558ed1febca7d8fe39fae5890329be63bdd11cf/docs/transport.md).
+Server loaders call `createHostedClient` with the public slug. The API host is fixed. Only for local integration tests, `ORIMETRICS_LOCAL_API` accepts a loopback HTTP origin with a port. Never set it on a hosted site. The browser loads vehicle photos from the public API. Listings, details, search and pagination are connected. An absent slug keeps the preview disconnected.
 
-## Prerequisites
+## Before enabling visitor submissions
 
-- Choose the SDK distribution/version. The inspected checkout is `0.0.0` with publishing disabled.
-  Its README describes a built archive for prerelease use; registry installation needs a published
-  release. A clean template checkout must install without a sibling repository or developer-local path.
-- Supply the public API origin, one organization slug, and a test organization with known listings
-  and dealerships. Verify the browser-first SDK's fetch, AbortController, and Blob behavior in the
-  selected Node SSR runtime before choosing loader integration.
-- Resolve the template reuse license before customer release. No license was invented in this run.
 - Configure API CORS for website origins, `Content-Type`, `Idempotency-Key`, and photo-completion
   `Authorization`; expose `X-Request-ID` and `Retry-After`. Configure storage PUT CORS for
   `Content-Type` and `If-None-Match`, and allow the website hostname in Turnstile.
@@ -26,7 +14,7 @@ and [transport behavior](https://github.com/orimetrics-org/orimetrics-sdk/blob/d
   verification and hosting are separate from recording that origin. See the
   [engine registration contract](https://github.com/orimetrics-org/orimetrics-engine/blob/d71aedeeb3212a9cb59a537648dbebf3b3c143a7/src/features/organization/public-profile/README.md).
 
-## 1. Add read-only data
+## 1. Read-only integration rules
 
 Add validated public SDK configuration and compose a client through `createOrimetricsClient`.
 Use only supported package exports and SDK types. Keep permanent keys and ERP credentials out of

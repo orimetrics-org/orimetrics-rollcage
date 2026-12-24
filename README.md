@@ -2,14 +2,21 @@
 
 A lightweight, brand-neutral React website template for Orimetrics dealerships.
 
-**Foundations complete; SDK integration is next.** The template includes routing, safe error pages,
-a polished dealership layout, reusable vehicle cards and accessible controls, theme tokens,
-request-state presentation, automated checks, and guides.
-Live inventory, inquiries, and appraisal/photo submissions are planned. It does not connect to the SDK
-or send requests. The interface and documentation are English-only.
+## Start here
 
-To start a business website, choose **Use this template** on GitHub to create your own repository.
-See the [deployment guide](docs/deployment.md) for Vercel setup and the remaining customer-release decisions.
+1. [Create an Orimetrics account](https://app.orimetrics.com/auth/register), select your organization and publish a vehicle you want the public to see. Check its price, photos and the dealership's public contact details.
+2. [Make your own website copy](https://github.com/orimetrics-org/orimetrics-rollcage/generate). Sign in to GitHub, name the repository and choose **Private**. Keep ownership of your GitHub, hosting and domain accounts.
+3. Open **your copy** in a coding assistant. Attach your public logo and a licensed hero image. Paste the request below, replacing the brackets. Review its desktop and mobile previews before merging changes.
+4. Import the copy into a [Node 24 host](docs/deployment.md). Set one environment variable in the host's project settings, then redeploy. Copy the value from **Public website** in Orimetrics organization settings. For example, for an app address containing `/o/example-motors/`, enter `example-motors` as the value of `ORIMETRICS_ORGANIZATION_SLUG`.
+5. Open the preview address in a private window. Search for the vehicle, verify the dealership and open its detail page. Connect your own domain with HTTPS. Ask Orimetrics to verify the address for customer links and QR codes. Test a QR link before printing it.
+
+### Copy this into your coding assistant
+
+> Read AGENTS.md and docs/customization.md. Customize this copy for [dealership name] in [city]. Use [colors], [tone], my supplied logo and my approved photo. First ask for anything missing. Work in src/app/config/site.ts, src/theme/tokens.css and public/images. Keep inventory, navigation, availability, accessibility and the SDK intact. Never invent stock, prices, reviews or contact details. Do not ask for passwords, API keys or customer files. Show a phone and desktop preview and run the documented checks. Explain how I can undo the changes. Wait for my approval before publishing.
+
+### What works
+
+The included SDK reads published inventory without an API key. Visitors can search, filter by condition, browse pages, view photos and contact the listed dealership. Changes to **published** inventory appear on the next request. Website inquiries and online appraisal submissions are still pending. The template discourages search indexing until the owner has reviewed their launch settings.
 
 ## Run locally
 
@@ -23,19 +30,12 @@ bun run dev
 Open the local URL printed in your terminal. The server-rendered React app uses React Router,
 plain CSS, and CSS Modules. There is no database or ERP login in this website.
 
-Edit `src/app/config/site.ts` to change the business name and home copy. Copy `.env.example` to
-`.env` only if you want to set an optional site origin or organization slug. A domain must be
-an HTTPS origin; leave it empty for local development. The organization slug enables matching ERP
-vehicle links. The origin is validated but canonical metadata is deferred to integration. Neither
-setting connects the SDK. No private key or password belongs in this project.
-
-`/vehicles`, `/vehicles/:listingSlug`, and `/sell` deliberately return HTTP 503 until SDK integration.
-Unknown pages return HTTP 404. The unfinished template sends noindex instructions and disallows
-crawling. Enabling production indexing is a later release step, after real content and canonical URLs.
+For connected development, set the same slug when starting the server, for example
+`ORIMETRICS_ORGANIZATION_SLUG=example-motors bun run dev` with your real slug. Leave it unset for a design preview. No private keys, cookies or passwords belong here.
 
 Open `/dev/showroom` for the full dealership design with clearly labelled sample listings, filters,
 vehicle details, new/used sections, brand browsing, and Forest/Midnight blue/Autaris palettes. These vehicles and prices are illustrative, never public
-inventory. The public home page honestly says the collection is coming soon.
+inventory. Without a slug, vehicle pages return 503. A connected site with no published vehicles shows zero results.
 
 For other local previews, open `/dev/components` to try controls and two token themes, or `/dev/states`
 to exercise loading, empty, error, refresh, accepted, and uncertain outcomes. These examples send no
@@ -87,4 +87,4 @@ without it. Run `VERCEL=1 bun run build` locally to verify the adapter after the
 - [Implementation progress](docs/implementation.md)
 - [Agent and contribution instructions](AGENTS.md)
 
-The SDK registry release and the template's reuse license must be resolved before customer release.
+The source is [MIT licensed](LICENSE). Retain the notice and [third-party asset licenses](docs/assets.md). Replace illustrations with your own approved imagery.

@@ -1,8 +1,6 @@
 # Deploy your copy
 
-This foundation can be deployed for a design preview. Live vehicles, inquiries, and appraisal/photo
-requests need the next integration milestones. Vehicle pages currently return HTTP 503, and all pages
-discourage indexing. Deployment does not connect the Orimetrics SDK.
+Choose a host that runs a Node 24 web service. A static file host alone cannot run the inventory loaders. Use an isolated preview first. No SDK build or separate account key is required.
 
 ## Create your website repository
 
@@ -12,8 +10,7 @@ discourage indexing. Deployment does not connect the Orimetrics SDK.
 4. Change your name, home copy, and theme using the [customization guide](customization.md).
 5. Run the project checks and save the change in a Git commit.
 
-The repository is configured as a GitHub template. A public customer release still needs an explicit
-reuse license from Orimetrics; the template setting itself does not grant that license.
+Keep the [MIT notice](../LICENSE) and asset licenses in your copy.
 
 ## Import into Vercel
 
@@ -41,12 +38,12 @@ default. See [Vercel's Node version rules](https://vercel.com/docs/functions/run
 Set these under your project's environment variables. For local work, copy `.env.example` to `.env`.
 Restart local development or redeploy after changing settings.
 
-| Setting                        | Current behavior                                                                                                                                                |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`                     | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Validated now; canonical metadata is a later milestone. |
-| `ORIMETRICS_ORGANIZATION_SLUG` | Optional public organization slug. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`.                 |
+| Setting                        | Current behavior                                                                                                                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                     | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Validated now; canonical metadata is a later milestone.                     |
+| `ORIMETRICS_ORGANIZATION_SLUG` | Required for live inventory. Enter the public organization slug alone. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`. |
 
-Neither setting creates an SDK connection, enables search indexing, or registers a domain with
+Neither setting enables search indexing or registers a domain with
 Orimetrics. There are no permanent API keys or ERP passwords to configure. Set environment values
 for the intended Vercel environment; keep preview deployments separate from production domain settings.
 See [Vercel environments](https://vercel.com/docs/deployments/environments).
@@ -54,7 +51,7 @@ See [Vercel environments](https://vercel.com/docs/deployments/environments).
 ## Check a deployment
 
 - Open the home page, then navigate with the keyboard and a narrow screen.
-- Open `/vehicles` directly and refresh. The current unavailable message and HTTP 503 are expected.
+- Open `/vehicles` directly and refresh. Confirm the right vehicles or an accurate empty list. For a coming-soon message, check the slug environment variable and restart. For a load failure check the slug, plan status and access to https://eng.orimetrics.com. Never add a private key to fix an error.
 - Open an unknown address. It should show the site shell, a helpful message, and HTTP 404.
 - Confirm `/dev/components`, `/dev/states`, and `/dev/error` return 404.
 - Confirm `/robots.txt` disallows crawling and page responses retain `X-Robots-Tag: noindex, nofollow`.

@@ -40,7 +40,7 @@ Brand, Icon, and UnavailablePage are shared presentation. Site configuration own
 header/footer logo paths, hero imagery, all home editorial groups, and footer prose. Home exports the `HomeContent`
 presentation contract; application configuration supplies its values without reversing dependencies. The local `/dev/showroom` composes
 fixtures, filters, sample details, and a temporary palette; it is excluded from the production router.
-The public routes remain unavailable until SDK integration. Keep future live data in route loaders.
+App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route remains unavailable.
 
 Home and the showroom use the full-width shell variant; other routes retain their contained layout.
 Home owns the photographic/search hero, quick-search strip, selling steps, buying guidance, and FAQ.
@@ -51,7 +51,7 @@ three palettes, including Autaris colors; all preview overrides reset on unmount
 query/category/brand filters. Return navigation restores card focus and visibility, or the collection
 heading when that card does not match. Resetting empty results focuses search. The public availability
 notice sits beside the search label and describes the input through `aria-describedby`.
-Public unavailable search results echo the submitted query and state that availability was not
+Unconfigured search results echo the submitted query and state that availability was not
 checked. Edit your search returns to `/?q=...#home-search`, restoring the input and focusing it
 after route navigation. This URL-based recovery also works without JavaScript; responses stay 503.
 
@@ -65,7 +65,7 @@ These components never fetch, submit, persist, or retry by themselves.
 The consuming feature owns the request lifecycle and safe copy. Read the
 [state contracts](shared/ui/RequestBoundary/README.md) before integrating requests. Use `/dev/states`
 to inspect outcomes locally; the preview is excluded from production. Follow the
-[SDK handoff](../docs/sdk-integration.md) when the next integration scope is authorized.
+[SDK handoff](../docs/sdk-integration.md) for remaining integration scope.
 
 The showroom uses a development-only shell navigation variant: home/collection/selling/FAQ links
 stay in the preview and preserve relevant collection filters. Only explicitly labelled public exits

@@ -253,9 +253,12 @@ Vercel adapter build locally using [the development workflow](development-workfl
 Local checks passed on Bun 1.4.4 and Node 24, including all 86 Chromium cases, the dependency audit and both production builds.
 This change affects verification only. The remaining product milestones are unchanged.
 
+## Self-service inventory setup
+
+Scope and acceptance: a fresh template copy reads public inventory with one organization slug. Include the reviewed SDK archive, MIT notice, branding prompt and independent hosting guidance. Preserve the disconnected preview and organization-specific QR behavior.
+
+Validation: a clean exported tree passed a frozen install, audit, formatting, lint, types, Node 24 and Vercel builds and 92 Playwright cases on desktop and mobile. Reviewed responsive renders. The loopback API exercised no-JavaScript navigation, active filters, paging, contact details, sold listings, mismatched organizations, missing pages and unavailable responses. No customer data, production organization, deployment or live submission was used.
+
 ## Remaining v1 milestones
 
-The next run starts with [SDK integration prerequisites](sdk-integration.md). Then implement live
-inventory and vehicle details, dealership profiles, inquiries, appraisals and photo recovery,
-production domain onboarding, metadata/sitemap from real inventory, and deployed release validation.
-SDK distribution, the template reuse license, and the target organization/domain remain release decisions.
+Add standalone dealership profiles, vehicle inquiries, appraisal submissions and photo recovery. Verify real domain ownership, deployment, QR destinations and canonical metadata before enabling search indexing. See [integration notes](sdk-integration.md).

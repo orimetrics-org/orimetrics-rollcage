@@ -1,7 +1,7 @@
 # Customize your website
 
 Start with one small change, preview it, then save a working version before asking for another.
-The current template stops before live SDK integration; the vehicle pages are intentionally unavailable.
+The development showroom uses samples. A configured deployment reads published listings through the SDK.
 
 ## Change the name and words
 
@@ -67,7 +67,7 @@ Active category and brand labels stay beside the results, with separate clear ac
 category also preserves the brand and search text.
 The header, hero, and footer keep browsing inside the showroom. “View public selling page” and
 “Exit preview to public site” explicitly leave it. Public navigation is unchanged.
-Public searches still report unavailable inventory, show the submitted text, and offer Edit your
+Without a slug, searches report unavailable inventory, show the submitted text, and offer Edit your
 search to restore it. Preserve this honest recovery behavior when changing copy or styling.
 
 The palette selector explains that changes are temporary. Use “How to apply your brand” to reach
@@ -84,8 +84,8 @@ for the current visual conventions; the blue/serif preview is an example, not th
 The homepage uses the Autaris browsing order: full-width photo/search, quick searches, inventory,
 selling steps, buying guidance, and FAQ. Its content width stays aligned with the header/footer.
 `Home` accepts collection, quick-search, and additional-collection content from app composition;
-keep any future SDK requests in route loaders. Public search uses a native GET form and stays
-usable without JavaScript, but inventory remains unavailable until integration.
+keep SDK requests in route loaders. Public search uses a native GET form and stays
+usable without JavaScript, including when inventory is connected.
 
 For the client-specific handoff, see [Autaris migration](autaris-migration.md).
 
@@ -123,5 +123,5 @@ Pending buttons must stay disabled; required fields and associated errors must r
 Save each working change in a separate Git commit. To undo a published change, ask your agent to
 revert that commit, run the checks again, and push the revert. Avoid rewriting shared Git history.
 
-When SDK integration is added, style-only changes must preserve API calls, cancellation, privacy
+Style-only changes must preserve API calls, cancellation, privacy
 consent, idempotency keys, upload recovery, and the distinction between accepted requests and photos.

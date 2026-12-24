@@ -40,6 +40,24 @@ export default defineConfig({
   ],
   webServer: [
     {
+      command: "node test/inventory.mjs",
+      url: "http://127.0.0.1:4175/health",
+      reuseExistingServer: false,
+    },
+    {
+      command: "bun run start",
+      url: "http://127.0.0.1:4174/robots.txt",
+      env: {
+        PORT: "4174",
+        HOST: "127.0.0.1",
+        NODE_ENV: "production",
+        SITE_URL: "",
+        ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
+        ORIMETRICS_LOCAL_API: "http://127.0.0.1:4175",
+      },
+      reuseExistingServer: false,
+    },
+    {
       command: "bun run start",
       url: "http://127.0.0.1:4173",
       env: {
@@ -47,7 +65,7 @@ export default defineConfig({
         HOST: "127.0.0.1",
         NODE_ENV: "production",
         SITE_URL: "",
-        ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
+        ORIMETRICS_ORGANIZATION_SLUG: "",
       },
       reuseExistingServer: false,
     },

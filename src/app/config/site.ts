@@ -10,7 +10,7 @@ interface SiteConfiguration {
 }
 export const SITE: SiteConfiguration = {
   name: "Your dealership",
-  description: "Find your next car. Our online vehicle collection is coming soon.",
+  description: "Explore vehicles and find your next car.",
   logoSrc: null,
   footerLogoSrc: null,
   home: {
@@ -67,7 +67,7 @@ export const SITE: SiteConfiguration = {
         {
           question: "When can I browse the vehicle collection?",
           answer:
-            "Our online collection is being prepared. Please check back soon for vehicle photos, specifications, prices, and availability.",
+            "Open Vehicles to see published photos, specifications, prices and availability. Confirm details with the dealership before visiting.",
         },
         {
           question: "Will I be able to sell my car?",
@@ -83,8 +83,7 @@ export const SITE: SiteConfiguration = {
     },
   },
   footer: {
-    description:
-      "A place to start your next journey. Our online vehicle collection is coming soon.",
+    description: "A place to start your next journey.",
     closingLine: "Every journey starts somewhere.",
   },
 };
