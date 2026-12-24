@@ -22,6 +22,26 @@ const vehicle = {
   photos: [],
   interestRequestsEnabled: false,
 };
+const branding = { primaryColor: null, accentColor: null, logo: null };
+const contact = {
+  publicPhone: "+593 999",
+  publicEmail: null,
+  address: null,
+  facebookUrl: null,
+  instagramUrl: null,
+  tiktokUrl: null,
+  youtubeUrl: null,
+  whatsappNumber: null,
+  whatsappMessage: null,
+};
+const branches = ["North", "Central", "West", "East", "Valley", "Market", "South"].map((name) => ({
+  slug: name.toLowerCase(),
+  name,
+  city: "Quito",
+  path: "/d/" + name.toLowerCase(),
+  branding,
+  contact: { ...contact, publicPhone: null, publicEmail: name.toLowerCase() + "@example.com" },
+}));
 const range = { min: null, max: null };
 const path = "/public/o/example-motors/vehicles";
 createServer((req, res) => {
@@ -35,6 +55,23 @@ createServer((req, res) => {
   }
   if (req.headers.cookie || req.headers.authorization) {
     return send(403, {});
+  }
+  if (pathname === "/public/o/example-motors/profile") {
+    const limit = Number(searchParams.get("limit"));
+    const offset = Number(searchParams.get("offset"));
+    return send(200, {
+      company: vehicle.company,
+      website: { source: "registered", origin: "https://dealer.example" },
+      contact,
+      branding,
+      dealerships: {
+        items: branches.slice(offset, offset + limit),
+        total: branches.length,
+        limit,
+        offset,
+        hasMore: offset + limit < branches.length,
+      },
+    });
   }
   if (pathname === path + "/sample-listing") {
     return send(200, vehicle);

@@ -53,6 +53,7 @@ export default defineConfig({
         NODE_ENV: "production",
         SITE_URL: "https://dealer.example",
         ORIMETRICS_INQUIRIES_ENABLED: "true",
+        ORIMETRICS_APPRAISALS_ENABLED: "true",
         ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
         ORIMETRICS_LOCAL_API: "http://127.0.0.1:4175",
       },

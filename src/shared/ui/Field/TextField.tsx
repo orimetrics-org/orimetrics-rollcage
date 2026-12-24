@@ -13,6 +13,7 @@ interface TextFieldProps {
   name?: string;
   type?: "text" | "email" | "tel" | "search";
   autoComplete?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   hint?: string;
   error?: string;
   required?: boolean;
@@ -29,6 +30,7 @@ const TextField: React.FC<TextFieldProps> = (props) => {
     name,
     type = "text",
     autoComplete,
+    inputMode,
     hint = "",
     error = "",
     required = false,
@@ -48,6 +50,7 @@ const TextField: React.FC<TextFieldProps> = (props) => {
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         autoComplete={autoComplete}
+        inputMode={inputMode}
         required={required}
         disabled={disabled}
         maxLength={maxLength}

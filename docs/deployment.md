@@ -38,11 +38,12 @@ default. See [Vercel's Node version rules](https://vercel.com/docs/functions/run
 Set these under your project's environment variables. For local work, copy `.env.example` to `.env`.
 Restart local development or redeploy after changing settings.
 
-| Setting                        | Current behavior                                                                                                                                                                    |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`                     | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Required for inquiries. Canonical metadata is a later milestone.            |
-| `ORIMETRICS_ORGANIZATION_SLUG` | Required for live inventory. Enter the public organization slug alone. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`. |
-| `ORIMETRICS_INQUIRIES_ENABLED` | Leave unset or `false` on previews. Only the exact value `true` opts in to inquiries.                                                                                               |
+| Setting                         | Current behavior                                                                                                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                      | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Required for inquiries and appraisals. Canonical metadata is a later milestone. |
+| `ORIMETRICS_ORGANIZATION_SLUG`  | Required for live inventory. Enter the public organization slug alone. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`.     |
+| `ORIMETRICS_INQUIRIES_ENABLED`  | Leave unset or `false` on previews. Only the exact value `true` opts in to inquiries.                                                                                                   |
+| `ORIMETRICS_APPRAISALS_ENABLED` | Only `true` enables appraisal requests without photos. Keep this off on previews. It is independent of inquiries.                                                                       |
 
 None of these settings enables search indexing or registers a domain with
 Orimetrics. There are no permanent API keys or ERP passwords to configure. Set environment values
@@ -60,6 +61,18 @@ Inventory, phone and email links work without the form. Keep inquiries off until
 5. To pause the website form, set the flag to `false` and redeploy. This hides intake on fresh page loads. Ask the operator to revoke API access separately when retiring a domain.
 
 If no button appears, confirm the exact site address, opt-in and listing eligibility. For an unavailable form check registration, the public API origin and the current privacy notice. If a visitor cannot confirm delivery, they should retry the same request on the open page or contact the dealership before starting over.
+
+## Appraisal requests
+
+With the public organization slug configured, open `/sell` to review the locations and contact links. These work without the form or JavaScript.
+
+1. Confirm your plan allows appraisal requests. In Orimetrics, check each location’s availability, public contact details and current appraisal privacy notice. The notice needs a public HTTPS link and a version.
+2. Ask Orimetrics to verify and register your exact HTTPS origin and confirm public API access from that origin and Turnstile support for the appraisal action. Keep the form off until hosted verification is complete.
+3. Set `SITE_URL` to the approved origin and `ORIMETRICS_APPRAISALS_ENABLED=true` on that deployment. Redeploy. Visitors must choose a dealership even when there is only one. Changing locations clears the form.
+4. In an isolated test environment, use synthetic details to check the receiving dealership, notice, verification and receipt. No photo storage is required. The reference confirms receipt for follow-up with that dealership. It carries no valuation or offer.
+5. To pause requests on new page loads, set the flag to `false` and redeploy. Ask Orimetrics to revoke API access separately when retiring the domain.
+
+If delivery is uncertain, keep the page open and retry the same request there. Leaving the page ends recovery. If you cannot confirm receipt, contact the selected dealership before sending another request.
 
 ## Check a deployment
 

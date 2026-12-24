@@ -1,0 +1,210 @@
+import type { InquirySubmission, InquiryContact } from "@orimetrics/sdk";
+import type { Destination } from "@features/intake/eligibility";
+import {
+  OrimetricsError,
+  validateAppraisalSubmission,
+  validateInquirySubmission,
+} from "@orimetrics/sdk";
+
+export const emptyDraft = {
+  brand: "",
+  model: "",
+  year: "",
+  city: "",
+  condition: "",
+  name: "",
+  email: "",
+  phone: "",
+  country: "",
+  preferred: "",
+  message: "",
+  consent: false,
+};
+
+export type Draft = typeof emptyDraft;
+export type Errors = Partial<Record<keyof Draft, string>>;
+export interface Attempt {
+  // Pin the SDK destination, business payload and UUID together, even after a lost reply.
+  send: (token: string) => Promise<string>;
+}
+
+const contactValues = (draft: Draft) => {
+  const phone = draft.phone.trim();
+  return {
+    displayName: draft.name.trim(),
+    email: draft.email.trim(),
+    phone,
+    countryCode: draft.country.trim().toUpperCase(),
+    local: Boolean(phone) && !phone.startsWith("+"),
+    channel: draft.preferred,
+    message: draft.message.trim(),
+  };
+};
+
+type ContactValues = ReturnType<typeof contactValues>;
+
+const validateFields = (draft: Draft, contact: ContactValues, destination: Destination): Errors => {
+  const { form } = destination;
+  const errors: Errors = {};
+  if (destination.kind === "appraisal") {
+    for (const key of ["brand", "model", "city", "condition"] as const) {
+      if (!draft[key].trim()) {
+        errors[key] = "Enter this vehicle detail.";
+      }
+    }
+    if (!/^\d{4,5}$/u.test(draft.year) || Number(draft.year) < 1886 || Number(draft.year) > 32767) {
+      errors.year = "Enter a valid model year, such as 2022.";
+    }
+  }
+  const { displayName, email, phone, countryCode, local, channel } = contact;
+  if (!displayName) {
+    errors.name = "Enter your name.";
+  }
+  if (displayName.length > form.limits.nameMaxCharacters) {
+    errors.name = `Use at most ${form.limits.nameMaxCharacters} characters.`;
+  }
+  if (contact.message.length > form.limits.messageMaxCharacters) {
+    errors.message = `Use at most ${form.limits.messageMaxCharacters} characters.`;
+  }
+  if (!phone && !email) {
+    errors[form.limits.maxEmails ? "email" : "phone"] =
+      "Enter a contact so the dealership can reply.";
+  }
+  if (phone && !/\d/u.test(phone)) {
+    errors.phone = "Enter a phone number.";
+  }
+  if (local && !/^[A-Z]{2}$/u.test(countryCode)) {
+    errors.country = "Enter a two-letter country code, such as EC.";
+  }
+  if (
+    (channel === "email" && !email) ||
+    ((channel === "phone" || channel === "whatsapp") && !phone)
+  ) {
+    errors.preferred = "Add a matching contact or choose another preference.";
+  }
+  if (!draft.consent) {
+    errors.consent = "Read and acknowledge the privacy notice to continue.";
+  }
+  return errors;
+};
+
+const contactPayload = (
+  contact: ContactValues,
+  privacyVersion: string,
+): Omit<InquirySubmission, "turnstileToken"> => {
+  const { displayName, email, phone, countryCode, local, channel } = contact;
+  const contacts: InquiryContact[] = [];
+  if (email) {
+    contacts.push({ kind: "email", value: email });
+  }
+  if (phone) {
+    contacts.push({ kind: "phone", value: phone, ...(local ? { countryCode } : {}) });
+  }
+  return {
+    customer: {
+      displayName,
+      contacts,
+      preferredContactChannel:
+        channel === "phone" || channel === "whatsapp" || channel === "email" ? channel : null,
+    },
+    message: contact.message || null,
+    privacyVersion,
+    privacyAcknowledged: true,
+  };
+};
+
+export const prepare = (
+  draft: Draft,
+  destination: Destination,
+  token: string,
+): { errors: Errors } | { attempt: Attempt } => {
+  const contact = contactValues(draft);
+  const errors = validateFields(draft, contact, destination);
+  if (Object.keys(errors).length) {
+    return { errors };
+  }
+  const payload = contactPayload(contact, destination.form.privacyNotice.version);
+  const options = { idempotencyKey: crypto.randomUUID() };
+  const { slug } = destination;
+  try {
+    if (destination.kind === "appraisal") {
+      const vehicle = {
+        submittedBrand: draft.brand.trim(),
+        submittedModel: draft.model.trim(),
+        modelYear: Number(draft.year),
+        submittedCity: draft.city.trim(),
+        conditionDescription: draft.condition.trim(),
+      };
+      validateAppraisalSubmission({ ...payload, vehicle, turnstileToken: token }, destination.form);
+      return {
+        attempt: {
+          send: async (turnstileToken) => {
+            const receipt = await destination.api.submit(
+              slug,
+              { ...payload, vehicle, turnstileToken },
+              options,
+            );
+            if (!receipt.reference.trim()) {
+              throw new Error("Missing appraisal reference");
+            }
+            return `Keep reference ${receipt.reference} for follow-up with ${destination.form.dealership.name}. The dealership will review your details before discussing a value.`;
+          },
+        },
+      };
+    }
+    validateInquirySubmission({ ...payload, turnstileToken: token }, destination.form);
+    return {
+      attempt: {
+        send: async (turnstileToken) => {
+          await destination.api.submit(slug, { ...payload, turnstileToken }, options);
+          return "The dealership received your inquiry. This does not reserve the vehicle.";
+        },
+      },
+    };
+  } catch {
+    return { errors: { name: "Check the form details and try again." } };
+  }
+};
+
+export type Outcome =
+  | { status: "idle" | "pending" }
+  | { status: "accepted"; message: string }
+  | { status: "error"; message: string; action: "edit" | "refresh" | "closed" }
+  | { status: "unknown"; message: string; attempt: Attempt; blocked: boolean };
+
+export const failure = (error: unknown, attempt: Attempt, recovering: boolean): Outcome => {
+  const status =
+    error instanceof OrimetricsError && error.kind === "http" ? error.status : undefined;
+  const closed = status === 404 || status === 403 || status === 402;
+  if (recovering || !status || status >= 500 || status === 408) {
+    const blocked = closed || status === 409;
+    return {
+      status: "unknown",
+      attempt,
+      blocked,
+      message: blocked
+        ? "The form changed or closed. Please check with the dealership before making another request."
+        : "Your request may have arrived. Verify again and retry the same request here to avoid sending a duplicate.",
+    };
+  }
+  if (closed) {
+    return {
+      status: "error",
+      action: "closed",
+      message: "Online requests are no longer available. Please contact the dealership directly.",
+    };
+  }
+  if (status === 409) {
+    return {
+      status: "error",
+      action: "refresh",
+      message:
+        "The form has changed. Review the latest privacy notice before sending a new request.",
+    };
+  }
+  const message =
+    status === 429
+      ? "Too many attempts. Please wait before sending again."
+      : "Check your details and complete verification again.";
+  return { status: "error", action: "edit", message };
+};

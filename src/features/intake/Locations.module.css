@@ -1,0 +1,59 @@
+.section,
+.grid,
+.card,
+.selected {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-6);
+  overflow-wrap: anywhere;
+}
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border-radius: var(--radius-surface);
+}
+.card button {
+  margin-top: auto;
+}
+.section h2,
+.section h3,
+.section p {
+  margin: 0;
+}
+.section h2 {
+  font-size: 1.5rem;
+}
+.section h3 {
+  font-size: 1.25rem;
+}
+.selected {
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-8);
+  max-width: 66rem;
+}
+.links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+}
+.section a {
+  font-weight: 700;
+}
+@media (max-width: 48rem) {
+  .selected {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,5 +1,6 @@
 export interface SiteEnvironment {
   inquiryOrigin: string | null;
+  appraisalOrigin: string | null;
   siteOrigin: string | null;
   organizationSlug: string | null;
 }
@@ -52,5 +53,7 @@ export const parseEnvironment = (
 
   const inquiryOrigin =
     values.ORIMETRICS_INQUIRIES_ENABLED === "true" && organizationSlug ? siteOrigin : null;
-  return { siteOrigin, organizationSlug, inquiryOrigin };
+  const appraisalOrigin =
+    values.ORIMETRICS_APPRAISALS_ENABLED === "true" && organizationSlug ? siteOrigin : null;
+  return { siteOrigin, organizationSlug, inquiryOrigin, appraisalOrigin };
 };

@@ -1,15 +1,13 @@
 import type { Page, Route } from "@playwright/test";
 import type { EnabledInquiryForm, OrganizationProfile } from "@orimetrics/sdk";
 
+import { api, site, widget, installSite, reply } from "./intake";
 import { expect, test } from "@playwright/test";
 
 import AxeBuilder from "@axe-core/playwright";
 
-const site = "https://dealer.example";
 const vehicle = site + "/vehicles/inquiry";
-const api = "https://eng.orimetrics.com/public/o/example-motors";
 const endpoint = api + "/vehicles/inquiry/interest-requests";
-const widget = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const profile: OrganizationProfile = {
   company: { name: "Example Motors", slug: "example-motors" },
   website: { source: "registered", origin: site },
@@ -34,61 +32,10 @@ const form: EnabledInquiryForm = {
   limits: { nameMaxCharacters: 55, messageMaxCharacters: 250, maxPhones: 1, maxEmails: 1 },
 };
 
-const reply = (route: Route, json: unknown, status = 200) =>
-  route.fulfill({
-    json,
-    status,
-    headers: {
-      "Access-Control-Allow-Origin": site,
-      "Access-Control-Expose-Headers": "Retry-After",
-      ...(status === 429 ? { "Retry-After": "2" } : {}),
-    },
-  });
-
-// A synthetic HTTPS dealership serves the real local build. No request reaches a provider.
 test.beforeEach(async ({ page }) => {
-  await page.route("**/*", async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === "http://127.0.0.1:4174") {
-      return route.continue();
-    }
-    if (url.origin === site) {
-      const response = await page.request.get("http://127.0.0.1:4174" + url.pathname + url.search, {
-        maxRedirects: 0,
-      });
-      return route.fulfill({ response });
-    }
-    if (url.href === api + "/profile?limit=1") {
-      return reply(route, profile);
-    }
-    if (url.href === endpoint + "/form") {
-      return reply(route, form);
-    }
-    if (url.href === widget) {
-      return route.fulfill({
-        contentType: "application/javascript",
-        body: `
-        let sequence = 0;
-        window.turnstile = {
-          render(root, options) {
-            if(options.sitekey !== "fixture-key" || options.action !== "fixture-inquiry") throw Error();
-            const id = 'fixture-' + ++sequence;
-            for(const [label,callback] of [['Verify', 'callback'],['Expire','expired-callback'],['Fail','error-callback']]){
-              const button = document.createElement('button');
-              button.type='button';
-              button.textContent=label;
-              button.onclick=()=>options[callback](id);
-              root.append(button);
-            }
-            return id;
-          },
-          remove(id){document.body.dataset.removed=id;}
-        };
-      `,
-      });
-    }
-    return route.abort();
-  });
+  await installSite(page, "fixture-inquiry");
+  await page.route(api + "/profile?limit=1", (route) => reply(route, profile));
+  await page.route(endpoint + "/form", (route) => reply(route, form));
 });
 const open = async (page: Page) => {
   await page.goto(vehicle);

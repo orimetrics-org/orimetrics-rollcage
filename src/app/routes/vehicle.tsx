@@ -4,7 +4,7 @@ import type { HeadersFunction } from "react-router";
 
 import type { Route } from "./+types/vehicle";
 import { readVehicle } from "@app/config/inventory.server";
-import { VehicleInquiry } from "@features/inquiries/index.inquiries";
+import { VehicleInquiry } from "@features/intake/index.intake";
 import { VehicleDetails } from "@features/inventory/index.inventory";
 
 import { pageMetadata } from "@app/routing/metadata";
