@@ -46,7 +46,7 @@ ERP-generated `/o/:organizationSlug/vehicles/:listingSlug` links must continue t
 ## Development agreement
 
 Define each step, implement it, verify changed and affected existing behavior, then commit and push
-the tested change to main with a concise message. Current scope includes read-only SDK integration.
+the tested change to main with a concise message. Current scope includes public inventory and optional vehicle inquiries.
 Do not add future features merely because they are in the v1 roadmap.
 
 ## Open release decisions

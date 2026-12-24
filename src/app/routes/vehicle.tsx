@@ -4,6 +4,7 @@ import type { HeadersFunction } from "react-router";
 
 import type { Route } from "./+types/vehicle";
 import { readVehicle } from "@app/config/inventory.server";
+import { VehicleInquiry } from "@features/inquiries/index.inquiries";
 import { VehicleDetails } from "@features/inventory/index.inventory";
 
 import { pageMetadata } from "@app/routing/metadata";
@@ -23,7 +24,24 @@ export const meta: Route.MetaFunction = ({ loaderData: data }) =>
 
 const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) =>
   loaderData.state === "ready" ? (
-    <VehicleDetails item={loaderData.item} images={loaderData.images} />
+    <VehicleDetails
+      item={loaderData.item}
+      images={loaderData.images}
+      inquiry={
+        loaderData.inquiryOrigin && (
+          <VehicleInquiry
+            key={JSON.stringify([
+              loaderData.item.company.slug,
+              loaderData.item.slug,
+              loaderData.inquiryOrigin,
+            ])}
+            organization={loaderData.item.company.slug}
+            listing={loaderData.item.slug}
+            origin={loaderData.inquiryOrigin}
+          />
+        )
+      }
+    />
   ) : (
     <UnavailablePage
       title="Vehicle information is unavailable"

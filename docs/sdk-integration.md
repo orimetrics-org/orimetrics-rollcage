@@ -49,7 +49,23 @@ empty inventory; missing/sold/reserved vehicles; null profile fields; API failur
 cancellation and stale-response races; organization isolation; desktop/mobile and keyboard behavior.
 Use deterministic transport fixtures in CI, then verify a read-only flow against the chosen environment.
 
-## 2. Add inquiries
+## 2. Vehicle inquiries
+
+The [opt-in](deployment.md#vehicle-inquiries) is independent of indexing. The browser checks
+its exact origin before loading the form module. It uses the hosted SDK to check the company's
+registered origin and listing form on demand. Keep customer origins separate from credentialed
+staff access. The client checks supplement server authorization.
+
+To exercise this locally after a frozen install, run `bun run build` and then
+`bun run test:e2e inquiry`. The tests serve the local build under a simulated HTTPS address,
+intercept browser API calls and substitute a deterministic widget. Review the desktop and mobile
+`inquiry.png` files under `test-results`. The loopback API override applies to server inventory
+only. Never use a real visitor or live challenge to run these tests.
+
+The widget loads after acknowledgement. Leaving the page ends in-memory recovery. A confirmed
+notice conflict requires a fresh acknowledgement, retaining only compatible draft fields. A
+conflict after a lost acknowledgement leaves delivery uncertain and directs the visitor to
+the dealership. Never put the draft, verification token or retry key in logs or browser storage.
 
 Load `inquiries.getForm` for the selected listing. Respect `enabled`, server limits, the displayed
 privacy-notice URL/version, and the supplied Turnstile site key/action. Collect explicit consent,
@@ -97,7 +113,7 @@ duplicate appraisal during recovery. Verify storage CORS and completion authoriz
 ## 4. Release the connected website
 
 Use real profile and listing data for titles, descriptions, canonical URLs, and a sitemap. `SITE_URL`
-is currently only validated: it does not generate canonical tags or enable indexing. Remove the
+also gates inquiry access. It does not generate canonical tags or enable indexing. Remove the
 temporary noindex metadata, response header, and disallow-all robots policy together only after the
 production origin, real content, routing, and visibility behavior have been verified. Preserve no-store
 on public data according to the SDK contract.

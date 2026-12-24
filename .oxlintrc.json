@@ -129,6 +129,31 @@
           }
         ]
       }
+    },
+    {
+      "files": ["src/features/inquiries/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@app/*", "@app/**", "../../*", "../*"],
+                "message": "Features never import app composition; use explicit source aliases."
+              },
+              {
+                "group": [
+                  "@features/*/*",
+                  "!@features/*/index.*",
+                  "@features/*/*/**",
+                  "!@features/inquiries/**"
+                ],
+                "message": "Other features expose deliberate entry points, never private internals."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

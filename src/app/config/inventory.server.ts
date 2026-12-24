@@ -7,7 +7,7 @@ import { getEnvironment } from "@app/config/environment.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 
 const client = () => {
-  const { organizationSlug } = getEnvironment();
+  const { organizationSlug, inquiryOrigin } = getEnvironment();
   if (!organizationSlug) {
     return null;
   }
@@ -18,7 +18,7 @@ const client = () => {
   const api = baseUrl
     ? createOrimetricsClient({ organizationSlug, baseUrl })
     : createHostedClient(organizationSlug);
-  return { organizationSlug, vehicles: api.vehicles };
+  return { organizationSlug, vehicles: api.vehicles, inquiryOrigin };
 };
 
 const photos = (
@@ -66,8 +66,10 @@ export const readVehicle = async (request: Request, slug: string) => {
     if (item.slug !== slug) {
       throw new Error("Unexpected vehicle");
     }
+    const inquiryOrigin =
+      item.interestRequestsEnabled && item.availability !== "sold" ? api.inquiryOrigin : null;
     return data(
-      { state: "ready" as const, item, images: photos(api, item, true) },
+      { state: "ready" as const, item, images: photos(api, item, true), inquiryOrigin },
       { headers: DOCUMENT_HEADERS },
     );
   } catch (error) {
