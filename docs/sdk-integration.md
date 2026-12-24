@@ -6,13 +6,13 @@ Server loaders call `createHostedClient` with the public slug. The API host is f
 
 ## Before enabling visitor submissions
 
-- Configure API CORS for website origins, `Content-Type`, `Idempotency-Key`, and photo-completion
+- Verify the credential-free public API policy for the registered website origin, `Content-Type`, `Idempotency-Key`, and photo-completion
   `Authorization`; expose `X-Request-ID` and `Retry-After`. Configure storage PUT CORS for
   `Content-Type` and `If-None-Match`, and allow the website hostname in Turnstile.
 - Have an operator register the verified website origin in Orimetrics. The current engine exposes
   registration through a controlled command, without a website mutation HTTP endpoint. Domain/DNS
   verification and hosting are separate from recording that origin. See the
-  [engine registration contract](https://github.com/orimetrics-org/orimetrics-engine/blob/d71aedeeb3212a9cb59a537648dbebf3b3c143a7/src/features/organization/public-profile/README.md).
+  [engine registration contract](https://github.com/orimetrics-org/orimetrics-engine/blob/34cf3740c21343b096c0c5342eb6be45c286a9d4/src/features/organization/public-profile/README.md).
 
 ## 1. Read-only integration rules
 
@@ -39,7 +39,7 @@ marketing parameters before parsing. Keep back/forward navigation, shared URLs, 
 correct. Filtering, visibility, facets, and availability belong to the server. Preserve decimal-string
 money and nullable data instead of introducing duplicate models or floating-point calculations.
 
-Replace the current 503 placeholders only when real reads are connected. Preserve the existing scoped
+Preserve the existing scoped
 ERP-link redirects and query strings. Treat 404, an empty successful search, and API unavailability as
 different outcomes. `RequestBoundary` may retain results during refresh only within the same resource
 scope; it is not an offline cache. See [presentation contracts](../src/shared/ui/RequestBoundary/README.md).
@@ -124,11 +124,9 @@ and private processing separately in an isolated hosted environment.
 
 ## 4. Release the connected website
 
-Use real profile and listing data for titles, descriptions, canonical URLs, and a sitemap. `SITE_URL`
-also gates inquiry and appraisal access. It does not generate canonical tags or enable indexing. Remove the
-temporary noindex metadata, response header, and disallow-all robots policy together only after the
-production origin, real content, routing, and visibility behavior have been verified. Preserve no-store
-on public data according to the SDK contract.
+Follow [the owner launch checks](deployment.md#launch-in-search). The server compares the actual serving origin with `SITE_URL` and the canonical organization’s registered website on each eligible request. Local API overrides and nonproduction Vercel environments cannot grant search or intake. Forwarded hostnames never select a website. A failed profile check leaves inventory readable without launch privileges.
+
+Public HTML, router data and crawler resources use `no-store`. Live collection and detail loaders fetch a minimal public profile alongside inventory. The sell loader reuses its profile. The sitemap requests up to 100 listings per page, deduplicates encoded detail paths and rechecks registration before returning XML. It returns 503 on inconsistent pagination, upstream failure, a ten-second deadline or more than 49,997 inventory results (three slots reserved for site pages). It never emits a partial sitemap on those failures.
 
 Verify the complete flow on the actual host and production-like API/storage/Turnstile configuration,
 including ERP-generated links. Run all existing regressions alongside the new feature tests. Record

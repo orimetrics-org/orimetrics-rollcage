@@ -7,7 +7,15 @@ import ButtonLink from "@shared/ui/Button/ButtonLink";
 import styles from "@features/inventory/Inventory.module.css";
 
 interface VehicleDetailsProps {
-  item: VehicleListing;
+  item: Pick<
+    VehicleListing,
+    "title" | "description" | "askingPriceUsd" | "availability" | "specifications"
+  > & {
+    dealership: Pick<
+      VehicleListing["dealership"],
+      "name" | "city" | "address" | "publicPhone" | "publicEmail"
+    >;
+  };
   inquiry?: React.ReactNode;
   images: readonly { src: string; alt: string }[];
 }

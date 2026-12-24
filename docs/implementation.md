@@ -276,6 +276,12 @@ The selected dealership controls photo availability. Validate batches before sen
 
 A clean export passed the frozen install, dependency audit, formatting, lint, type checks, Node and Vercel builds and all 152 Chromium checks. These included 22 photo checks covering invalid metadata, branch isolation, reordered receipts, interruptions, expiry and independent recovery. Reviewed desktop and mobile layouts, keyboard removal and accessibility with synthetic files. Tests intercept API, verification and storage requests. Hosted browser permissions, signed storage and private image processing still need an isolated rehearsal.
 
+## Reversible website launch
+
+Keep inventory available with a public slug alone. Search indexing and each visitor form require separate opt-ins on the exact registered HTTPS website. Generate public canonical metadata and a paginated sitemap, keep redirects and duplicates out of search and preserve read-only browsing during registration failures. See [launch and rollback](deployment.md#launch-in-search).
+
+A clean export passed the frozen install, audit, formatting, lint, strict types, Node 24 and Vercel builds, eight server tests and 158 Chromium checks. Reviewed desktop and phone renders. Tests exercised invalid and inherited settings, rollback, domain changes, escaped links, scope, availability, interrupted pagination, raw headers, QR destinations and navigation. SDK traffic, HTTPS termination and provider interactions were simulated. No customer registration, production indexing or domain changes.
+
 ## Remaining v1 milestones
 
-Add standalone dealership profiles. Verify real domain ownership, deployment, QR destinations and canonical metadata before enabling search indexing. See [integration notes](sdk-integration.md).
+Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

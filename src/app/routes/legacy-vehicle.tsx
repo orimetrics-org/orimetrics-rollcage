@@ -8,7 +8,7 @@ import { isSafeSegment } from "@app/config/environment";
 import { getEnvironment } from "@app/config/environment.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 
-export const loader = ({ params, request }: LoaderFunctionArgs) => {
+export const loader = ({ params, url }: LoaderFunctionArgs) => {
   const { organizationSlug } = getEnvironment();
   const listingSlug = params.listingSlug;
 
@@ -21,7 +21,7 @@ export const loader = ({ params, request }: LoaderFunctionArgs) => {
     throw new Response(null, { status: 404, headers: DOCUMENT_HEADERS });
   }
 
-  return redirect(`/vehicles/${encodeURIComponent(listingSlug)}${new URL(request.url).search}`, {
+  return redirect(`/vehicles/${encodeURIComponent(listingSlug)}${url.search}`, {
     status: 308,
     headers: DOCUMENT_HEADERS,
   });

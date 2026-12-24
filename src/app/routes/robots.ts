@@ -1,6 +1,4 @@
-import { DOCUMENT_HEADERS } from "@app/routing/headers";
+import type { LoaderFunctionArgs } from "react-router";
+import { crawlerResponse } from "@app/routing/crawlers.server";
 
-export const loader = () =>
-  new Response("User-agent: *\nDisallow: /\n", {
-    headers: { ...DOCUMENT_HEADERS, "Content-Type": "text/plain; charset=utf-8" },
-  });
+export const loader = ({ request }: LoaderFunctionArgs) => crawlerResponse(request, "robots");

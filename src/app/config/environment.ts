@@ -2,6 +2,7 @@ export interface SiteEnvironment {
   inquiryOrigin: string | null;
   appraisalOrigin: string | null;
   siteOrigin: string | null;
+  indexingEnabled: boolean;
   organizationSlug: string | null;
 }
 
@@ -33,6 +34,12 @@ export const parseEnvironment = (
     }
 
     if (
+      !/^https:\/\/[^/\\@?#\s*]+\/?$/iu.test(siteUrl) ||
+      !url.hostname.includes(".") ||
+      url.hostname.endsWith(".") ||
+      url.hostname.endsWith(".localhost") ||
+      /^\d+\.\d+\.\d+\.\d+$/u.test(url.hostname) ||
+      url.hostname.includes("*") ||
       url.protocol !== "https:" ||
       url.username ||
       url.password ||
@@ -55,5 +62,6 @@ export const parseEnvironment = (
     values.ORIMETRICS_INQUIRIES_ENABLED === "true" && organizationSlug ? siteOrigin : null;
   const appraisalOrigin =
     values.ORIMETRICS_APPRAISALS_ENABLED === "true" && organizationSlug ? siteOrigin : null;
-  return { siteOrigin, organizationSlug, inquiryOrigin, appraisalOrigin };
+  const indexingEnabled = values.ORIMETRICS_INDEXING_ENABLED === "true";
+  return { siteOrigin, organizationSlug, inquiryOrigin, appraisalOrigin, indexingEnabled };
 };

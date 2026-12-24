@@ -16,7 +16,8 @@
     "typecheck": "react-router typegen && tsc --noEmit",
     "check": "bun run fmt:check && bun run lint && bun run typecheck",
     "test:e2e": "playwright test",
-    "check:ci": "bun run check && bun run build && bun run test:e2e",
+    "test:launch": "node --test test/launch.test.mjs",
+    "check:ci": "bun run check && bun run build && bun run test:launch && bun run test:e2e",
     "audit": "bun audit",
     "prepare": "husky"
   },

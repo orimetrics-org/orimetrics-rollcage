@@ -23,6 +23,7 @@ export const installSite = async (page: Page, action: string) => {
     if (url.origin === site) {
       const response = await page.request.get("http://127.0.0.1:4174" + url.pathname + url.search, {
         maxRedirects: 0,
+        headers: { host: url.host, "x-forwarded-proto": "https" },
       });
       return route.fulfill({ response });
     }

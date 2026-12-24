@@ -29,8 +29,8 @@ bun run audit
 VERCEL=1 bun run build
 ```
 
-`check:ci` checks formatting, Oxlint, strict types, the production build, and Playwright. The suite
-starts its own production and development servers on ports 4173 and 5174. Keep those ports free.
+`check:ci` checks formatting, Oxlint, strict types, the production build, raw launch responses and Playwright. The suite
+starts its own production and development servers on ports 4173, 4174, 4175 and 5174. Keep those ports free.
 On Linux systems missing browser libraries, use Playwright's `install --with-deps chromium` setup.
 Check commands do not rewrite source; formatting is a separate, explicit action.
 

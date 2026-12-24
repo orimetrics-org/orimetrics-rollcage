@@ -1,6 +1,7 @@
 import React from "react";
-import { Link, NavLink, useLocation, useNavigation } from "react-router";
-import { SITE } from "@app/config/site";
+import { Link, NavLink, useLocation, useMatches, useNavigation } from "react-router";
+import type { Publication } from "@app/routing/metadata";
+import { DEFAULT_NAME, SITE } from "@app/config/site";
 import Brand from "@shared/ui/Brand/Brand";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
 import Icon from "@shared/ui/Icon/Icon";
@@ -11,6 +12,8 @@ interface SiteLayoutProps {
 }
 const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const location = useLocation();
+  const current = useMatches().at(-1)?.loaderData as { page?: Publication } | undefined;
+  const siteName = SITE.name === DEFAULT_NAME ? (current?.page?.name ?? DEFAULT_NAME) : SITE.name;
   const navigation = useNavigation();
   const isShowroom = import.meta.env.DEV && location.pathname === "/dev/showroom";
   const homeHref = isShowroom ? "/dev/showroom" : "/";
@@ -57,8 +60,8 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link className={styles.brand} to={homeHref} aria-label={SITE.name + " home"}>
-            <Brand name={SITE.name} logoSrc={SITE.logoSrc} />
+          <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
+            <Brand name={siteName} logoSrc={SITE.logoSrc} />
           </Link>
           <button
             ref={menuButton}
@@ -123,8 +126,8 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         <div className={styles.footerInner}>
           <div className={styles.footerTop}>
             <div className={styles.footerBrand}>
-              <Link className={styles.brand} to={homeHref} aria-label={SITE.name + " home"}>
-                <Brand name={SITE.name} logoSrc={SITE.footerLogoSrc} />
+              <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
+                <Brand name={siteName} logoSrc={SITE.footerLogoSrc} />
               </Link>
               <p>{SITE.footer.description}</p>
             </div>
@@ -143,7 +146,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
             </div>
           </div>
           <div className={styles.footerBottom}>
-            <span>© {SITE.name}</span>
+            <span>© {siteName}</span>
             <span>{SITE.footer.closingLine}</span>
           </div>
         </div>

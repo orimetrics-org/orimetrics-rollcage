@@ -1,7 +1,5 @@
 import React from "react";
 
-import type { HeadersFunction, MetaFunction } from "react-router";
-
 import type { Route } from "./+types/vehicles";
 import { useSearchParams, Link } from "react-router";
 
@@ -9,13 +7,21 @@ import { readCollection } from "@app/config/inventory.server";
 import { Collection } from "@features/inventory/index.inventory";
 import Page from "@shared/ui/Page/Page";
 import styles from "@app/routes/browse.module.css";
+import { routeHeaders } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 
 import UnavailablePage from "@shared/ui/UnavailablePage/UnavailablePage";
 
-export const loader = ({ request }: Route.LoaderArgs) => readCollection(request);
-export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
-export const meta: MetaFunction = () => pageMetadata("Vehicles", "Browse our vehicle collection.");
+export const loader = (args: Route.LoaderArgs) => readCollection(args);
+export const headers = routeHeaders;
+export const meta: Route.MetaFunction = ({ loaderData }) =>
+  loaderData?.state === "ready"
+    ? pageMetadata(
+        "Vehicles",
+        `Browse published vehicles from ${loaderData.page.name}.`,
+        loaderData.page,
+      )
+    : pageMetadata("Vehicles", "Browse our vehicle collection.");
 
 const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   const [params] = useSearchParams();

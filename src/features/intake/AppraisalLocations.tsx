@@ -9,10 +9,15 @@ import Button from "@shared/ui/Button/Button";
 import ContactLinks from "@shared/ui/ContactLinks/ContactLinks";
 import styles from "@features/intake/Locations.module.css";
 
+type Contact = Pick<
+  OrganizationProfile["contact"],
+  "address" | "publicPhone" | "publicEmail" | "whatsappNumber"
+>;
+
 interface AppraisalLocationsProps {
   company: OrganizationProfile["company"];
-  contact: OrganizationProfile["contact"];
-  locations: Pick<PublicDealership, "name" | "slug" | "city" | "contact">[];
+  contact: Contact;
+  locations: (Pick<PublicDealership, "name" | "slug" | "city"> & { contact: Contact })[];
   origin: string | null;
   next: number | null;
   previous: number | null;
