@@ -282,6 +282,15 @@ Keep inventory available with a public slug alone. Search indexing and each visi
 
 A clean export passed the frozen install, audit, formatting, lint, strict types, Node 24 and Vercel builds, eight server tests and 158 Chromium checks. Reviewed desktop and phone renders. Tests exercised invalid and inherited settings, rollback, domain changes, escaped links, scope, availability, interrupted pagination, raw headers, QR destinations and navigation. SDK traffic, HTTPS termination and provider interactions were simulated. No customer registration, production indexing or domain changes.
 
+## Fresh template rehearsal
+
+**Ready for customization and read-only preview. Hosted release remains blocked.** The owner and operator steps are in [deployment](deployment.md). Keep forms and indexing off.
+
+- **Passed locally** — A new private GitHub template copy of `be02cc8` installed with the frozen lockfile and bundled SDK `6486c16` in isolation. Audit, Node 24, the Vercel adapter build, eight server tests and 158 Chromium checks passed.
+- **Failed, then passed** — Replacing the example brand and copy broke checks tied to starter text. Assertions now use site configuration. Repeated the builds and full suite with a synthetic brand, reviewed phone and desktop previews and checked that sample listings stayed out of public inventory.
+- **Passed locally** — With isolated routing to Engine `34cf374` and disposable PostgreSQL, a single slug loaded inventory. Matching QR links redirected, a foreign organization returned 404 and the showroom stayed hidden. Dropping the first inquiry acknowledgement and retrying left one inquiry. One no-photo appraisal reached the same dealership. Returning to preview removed the sitemap. HTTPS and Turnstile were simulated. Partial photo recovery used fixtures. Removed the generated repository and disposable test data.
+- **Blocked on hosting** — Verify real HTTPS, isolated API routing, QR scans, Turnstile, private R2 uploads and processing, dealership receipts in the staff app and visibility rollback before release. The bundled hosted client targets production. A local read override cannot isolate submissions. Never point rehearsal writes at production.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

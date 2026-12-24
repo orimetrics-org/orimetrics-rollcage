@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { SITE } from "@app/config/site";
 import AxeBuilder from "@axe-core/playwright";
 
 test.beforeEach(async ({ page }) => {
@@ -97,9 +98,8 @@ test("all brand palettes remain accessible and clean up on navigation", async ({
 });
 
 test("FAQ and mobile navigation support keyboard interaction", async ({ page }) => {
-  const question = page
-    .locator("summary")
-    .filter({ hasText: "When can I browse the vehicle collection?" });
+  const question = page.locator("#questions summary").first();
+  await expect(question).toHaveText(SITE.home.faq.items[0]?.question ?? "");
   await question.focus();
   await page.keyboard.press("Enter");
   await expect(question.locator("..")).toHaveAttribute("open", "");
@@ -118,7 +118,7 @@ test("FAQ and mobile navigation support keyboard interaction", async ({ page }) 
     await menu.click();
     await page.getByRole("navigation").getByRole("link", { name: "Sell your car" }).click();
     await expect(page).toHaveURL(/\/dev\/showroom#sell-heading/);
-    await expect(page.getByRole("heading", { name: "Ready for your next move?" })).toBeFocused();
+    await expect(page.getByRole("heading", { name: SITE.home.sellTitle })).toBeFocused();
     await expect(page.getByRole("button", { name: "Open navigation" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -313,9 +313,9 @@ test("brand preview explains temporary changes and offers keyboard-accessible gu
   await page.keyboard.press("Enter");
   await expect(guide.locator("..")).toHaveAttribute("open", "");
   await expect(page.getByText("Ready-to-use request for your assistant:")).toBeVisible();
-  for (const brand of await page
-    .getByRole("link", { name: "Your dealership home", exact: true })
-    .all()) {
+  const brands = page.getByRole("link", { name: SITE.name + " home", exact: true });
+  await expect(brands).toHaveCount(2);
+  for (const brand of await brands.all()) {
     const bounds = await brand.boundingBox();
     expect(bounds?.height).toBeGreaterThanOrEqual(44);
   }

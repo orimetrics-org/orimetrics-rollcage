@@ -71,10 +71,7 @@ const vehicles: readonly SampleVehicle[] = [
 ];
 const categories = ["All vehicles", "SUV", "Hatchback", "Sedan"] as const;
 const brandingPrompt =
-  "Read AGENTS.md and docs/customization.md. Apply my supplied name, logo, photo, colors, " +
-  "and approved copy through site configuration and theme tokens. Keep samples local and " +
-  "availability messages honest. Check desktop and mobile, run the project checks, and show " +
-  "me the changes before saving.";
+  "Read AGENTS.md and docs/customization.md. Brand my copy for [business] in [city] using [colors], [tone] and the approved assets I supply. Ask what is missing. Edit only site copy, theme tokens and public brand images. Keep samples local, preserve routing, the SDK, consent, retries, photo recovery and accessibility. Leave domain, indexing and form switches untouched. Never invent listings or contacts or request secrets or customer data. Run the documented checks, show phone and desktop previews and explain how to undo the edits. Wait for approval before publishing.";
 
 const ShowroomRoute = (): React.JSX.Element => {
   const hydrated = useHydrated();

@@ -12,7 +12,7 @@ Server loaders call `createHostedClient` with the public slug. The API host is f
 - Have an operator register the verified website origin in Orimetrics. The current engine exposes
   registration through a controlled command, without a website mutation HTTP endpoint. Domain/DNS
   verification and hosting are separate from recording that origin. See the
-  [engine registration contract](https://github.com/orimetrics-org/orimetrics-engine/blob/34cf3740c21343b096c0c5342eb6be45c286a9d4/src/features/organization/public-profile/README.md).
+  [operator checklist](deployment.md#operator-checklist).
 
 ## 1. Read-only integration rules
 

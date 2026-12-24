@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { SITE } from "@app/config/site";
 
 import { parseEnvironment } from "@app/config/environment";
 import { routeErrorContent } from "@app/routing/errors";
@@ -28,7 +29,7 @@ test("navigation works with browser history and moves focus to content", async (
     page.locator("#site-navigation").getByRole("link", { name: "Vehicles", includeHidden: true }),
   ).toHaveAttribute("aria-current", "page");
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your next car. Starts here.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(SITE.home.title);
 });
 
 test("keyboard visitors can skip navigation", async ({ page }) => {
@@ -138,13 +139,8 @@ test("public search preserves intent and reports unavailable inventory", async (
 }, testInfo) => {
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "What are you looking for?" });
-  await expect(search).toHaveAccessibleDescription(
-    "Vehicle search is not available yet. Our online collection is coming soon.",
-  );
-  const availability = page.getByText(
-    "Vehicle search is not available yet. Our online collection is coming soon.",
-    { exact: true },
-  );
+  await expect(search).toHaveAccessibleDescription(SITE.home.availability);
+  const availability = page.getByText(SITE.home.availability, { exact: true });
   await expect(availability).toBeVisible();
   const hintBounds = await availability.boundingBox();
   const searchBounds = await search.boundingBox();
@@ -181,13 +177,8 @@ test("public search also works without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4173/");
   const search = page.getByRole("searchbox", { name: "What are you looking for?" });
-  await expect(search).toHaveAccessibleDescription(
-    "Vehicle search is not available yet. Our online collection is coming soon.",
-  );
-  const availability = page.getByText(
-    "Vehicle search is not available yet. Our online collection is coming soon.",
-    { exact: true },
-  );
+  await expect(search).toHaveAccessibleDescription(SITE.home.availability);
+  const availability = page.getByText(SITE.home.availability, { exact: true });
   await expect(availability).toBeVisible();
   const hintBounds = await availability.boundingBox();
   const searchBounds = await search.boundingBox();
