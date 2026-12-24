@@ -1,19 +1,25 @@
 import React from "react";
 
-import type { HeadersFunction, MetaFunction } from "react-router";
 import type { Route } from "./+types/sell";
 
 import { readLocations } from "@app/config/inventory.server";
+import { routeHeaders } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 import { AppraisalLocations } from "@features/intake/index.intake";
 
 import Page from "@shared/ui/Page/Page";
 import UnavailablePage from "@shared/ui/UnavailablePage/UnavailablePage";
 
-export const loader = ({ request }: Route.LoaderArgs) => readLocations(request);
-export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
-export const meta: MetaFunction = () =>
-  pageMetadata("Sell your car", "Choose a dealership to review your vehicle.");
+export const loader = (args: Route.LoaderArgs) => readLocations(args);
+export const headers = routeHeaders;
+export const meta: Route.MetaFunction = ({ loaderData }) =>
+  loaderData?.state === "ready"
+    ? pageMetadata(
+        "Sell your car",
+        `Contact ${loaderData.page.name} about a vehicle appraisal.`,
+        loaderData.page,
+      )
+    : pageMetadata("Sell your car", "Choose a dealership to review your vehicle.");
 
 const SellRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   if (loaderData.state !== "ready") {

@@ -6,7 +6,9 @@ The development showroom uses samples. A configured deployment reads published l
 ## Change the name and words
 
 Open `src/app/config/site.ts`. Change the values inside `SITE`; you do not need to edit React
-components to replace the homepage's editorial content or footer prose.
+components to replace the homepage's editorial content or footer prose. Leave `name` at its default
+to use the public business name on connected pages. A custom name controls the header and footer.
+Connected search titles use the published organization and vehicle names. See [launch settings](deployment.md#launch-in-search).
 
 | Content                                          | Configuration field                                           |
 | ------------------------------------------------ | ------------------------------------------------------------- |

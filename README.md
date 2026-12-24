@@ -9,6 +9,7 @@ A lightweight, brand-neutral React website template for Orimetrics dealerships.
 3. Open **your copy** in a coding assistant. Attach your public logo and a licensed hero image. Paste the request below, replacing the brackets. Review its desktop and mobile previews before merging changes.
 4. Import the copy into a [Node 24 host](docs/deployment.md). Set one environment variable in the host's project settings, then redeploy. Copy the value from **Public website** in Orimetrics organization settings. For example, for an app address containing `/o/example-motors/`, enter `example-motors` as the value of `ORIMETRICS_ORGANIZATION_SLUG`.
 5. Open the preview address in a private window. Search for the vehicle, verify the dealership and open its detail page. Connect your own domain with HTTPS. Ask Orimetrics to verify the address for customer links and QR codes. Test a QR link before printing it.
+6. [Launch in search](docs/deployment.md#launch-in-search) when the public site is ready. On the verified production deployment, set `SITE_URL` to the full HTTPS origin and `ORIMETRICS_INDEXING_ENABLED=true`, then redeploy. Change the switch to `false` and redeploy to return to preview. Each visitor form has its own switch.
 
 ### Copy this into your coding assistant
 
@@ -16,7 +17,7 @@ A lightweight, brand-neutral React website template for Orimetrics dealerships.
 
 ### What works
 
-The included SDK reads published inventory without an API key. Visitors can search, filter by condition, browse pages, view photos and contact the listed dealership. Changes to **published** inventory appear on the next request. Visitors can choose a dealership on `/sell` and request a review of their car. Photos are optional when the dealership accepts them. The [vehicle inquiry](docs/deployment.md#vehicle-inquiries) and [appraisal](docs/deployment.md#appraisal-requests) forms each require a verified website and are off by default. The template discourages search indexing until the owner has reviewed their launch settings.
+The included SDK reads published inventory without an API key. Visitors can search, filter by condition, browse pages, view photos and contact the listed dealership. Changes to **published** inventory appear on the next request. Visitors can choose a dealership on `/sell` and request a review of their car. Photos are optional when the dealership accepts them. The [vehicle inquiry](docs/deployment.md#vehicle-inquiries) and [appraisal](docs/deployment.md#appraisal-requests) forms each require a verified website and are off by default. Search indexing is off by default.
 
 ## Run locally
 

@@ -45,7 +45,8 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: "bun run start",
+      command:
+        "node --import ./test/hosted.mjs node_modules/@react-router/serve/dist/cli.js ./build/server/index.js",
       url: "http://127.0.0.1:4174/robots.txt",
       env: {
         PORT: "4174",
@@ -55,7 +56,9 @@ export default defineConfig({
         ORIMETRICS_INQUIRIES_ENABLED: "true",
         ORIMETRICS_APPRAISALS_ENABLED: "true",
         ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
-        ORIMETRICS_LOCAL_API: "http://127.0.0.1:4175",
+        ORIMETRICS_LOCAL_API: "",
+        ORIMETRICS_INDEXING_ENABLED: "true",
+        ORIMETRICS_HTTPS_PROXY: "true",
       },
       reuseExistingServer: false,
     },

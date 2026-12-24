@@ -94,3 +94,7 @@ Active category/brand labels and independent clear actions remain beside the sam
 category changes preserve other constraints. `showCollectionLink` suppresses the showroom's
 redundant collection self-link. The local branding guide copies its visible request with explicit
 success or manual-fallback feedback; it does not persist configuration.
+
+## Search visibility
+
+`config/environment.server.ts` checks deployment and request origins. `routing/publication.server.ts` matches the verified company, builds paths from public slugs and gives each loader its page metadata and headers together. Use the original request for the HTTP response and React Router's destination URL for client navigation. Keep data responses out of search. `routing/crawlers.server.ts` shares the same registration and path checks. No registration or inventory cache survives a request.

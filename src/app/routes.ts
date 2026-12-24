@@ -9,6 +9,7 @@ export default [
   route("sell", "routes/sell.tsx"),
   route("o/:organizationSlug/vehicles/:listingSlug", "routes/legacy-vehicle.tsx"),
   route("robots.txt", "routes/robots.ts"),
+  route("sitemap.xml", "routes/sitemap.ts"),
   ...(process.env.NODE_ENV !== "production"
     ? [
         route("dev/components", "development/components.tsx"),

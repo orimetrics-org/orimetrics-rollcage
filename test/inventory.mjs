@@ -44,16 +44,13 @@ const branches = ["North", "Central", "West", "East", "Valley", "Market", "South
 }));
 const range = { min: null, max: null };
 const path = "/public/o/example-motors/vehicles";
-createServer((req, res) => {
-  const { pathname, searchParams } = new URL(req.url, "http://localhost");
-  const send = (status, body) => {
-    res.writeHead(status, { "content-type": "application/json" });
-    res.end(JSON.stringify(body));
-  };
+export const inventory = (url, headers) => {
+  const { pathname, searchParams } = new URL(url, "http://localhost");
+  const send = (status, body) => Response.json(body, { status });
   if (pathname === "/health") {
     return send(200, {});
   }
-  if (req.headers.cookie || req.headers.authorization) {
+  if (headers.cookie || headers.authorization) {
     return send(403, {});
   }
   if (pathname === "/public/o/example-motors/profile") {
@@ -76,7 +73,7 @@ createServer((req, res) => {
   if (pathname === path + "/sample-listing") {
     return send(200, vehicle);
   }
-  if (pathname === path + "/inquiry") {
+  if (pathname === path + "/inquiry" || pathname === path + "/coup%C3%A9%26blue") {
     return send(200, {
       ...vehicle,
       slug: "inquiry",
@@ -130,4 +127,12 @@ createServer((req, res) => {
     },
     ranges: { priceUsd: range, year: range, mileageKm: range },
   });
-}).listen(4175, "127.0.0.1");
+};
+
+if (import.meta.main) {
+  createServer(async (req, res) => {
+    const response = inventory(req.url, req.headers);
+    res.writeHead(response.status, { "content-type": "application/json" });
+    res.end(await response.text());
+  }).listen(4175, "127.0.0.1");
+}

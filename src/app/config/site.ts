@@ -8,8 +8,10 @@ interface SiteConfiguration {
   home: HomeContent;
   footer: { description: string; closingLine: string };
 }
+export const DEFAULT_NAME = "Your dealership";
+
 export const SITE: SiteConfiguration = {
-  name: "Your dealership",
+  name: DEFAULT_NAME,
   description: "Explore vehicles and find your next car.",
   logoSrc: null,
   footerLogoSrc: null,

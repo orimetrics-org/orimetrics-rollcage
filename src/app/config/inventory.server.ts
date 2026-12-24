@@ -1,40 +1,20 @@
-import type { VehicleListing, VehicleFilters } from "@orimetrics/sdk";
+import type { SiteClient } from "@app/config/environment.server";
+import type { PageRequest } from "@app/routing/publication.server";
+import type { VehicleListing, VehicleFilters, OrganizationProfile } from "@orimetrics/sdk";
 
-import { createHostedClient, createOrimetricsClient, OrimetricsError } from "@orimetrics/sdk";
+import { OrimetricsError } from "@orimetrics/sdk";
 import { data } from "react-router";
 import { isSafeSegment } from "@app/config/environment";
-import { getEnvironment } from "@app/config/environment.server";
+import { siteClient } from "@app/config/environment.server";
+import {
+  listingPath,
+  optionalRegistration,
+  publication,
+  registeredOrigin,
+} from "@app/routing/publication.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 
-const client = () => {
-  const { organizationSlug, inquiryOrigin, appraisalOrigin } = getEnvironment();
-  if (!organizationSlug) {
-    return null;
-  }
-  const baseUrl = process.env.ORIMETRICS_LOCAL_API;
-  if (baseUrl && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/u.test(baseUrl)) {
-    throw new Error("ORIMETRICS_LOCAL_API must be a loopback HTTP origin with a port.");
-  }
-  const api = baseUrl
-    ? createOrimetricsClient({ organizationSlug, baseUrl })
-    : createHostedClient(organizationSlug);
-  return {
-    organizationSlug,
-    vehicles: api.vehicles,
-    organization: api.organization,
-    inquiryOrigin,
-    appraisalOrigin,
-  };
-};
-
-const photos = (
-  api: NonNullable<ReturnType<typeof client>>,
-  item: VehicleListing,
-  detail: boolean,
-) => {
-  if (item.company.slug !== api.organizationSlug || !isSafeSegment(item.slug)) {
-    throw new Error("Unexpected listing identity");
-  }
+const photos = (api: SiteClient, item: VehicleListing, detail: boolean) => {
   const cover = item.photos.find((photo) => photo.isCover) ?? item.photos[0];
   const preview = cover ? [cover] : [];
   const selected = detail ? item.photos : preview;
@@ -59,8 +39,9 @@ const missing = (): never => {
   throw new Response(null, { status: 404, headers: DOCUMENT_HEADERS });
 };
 
-export const readVehicle = async (request: Request, slug: string) => {
-  const api = client();
+export const readVehicle = async (args: PageRequest, slug: string) => {
+  const { request } = args;
+  const api = siteClient(request);
   if (!api) {
     return data({ state: "setup" as const }, { status: 503, headers: DOCUMENT_HEADERS });
   }
@@ -68,15 +49,43 @@ export const readVehicle = async (request: Request, slug: string) => {
     return missing();
   }
   try {
-    const item = await api.vehicles.get(slug, { signal: request.signal });
+    const [item, registration] = await Promise.all([
+      api.vehicles.get(slug, { signal: request.signal }),
+      optionalRegistration(api, request, Boolean(api.inquiryOrigin)),
+    ]);
     if (item.slug !== slug) {
       throw new Error("Unexpected vehicle");
     }
-    const inquiryOrigin =
-      item.interestRequestsEnabled && item.availability !== "sold" ? api.inquiryOrigin : null;
+    const path = listingPath(api, item);
+    const origin = item.availability === "sold" ? null : (registration?.origin ?? null);
+    const inquiryOrigin = item.interestRequestsEnabled && api.inquiryOrigin ? origin : null;
+    const { page, headers } = publication(
+      api,
+      args,
+      registration?.name || item.company.name,
+      origin,
+      path,
+    );
+    const { title, description, askingPriceUsd, availability, specifications, dealership } = item;
+    const { name, city, address, publicPhone, publicEmail } = dealership;
     return data(
-      { state: "ready" as const, item, images: photos(api, item, true), inquiryOrigin },
-      { headers: DOCUMENT_HEADERS },
+      {
+        state: "ready" as const,
+        page,
+        organization: api.organizationSlug,
+        slug,
+        item: {
+          title,
+          description,
+          askingPriceUsd,
+          availability,
+          specifications,
+          dealership: { name, city, address, publicPhone, publicEmail },
+        },
+        images: photos(api, item, true),
+        inquiryOrigin,
+      },
+      { headers },
     );
   } catch (error) {
     if (error instanceof OrimetricsError && error.status === 404) {
@@ -86,8 +95,9 @@ export const readVehicle = async (request: Request, slug: string) => {
   }
 };
 
-export const readCollection = async (request: Request, home = false) => {
-  const api = client();
+export const readCollection = async (args: PageRequest, home = false) => {
+  const { request } = args;
+  const api = siteClient(request);
   if (!api) {
     return data(
       { state: "setup" as const },
@@ -113,10 +123,20 @@ export const readCollection = async (request: Request, home = false) => {
         ...(condition === "new" || condition === "used" ? { condition: [condition] } : {}),
       };
   try {
-    const page = await api.vehicles.list(filters, { signal: request.signal });
+    const [page, registration] = await Promise.all([
+      api.vehicles.list(filters, { signal: request.signal }),
+      optionalRegistration(api, request),
+    ]);
+    const { page: published, headers } = publication(
+      api,
+      args,
+      registration?.name || page.listings[0]?.company.name,
+      registration?.origin ?? null,
+      home ? "/" : "/vehicles",
+    );
     const cards = page.listings.map((item) => ({
       title: item.title,
-      to: "/vehicles/" + encodeURIComponent(item.slug),
+      to: listingPath(api, item),
       subtitle: [item.dealership.name, item.dealership.city].filter(Boolean).join(" · "),
       price: "USD " + item.askingPriceUsd,
       label: item.availability,
@@ -141,6 +161,7 @@ export const readCollection = async (request: Request, home = false) => {
     return data(
       {
         state: "ready" as const,
+        page: published,
         cards,
         total: page.total,
         previous: page.offset ? link(Math.max(0, page.offset - page.limit)) : null,
@@ -149,15 +170,23 @@ export const readCollection = async (request: Request, home = false) => {
             ? link(page.offset + page.limit)
             : null,
       },
-      { headers: DOCUMENT_HEADERS },
+      { headers },
     );
   } catch (error) {
     return failed(error, request);
   }
 };
 
-export const readLocations = async (request: Request) => {
-  const api = client();
+const publicContact = ({
+  address,
+  publicEmail,
+  publicPhone,
+  whatsappNumber,
+}: OrganizationProfile["contact"]) => ({ address, publicEmail, publicPhone, whatsappNumber });
+
+export const readLocations = async (args: PageRequest) => {
+  const { request } = args;
+  const api = siteClient(request);
   if (!api) {
     return data({ state: "setup" as const }, { status: 503, headers: DOCUMENT_HEADERS });
   }
@@ -166,11 +195,12 @@ export const readLocations = async (request: Request) => {
     return missing();
   }
   try {
-    const { company, contact, website, dealerships } = await api.organization.getProfile({
+    const profile = await api.organization.getProfile({
       offset,
       limit: 6,
       signal: request.signal,
     });
+    const { company, contact, dealerships } = profile;
     const { items, limit, hasMore } = dealerships;
     if (
       company.slug !== api.organizationSlug ||
@@ -183,22 +213,26 @@ export const readLocations = async (request: Request) => {
     ) {
       throw new Error("Unexpected dealership page");
     }
-    const origin =
-      website.source === "registered" && website.origin === api.appraisalOrigin
-        ? api.appraisalOrigin
-        : null;
+    const origin = registeredOrigin(api, profile);
+    const { page, headers } = publication(api, args, company.name, origin, "/sell");
     return data(
       {
         state: "ready" as const,
-        company,
-        contact,
-        origin,
+        page,
+        company: { name: company.name, slug: company.slug },
+        contact: publicContact(contact),
+        origin: api.appraisalOrigin ? origin : null,
         offset,
-        locations: items.map(({ slug, name, city, contact }) => ({ slug, name, city, contact })),
+        locations: items.map(({ slug, name, city, contact }) => ({
+          slug,
+          name,
+          city,
+          contact: publicContact(contact),
+        })),
         previous: offset ? Math.max(0, offset - limit) : null,
         next: hasMore && offset + limit <= 100000 ? offset + limit : null,
       },
-      { headers: DOCUMENT_HEADERS },
+      { headers },
     );
   } catch (error) {
     return failed(error, request);

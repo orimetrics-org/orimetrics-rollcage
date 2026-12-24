@@ -61,6 +61,7 @@ test("the unfinished template tells crawlers not to index it", async ({ request 
 
 test("configuration accepts an optional trusted origin and rejects unsafe values", () => {
   expect(parseEnvironment({})).toEqual({
+    indexingEnabled: false,
     inquiryOrigin: null,
     appraisalOrigin: null,
     siteOrigin: null,
@@ -72,6 +73,7 @@ test("configuration accepts an optional trusted origin and rejects unsafe values
       ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
     }),
   ).toEqual({
+    indexingEnabled: false,
     inquiryOrigin: null,
     appraisalOrigin: null,
     siteOrigin: "https://cars.example.com",
@@ -84,6 +86,12 @@ test("configuration accepts an optional trusted origin and rejects unsafe values
     "https://user:secret@cars.example.com",
     "https://cars.example.com?x=1",
     "not a URL",
+    "https://*.example.com",
+    "https://127.0.0.1",
+    "https://preview.localhost",
+    "https://example.com/path/..",
+    "https://example.com?",
+    "https://example.com:8080",
   ]) {
     expect(() => parseEnvironment({ SITE_URL: siteUrl })).toThrow("SITE_URL");
   }

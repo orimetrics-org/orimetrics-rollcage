@@ -38,17 +38,37 @@ default. See [Vercel's Node version rules](https://vercel.com/docs/functions/run
 Set these under your project's environment variables. For local work, copy `.env.example` to `.env`.
 Restart local development or redeploy after changing settings.
 
-| Setting                         | Current behavior                                                                                                                                                                        |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`                      | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Required for inquiries and appraisals. Canonical metadata is a later milestone. |
-| `ORIMETRICS_ORGANIZATION_SLUG`  | Required for live inventory. Enter the public organization slug alone. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`.     |
-| `ORIMETRICS_INQUIRIES_ENABLED`  | Leave unset or `false` on previews. Only the exact value `true` opts in to inquiries.                                                                                                   |
-| `ORIMETRICS_APPRAISALS_ENABLED` | Only `true` enables appraisal requests. Each dealership form controls photo availability. Keep this off on previews. It is independent of inquiries.                                    |
+| Setting                         | Current behavior                                                                                                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                      | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Required for search indexing and visitor forms.                             |
+| `ORIMETRICS_INDEXING_ENABLED`   | Only `true` requests search visibility on the verified production host.                                                                                                             |
+| `ORIMETRICS_HTTPS_PROXY`        | Keep off unless the private Node service meets the [proxy requirements](#other-node-hosts).                                                                                         |
+| `ORIMETRICS_ORGANIZATION_SLUG`  | Required for live inventory. Enter the public organization slug alone. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`. |
+| `ORIMETRICS_INQUIRIES_ENABLED`  | Leave unset or `false` on previews. Only the exact value `true` opts in to inquiries.                                                                                               |
+| `ORIMETRICS_APPRAISALS_ENABLED` | Only `true` enables appraisal requests. Each dealership form controls photo availability. Keep this off on previews. It is independent of inquiries.                                |
 
-None of these settings enables search indexing or registers a domain with
-Orimetrics. There are no permanent API keys or ERP passwords to configure. Set environment values
-for the intended Vercel environment; keep preview deployments separate from production domain settings.
-See [Vercel environments](https://vercel.com/docs/deployments/environments).
+These settings cannot register a domain. Keep [preview environments](https://vercel.com/docs/deployments/environments)
+separate and keep ERP passwords and API keys out of the website.
+
+## Launch in search
+
+1. **Preview the inventory.** Set only `ORIMETRICS_ORGANIZATION_SLUG`. Check the published vehicles, public business name, contact details, images and QR destination. Replace the starter copy. Keep previews behind your host’s access controls if they must be private.
+2. **Confirm your address.** Connect your domain over HTTPS. Ask Orimetrics to verify ownership and register the exact address for this organization. The domain with and without `www` are different addresses. A fallback address does not qualify.
+3. **Choose production.** In your host’s production settings, enter these two values using your own address. Keep the organization slug. Redeploy. No source edits are needed.
+
+   ```dotenv
+   SITE_URL=https://cars.example.com
+   ORIMETRICS_INDEXING_ENABLED=true
+   ```
+
+4. **Check the result.** On the exact address, open `/robots.txt`. Look for `Allow: /` and a link to your own `/sitemap.xml`. Open the sitemap and a listed vehicle. Check the initial page source for the correct business, description, one canonical URL and `index, follow`. Check the home, inventory and sell pages too. A preview hostname must still show `Disallow: /` and have no sitemap.
+5. **If it stays in preview**, confirm the slug, HTTPS host, registration and exact lower-case `true`. Check that the host runs the production build, passes the right request address, and can reach Orimetrics. If the registration check fails, working inventory can still display while search and forms stay off. A temporary failure fetching the sitemap can return 503. Retry after the API recovers.
+
+Available and reserved public vehicles are eligible. Sold pages stay readable for existing links, with no inquiry button or indexing. Withdrawn vehicles leave the sitemap on the next successful scan. Filters, extra pages of results, QR redirects, errors and unpublished vehicles are excluded. The sitemap includes vehicle links from every inventory page.
+
+**Return to preview** by setting `ORIMETRICS_INDEXING_ENABLED=false` and redeploying. Expect `noindex, nofollow` on pages, a blocked robots file and 404 for the sitemap. This cannot immediately remove old search results. Crawlers blocked by robots.txt can miss a changed directive. Follow [Google’s removal guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing) for previously indexed pages.
+
+**Pause intake separately.** Set either or both form switches to `false` and redeploy. Changing search visibility alone leaves forms unchanged. To retire a domain, pause all three switches, ask Orimetrics to revoke its registration and provider permissions, and arrange redirects for printed links. Reverify the new address, update `SITE_URL` and repeat the checks before opting back in.
 
 ## Vehicle inquiries
 
@@ -88,7 +108,7 @@ After the request is received, keep the page open and save the reference. Each p
 - Open `/vehicles` directly and refresh. Confirm the right vehicles or an accurate empty list. For a coming-soon message, check the slug environment variable and restart. For a load failure check the slug, plan status and access to https://eng.orimetrics.com. Never add a private key to fix an error.
 - Open an unknown address. It should show the site shell, a helpful message, and HTTP 404.
 - Confirm `/dev/components`, `/dev/states`, and `/dev/error` return 404.
-- Confirm `/robots.txt` disallows crawling and page responses retain `X-Robots-Tag: noindex, nofollow`.
+- On preview, confirm `/robots.txt` disallows crawling and page responses retain `X-Robots-Tag: noindex, nofollow`. On launch, check [search visibility](#launch-in-search).
 - If the organization slug is configured, check a matching ERP vehicle link. It should redirect
   within this site; a different organization must return 404.
 
@@ -110,6 +130,8 @@ Use Node 24, retain the built server/client files and production dependencies, a
 `PORT`. This is a server-rendered application; uploading only `build/client` to static hosting is
 insufficient. The Vercel output is separate and platform-specific. Other managed-host adapters have
 not been verified. See [React Router deployment options](https://reactrouter.com/start/framework/deploying).
+
+Run with `NODE_ENV=production`. Leave `ORIMETRICS_HTTPS_PROXY` off for adapters that supply HTTPS request URLs directly. The included Node server listens over HTTP. If a proxy terminates TLS, enable `ORIMETRICS_HTTPS_PROXY=true` only when the Node port is private, the trusted proxy validates and preserves the external `Host` and overwrites `X-Forwarded-Proto` with the actual scheme. Never trust a forwarded hostname or expose this proxy mode to direct client requests. If unsure, keep this off and ask your host to confirm the setup. Keep page and crawler responses uncached.
 
 ## Fix or roll back
 
