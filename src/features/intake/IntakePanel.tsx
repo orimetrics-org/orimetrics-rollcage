@@ -4,6 +4,7 @@ import type { LoadIntakeProps } from "@features/intake/LoadIntake";
 import type { Destination } from "@features/intake/eligibility";
 import { OrimetricsError } from "@orimetrics/sdk";
 import { loadIntake } from "@features/intake/eligibility";
+import { refreshSelection } from "@features/intake/photos/selection";
 import { emptyDraft } from "@features/intake/submission";
 import { useCooldown } from "@features/intake/useCooldown";
 
@@ -47,6 +48,10 @@ const IntakePanel: React.FC<LoadIntakeProps> = ({
         setDraft((previous) => ({
           ...previous,
           consent: false,
+          photos:
+            result.kind === "appraisal"
+              ? refreshSelection(previous.photos, result.form.photos)
+              : emptyDraft.photos,
           email: maxEmails ? previous.email : "",
           phone: maxPhones ? previous.phone : "",
           country: maxPhones ? previous.country : "",

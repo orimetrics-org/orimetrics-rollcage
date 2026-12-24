@@ -36,6 +36,12 @@ The sell page requires an explicit selection and keys the form by dealership. `L
 loads the SDK and controls on demand. `IntakePanel` owns eligibility and refresh, `IntakeForm`
 owns submission and recovery, and `Turnstile` owns the widget lifecycle.
 
+Within intake, `photos/PhotoPicker` manages local previews. The draft holds the original files
+and declarations. Only an accepted receipt mounts `PhotoProgress`. Its `usePhotoTransfers` hook
+serializes SDK calls, cancels pending work on unmount and manages cooldowns. The rules for
+receipt matching, expiry and retries live in `photos/transfers.ts`. Keep these capabilities
+in memory and out of route data, analytics, traces and persistent storage.
+
 Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for VehicleCard, VehicleImage,
 and InventoryUnavailable. App composition passes presentation props and collection content into
 these components. No sample data or SDK model lives in a feature. The image component handles

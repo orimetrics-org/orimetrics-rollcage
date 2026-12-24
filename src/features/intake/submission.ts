@@ -1,4 +1,6 @@
 import type { InquirySubmission, InquiryContact } from "@orimetrics/sdk";
+import type { PhotoSession } from "@features/intake/photos/transfers";
+import { emptySelection } from "@features/intake/photos/selection";
 import type { Destination } from "@features/intake/eligibility";
 import {
   OrimetricsError,
@@ -7,6 +9,7 @@ import {
 } from "@orimetrics/sdk";
 
 export const emptyDraft = {
+  photos: emptySelection,
   brand: "",
   model: "",
   year: "",
@@ -23,9 +26,14 @@ export const emptyDraft = {
 
 export type Draft = typeof emptyDraft;
 export type Errors = Partial<Record<keyof Draft, string>>;
+interface Acceptance {
+  message: string;
+  photos?: PhotoSession;
+}
+
 export interface Attempt {
   // Pin the SDK destination, business payload and UUID together, even after a lost reply.
-  send: (token: string) => Promise<string>;
+  send: (token: string) => Promise<Acceptance>;
 }
 
 const contactValues = (draft: Draft) => {
@@ -47,6 +55,9 @@ const validateFields = (draft: Draft, contact: ContactValues, destination: Desti
   const { form } = destination;
   const errors: Errors = {};
   if (destination.kind === "appraisal") {
+    if (draft.photos.error) {
+      errors.photos = draft.photos.error;
+    }
     for (const key of ["brand", "model", "city", "condition"] as const) {
       if (!draft[key].trim()) {
         errors[key] = "Enter this vehicle detail.";
@@ -135,19 +146,30 @@ export const prepare = (
         submittedCity: draft.city.trim(),
         conditionDescription: draft.condition.trim(),
       };
-      validateAppraisalSubmission({ ...payload, vehicle, turnstileToken: token }, destination.form);
+      const files = draft.photos.items;
+      const submission = {
+        ...payload,
+        vehicle,
+        ...(files.length ? { photos: files.map(({ declared }) => declared) } : {}),
+      };
+      validateAppraisalSubmission({ ...submission, turnstileToken: token }, destination.form);
+      const submit = (turnstileToken: string, signal?: AbortSignal) =>
+        destination.api.submit(
+          slug,
+          { ...submission, turnstileToken },
+          signal ? { ...options, signal } : options,
+        );
       return {
         attempt: {
           send: async (turnstileToken) => {
-            const receipt = await destination.api.submit(
-              slug,
-              { ...payload, vehicle, turnstileToken },
-              options,
-            );
+            const receipt = await submit(turnstileToken);
             if (!receipt.reference.trim()) {
               throw new Error("Missing appraisal reference");
             }
-            return `Keep reference ${receipt.reference} for follow-up with ${destination.form.dealership.name}. The dealership will review your details before discussing a value.`;
+            const message = `Keep reference ${receipt.reference} for follow-up with ${destination.form.dealership.name}. The dealership will review your details before discussing a value.`;
+            return files.length
+              ? { message, photos: { files, destination, receipt, replay: submit } }
+              : { message };
           },
         },
       };
@@ -157,7 +179,9 @@ export const prepare = (
       attempt: {
         send: async (turnstileToken) => {
           await destination.api.submit(slug, { ...payload, turnstileToken }, options);
-          return "The dealership received your inquiry. This does not reserve the vehicle.";
+          return {
+            message: "The dealership received your inquiry. This does not reserve the vehicle.",
+          };
         },
       },
     };
@@ -168,7 +192,7 @@ export const prepare = (
 
 export type Outcome =
   | { status: "idle" | "pending" }
-  | { status: "accepted"; message: string }
+  | ({ status: "accepted" } & Acceptance)
   | { status: "error"; message: string; action: "edit" | "refresh" | "closed" }
   | { status: "unknown"; message: string; attempt: Attempt; blocked: boolean };
 

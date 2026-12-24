@@ -1,38 +1,8 @@
-import type { EnabledAppraisalForm } from "@orimetrics/sdk";
-import type { Page, Route } from "@playwright/test";
-
+import type { Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-import { api, site, installSite, reply } from "./intake";
-
+import { site, installSite, reply } from "./intake";
+import { sell, endpoint, form, receipt, choose, change, send, verify, fill } from "./appraisal";
 import AxeBuilder from "@axe-core/playwright";
-
-const sell = site + "/sell";
-const endpoint = (slug: string) => api + "/d/" + slug + "/appraisal-requests";
-const form = (slug: string): EnabledAppraisalForm => ({
-  enabled: true,
-  company: { name: "Example Motors", slug: "example-motors" },
-  dealership: { name: slug.charAt(0).toUpperCase() + slug.slice(1), slug },
-  privacyNotice: { url: site + "/privacy/" + slug, version: "policy-" + slug },
-  turnstile: { siteKey: "fixture-key", action: "fixture-appraisal" },
-  limits: { nameMaxCharacters: 46, messageMaxCharacters: 100, maxPhones: 1, maxEmails: 1 },
-  photos: { enabled: false, contentTypes: [] },
-});
-const receipt = { accepted: true, reference: "apr-12345678901234567890123456789012", photos: [] };
-const choose = (page: Page, name = "North") => page.getByRole("button", { name: "Choose " + name });
-const change = (page: Page) => page.getByRole("button", { name: "Change location" });
-const send = (page: Page) => page.getByRole("button", { name: "Request appraisal" });
-const verify = (page: Page) => page.getByRole("button", { name: "Verify", exact: true }).click();
-const fill = async (page: Page) => {
-  await page.getByLabel("Make (required)").fill("Example");
-  await page.getByLabel("Model (required)").fill("Estate");
-  await page.getByLabel("Model year (required)").fill("2021");
-  await page.getByLabel("Vehicle city (required)").fill("Quito");
-  await page.getByLabel("Vehicle condition (required)").fill("Minor scratches");
-  await page.getByLabel("Name (required)").fill("Test Visitor");
-  await page.getByLabel("Email", { exact: true }).fill("visitor@example.com");
-  await page.getByRole("checkbox").check();
-  await verify(page);
-};
 
 test.beforeEach(async ({ page }) => {
   await installSite(page, "fixture-appraisal");

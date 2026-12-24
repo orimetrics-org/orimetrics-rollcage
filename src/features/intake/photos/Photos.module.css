@@ -1,0 +1,68 @@
+.group,
+.item {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.group {
+  font-size: 0.9375rem;
+}
+.picker {
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  color: transparent;
+}
+.picker::file-selector-button,
+.row button {
+  min-height: var(--control-height);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-control-border);
+  background: var(--color-background);
+  color: var(--color-accent);
+  padding-inline: var(--space-4);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.actions {
+  flex-wrap: wrap;
+}
+.row span {
+  flex: 1;
+}
+.row img {
+  border-radius: var(--radius-control);
+  object-fit: cover;
+}
+.row,
+.item {
+  background: var(--color-surface);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+}
+.item[data-queued="true"] {
+  color: var(--color-success);
+  background: var(--color-success-surface);
+}
+.actions {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.error {
+  color: var(--color-error);
+}
+.error button {
+  margin-top: var(--space-2);
+}
