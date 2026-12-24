@@ -62,6 +62,7 @@ test("the unfinished template tells crawlers not to index it", async ({ request 
 test("configuration accepts an optional trusted origin and rejects unsafe values", () => {
   expect(parseEnvironment({})).toEqual({
     inquiryOrigin: null,
+    appraisalOrigin: null,
     siteOrigin: null,
     organizationSlug: null,
   });
@@ -72,6 +73,7 @@ test("configuration accepts an optional trusted origin and rejects unsafe values
     }),
   ).toEqual({
     inquiryOrigin: null,
+    appraisalOrigin: null,
     siteOrigin: "https://cars.example.com",
     organizationSlug: "example-motors",
   });
@@ -97,7 +99,12 @@ test("only an explicit opt-in with a slug and HTTPS site enables inquiry configu
     ORIMETRICS_ORGANIZATION_SLUG: "example-motors",
   };
   const enabled = { ORIMETRICS_INQUIRIES_ENABLED: "true" };
-  expect(parseEnvironment({ ...site, ...enabled }).inquiryOrigin).toBe(site.SITE_URL);
+  const inquiries = parseEnvironment({ ...site, ...enabled });
+  expect(inquiries.inquiryOrigin).toBe(site.SITE_URL);
+  expect(inquiries.appraisalOrigin).toBeNull();
+  const appraisals = parseEnvironment({ ...site, ORIMETRICS_APPRAISALS_ENABLED: "true" });
+  expect(appraisals.appraisalOrigin).toBe(site.SITE_URL);
+  expect(appraisals.inquiryOrigin).toBeNull();
   expect(
     parseEnvironment({ ...site, ORIMETRICS_INQUIRIES_ENABLED: "false" }).inquiryOrigin,
   ).toBeNull();

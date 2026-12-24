@@ -1,33 +1,33 @@
 import React from "react";
 
-import type { EnabledInquiryForm, InquiriesApi } from "@orimetrics/sdk";
-import type { Attempt, Draft, Errors, Outcome } from "@features/inquiries/submission";
-import { emptyDraft, failure, prepare } from "@features/inquiries/submission";
-import { useCooldown } from "@features/inquiries/useCooldown";
+import type { Destination } from "@features/intake/eligibility";
+import type { Attempt, Draft, Errors, Outcome } from "@features/intake/submission";
+import { emptyDraft, failure, prepare } from "@features/intake/submission";
+import { useCooldown } from "@features/intake/useCooldown";
 
-import Turnstile from "@features/inquiries/Turnstile";
+import Turnstile from "@features/intake/Turnstile";
 import Button from "@shared/ui/Button/Button";
-import InquiryFields from "@features/inquiries/InquiryFields";
+import IntakeFields from "@features/intake/IntakeFields";
 import SubmissionFeedback from "@shared/ui/RequestBoundary/SubmissionFeedback";
-import styles from "@features/inquiries/Inquiry.module.css";
+import styles from "@features/intake/Intake.module.css";
 
-interface InquiryFormProps {
-  api: InquiriesApi;
-  form: EnabledInquiryForm;
-  listing: string;
+interface IntakeFormProps {
+  destination: Destination;
+  onLockChange: ((locked: boolean) => void) | undefined;
   draft: Draft;
   setDraft: (value: Draft) => void;
   onRefresh: () => void;
 }
 
-const InquiryForm: React.FC<InquiryFormProps> = ({
-  api,
-  form,
-  listing,
+const IntakeForm: React.FC<IntakeFormProps> = ({
+  destination,
+  onLockChange,
   draft,
   setDraft,
   onRefresh,
 }) => {
+  const { kind, form } = destination;
+  const appraisal = kind === "appraisal";
   const [errors, setErrors] = React.useState<Errors>({});
   const [token, setToken] = React.useState("");
   const [result, setResult] = React.useState<Outcome>({ status: "idle" });
@@ -69,22 +69,18 @@ const InquiryForm: React.FC<InquiryFormProps> = ({
       return;
     }
     sending.current = true;
+    onLockChange?.(true);
     setResult({ status: "pending" });
     setToken("");
     try {
-      await api.submit(
-        listing,
-        { ...attempt.payload, turnstileToken: token },
-        { idempotencyKey: attempt.key },
-      );
+      const message = await attempt.send(token);
       setDraft(emptyDraft);
-      setResult({
-        status: "accepted",
-        message: "The dealership received your inquiry. This does not reserve the vehicle.",
-      });
+      setResult({ status: "accepted", message });
     } catch (error) {
       wait(error);
-      setResult(failure(error, attempt, recovering));
+      const next = failure(error, attempt, recovering);
+      onLockChange?.(next.status === "unknown");
+      setResult(next);
     } finally {
       sending.current = false;
     }
@@ -95,7 +91,7 @@ const InquiryForm: React.FC<InquiryFormProps> = ({
     if (!editable || waiting || (draft.consent && !token)) {
       return;
     }
-    const prepared = prepare(draft, form, token);
+    const prepared = prepare(draft, destination, token);
     if ("errors" in prepared) {
       setErrors(prepared.errors);
       return;
@@ -114,13 +110,14 @@ const InquiryForm: React.FC<InquiryFormProps> = ({
     <form
       ref={formRef}
       method="post"
-      aria-label="Vehicle inquiry"
+      aria-label={appraisal ? "Appraisal request" : "Vehicle inquiry"}
       className={styles.form}
       onSubmit={submit}
     >
-      <h3 tabIndex={-1}>Ask about this vehicle</h3>
+      <h3 tabIndex={-1}>{appraisal ? "Your vehicle" : "Ask about this vehicle"}</h3>
       {(editable || pending) && (
-        <InquiryFields
+        <IntakeFields
+          appraisal={appraisal}
           pending={pending}
           draft={draft}
           form={form}
@@ -139,9 +136,14 @@ const InquiryForm: React.FC<InquiryFormProps> = ({
       </div>
       {waiting && <output>Please wait before trying again.</output>}
       {!recovering && verification}
+      {editable && destination.kind === "appraisal" && (
+        <p>
+          Send to <strong>{destination.form.dealership.name}</strong>
+        </p>
+      )}
       {editable && (
         <Button type="submit" disabled={waiting || (draft.consent && !token)}>
-          Send inquiry
+          {appraisal ? "Request appraisal" : "Send inquiry"}
         </Button>
       )}
       {result.status === "error" && result.action === "refresh" && (
@@ -153,4 +155,4 @@ const InquiryForm: React.FC<InquiryFormProps> = ({
   );
 };
 
-export default InquiryForm;
+export default IntakeForm;

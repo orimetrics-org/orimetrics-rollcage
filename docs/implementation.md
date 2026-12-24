@@ -264,6 +264,12 @@ Scope and acceptance: let visitors ask about eligible available and reserved veh
 
 Validation: Node 24 and Bun 1.4.4 passed formatting, lint, type checks, the production build and 116 Chromium checks. Reviewed desktop and phone renders, keyboard focus and automated accessibility results. A clean export passed a frozen install, dependency audit, Node and Vercel builds and the 22 inquiry checks. These used an intercepted API and simulated widget, including an SDK timeout, duplicate clicks, changed notices, blocked verification and cooldowns. No live submissions or provider changes. Public browser permissions and hosted verification remain release prerequisites.
 
+## Dealership appraisal requests without photos
+
+The connected sell page lists public contacts and paginated dealerships. Online requests require a separate opt-in, registered origin and explicit selection. Inquiries and appraisals share verification, contact validation, consent refresh and recovery. Uncertain retries retain the original request, UUID and destination. The receipt stays on the page.
+
+A clean export passed the frozen install, dependency audit, formatting, lint, type checks, Node and Vercel builds and 130 Chromium checks, including 14 appraisal and 22 inquiry cases. Reviewed phone and desktop renders, keyboard focus and automated accessibility checks. Synthetic tests cover empty and multi-page profiles, wrong organizations, stale selection, disabled admission, missing scripts, changed notices, duplicate clicks, cooldowns and lost responses. No live submissions or provider changes. Hosted access and verification remain release prerequisites.
+
 ## Remaining v1 milestones
 
-Add standalone dealership profiles, appraisal submissions and photo recovery. Verify real domain ownership, deployment, QR destinations and canonical metadata before enabling search indexing. See [integration notes](sdk-integration.md).
+Add standalone dealership profiles, optional appraisal photos and upload recovery. Verify real domain ownership, deployment, QR destinations and canonical metadata before enabling search indexing. See [integration notes](sdk-integration.md).

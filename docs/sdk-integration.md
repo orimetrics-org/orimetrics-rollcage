@@ -59,8 +59,7 @@ staff access. The client checks supplement server authorization.
 To exercise this locally after a frozen install, run `bun run build` and then
 `bun run test:e2e inquiry`. The tests serve the local build under a simulated HTTPS address,
 intercept browser API calls and substitute a deterministic widget. Review the desktop and mobile
-`inquiry.png` files under `test-results`. The loopback API override applies to server inventory
-only. Never use a real visitor or live challenge to run these tests.
+`inquiry.png` files under `test-results`. The loopback API override applies only to server inventory and dealership profile reads. Never use a real visitor or live challenge to run these tests.
 
 The widget loads after acknowledgement. Leaving the page ends in-memory recovery. A confirmed
 notice conflict requires a fresh acknowledgement, retaining only compatible draft fields. A
@@ -85,7 +84,20 @@ Acceptance: enabled/disabled forms, field validation, consent and challenge fail
 429 cooldown, accepted and rejected submissions, and uncertain recovery that retains the same request.
 Verify each state without exposing contact data, challenge tokens, or raw internal errors.
 
-## 3. Add appraisals and photos
+## 3. Appraisal requests
+
+The [appraisal opt-in](deployment.md#appraisal-requests) controls the form independently.
+The server pages through `organization.getProfile` on `/sell` and checks the registered origin.
+The browser requires an explicit branch choice and checks the returned organization and branch
+before showing the form. Changing locations disposes of the draft and challenge. Pending,
+uncertain and accepted requests keep their original destination.
+
+The current form calls `appraisals.submit` without photos. Keep the reference in memory for
+follow-up. A missing reference leaves the outcome uncertain. Apply the inquiry recovery rules
+above with the selected dealership in place of the listing. After `bun run build`, run
+`bun run test:e2e inquiry appraisal` to check both flows with synthetic data.
+
+### Next milestone — optional photos
 
 Use the selected dealership's `appraisals.getForm` configuration and its own consent and Turnstile
 context. An appraisal requests review; it does not calculate a valuation or create an offer.
@@ -113,7 +125,7 @@ duplicate appraisal during recovery. Verify storage CORS and completion authoriz
 ## 4. Release the connected website
 
 Use real profile and listing data for titles, descriptions, canonical URLs, and a sitemap. `SITE_URL`
-also gates inquiry access. It does not generate canonical tags or enable indexing. Remove the
+also gates inquiry and appraisal access. It does not generate canonical tags or enable indexing. Remove the
 temporary noindex metadata, response header, and disallow-all robots policy together only after the
 production origin, real content, routing, and visibility behavior have been verified. Preserve no-store
 on public data according to the SDK contract.

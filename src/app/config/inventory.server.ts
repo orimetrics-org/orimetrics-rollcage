@@ -7,7 +7,7 @@ import { getEnvironment } from "@app/config/environment.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 
 const client = () => {
-  const { organizationSlug, inquiryOrigin } = getEnvironment();
+  const { organizationSlug, inquiryOrigin, appraisalOrigin } = getEnvironment();
   if (!organizationSlug) {
     return null;
   }
@@ -18,7 +18,13 @@ const client = () => {
   const api = baseUrl
     ? createOrimetricsClient({ organizationSlug, baseUrl })
     : createHostedClient(organizationSlug);
-  return { organizationSlug, vehicles: api.vehicles, inquiryOrigin };
+  return {
+    organizationSlug,
+    vehicles: api.vehicles,
+    organization: api.organization,
+    inquiryOrigin,
+    appraisalOrigin,
+  };
 };
 
 const photos = (
@@ -142,6 +148,55 @@ export const readCollection = async (request: Request, home = false) => {
           page.hasMore && page.offset + page.limit <= 100000
             ? link(page.offset + page.limit)
             : null,
+      },
+      { headers: DOCUMENT_HEADERS },
+    );
+  } catch (error) {
+    return failed(error, request);
+  }
+};
+
+export const readLocations = async (request: Request) => {
+  const api = client();
+  if (!api) {
+    return data({ state: "setup" as const }, { status: 503, headers: DOCUMENT_HEADERS });
+  }
+  const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
+  if (!Number.isInteger(offset) || offset < 0 || offset > 100000) {
+    return missing();
+  }
+  try {
+    const { company, contact, website, dealerships } = await api.organization.getProfile({
+      offset,
+      limit: 6,
+      signal: request.signal,
+    });
+    const { items, limit, hasMore } = dealerships;
+    if (
+      company.slug !== api.organizationSlug ||
+      dealerships.offset !== offset ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      items.length > limit ||
+      new Set(items.map((item) => item.slug)).size !== items.length ||
+      items.some((item) => !isSafeSegment(item.slug) || !item.name.trim())
+    ) {
+      throw new Error("Unexpected dealership page");
+    }
+    const origin =
+      website.source === "registered" && website.origin === api.appraisalOrigin
+        ? api.appraisalOrigin
+        : null;
+    return data(
+      {
+        state: "ready" as const,
+        company,
+        contact,
+        origin,
+        offset,
+        locations: items.map(({ slug, name, city, contact }) => ({ slug, name, city, contact })),
+        previous: offset ? Math.max(0, offset - limit) : null,
+        next: hasMore && offset + limit <= 100000 ? offset + limit : null,
       },
       { headers: DOCUMENT_HEADERS },
     );

@@ -30,10 +30,11 @@ colors or spacing scales. `/dev/components` composes examples in app/development
 excluded from the production router. Its theme override resets on unmount; no preference or sample
 form data is persisted. Production feature modules never import the preview.
 
-Vehicle details accept an inquiry slot from the route. The inquiries feature exposes
-`VehicleInquiry` through `index.inquiries.ts`. It loads the SDK and controls on demand, scoped
-to the organization, listing and configured origin. InquiryPanel owns eligibility and refresh,
-InquiryForm owns submission and recovery, and Turnstile owns the widget lifecycle.
+The intake feature exposes `VehicleInquiry` and `AppraisalLocations` through `index.intake.ts`.
+Routes scope each instance to its organization, origin and listing or dealership page.
+The sell page requires an explicit selection and keys the form by dealership. `LoadIntake`
+loads the SDK and controls on demand. `IntakePanel` owns eligibility and refresh, `IntakeForm`
+owns submission and recovery, and `Turnstile` owns the widget lifecycle.
 
 Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for VehicleCard, VehicleImage,
 and InventoryUnavailable. App composition passes presentation props and collection content into
@@ -45,7 +46,7 @@ Brand, Icon, and UnavailablePage are shared presentation. Site configuration own
 header/footer logo paths, hero imagery, all home editorial groups, and footer prose. Home exports the `HomeContent`
 presentation contract; application configuration supplies its values without reversing dependencies. The local `/dev/showroom` composes
 fixtures, filters, sample details, and a temporary palette; it is excluded from the production router.
-App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route remains unavailable.
+App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
 Home and the showroom use the full-width shell variant; other routes retain their contained layout.
 Home owns the photographic/search hero, quick-search strip, selling steps, buying guidance, and FAQ.

@@ -2,23 +2,14 @@ import React from "react";
 
 import { useHydrated } from "@shared/hooks/useHydrated";
 
+import LoadIntake from "@features/intake/LoadIntake";
 import Button from "@shared/ui/Button/Button";
 
-export interface VehicleInquiryProps {
+interface VehicleInquiryProps {
   organization: string;
   listing: string;
   origin: string;
 }
-
-const InquiryPanel = React.lazy(() =>
-  import("@features/inquiries/InquiryPanel").catch(() => ({
-    default: () => (
-      <p role="alert">
-        The form couldn’t load. Refresh the page or contact the dealership directly.
-      </p>
-    ),
-  })),
-);
 
 const VehicleInquiry: React.FC<VehicleInquiryProps> = ({ organization, listing, origin }) => {
   const hydrated = useHydrated();
@@ -29,11 +20,7 @@ const VehicleInquiry: React.FC<VehicleInquiryProps> = ({ organization, listing, 
   if (!open) {
     return <Button onClick={() => setOpen(true)}>Ask about this vehicle</Button>;
   }
-  return (
-    <React.Suspense fallback={<output>Opening inquiry form…</output>}>
-      <InquiryPanel organization={organization} listing={listing} origin={origin} />
-    </React.Suspense>
-  );
+  return <LoadIntake kind="inquiry" organization={organization} slug={listing} origin={origin} />;
 };
 
 export default VehicleInquiry;

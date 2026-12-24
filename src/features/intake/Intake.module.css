@@ -24,3 +24,8 @@
   color: var(--color-muted);
   font-size: 0.875rem;
 }
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-4);
+}

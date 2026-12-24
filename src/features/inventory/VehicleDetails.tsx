@@ -1,6 +1,7 @@
 import React from "react";
 import type { VehicleListing } from "@orimetrics/sdk";
 import VehicleImage from "@features/inventory/VehicleImage/VehicleImage";
+import ContactLinks from "@shared/ui/ContactLinks/ContactLinks";
 import Page from "@shared/ui/Page/Page";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
 import styles from "@features/inventory/Inventory.module.css";
@@ -51,18 +52,7 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({ item, images, inquiry }
           <p>{[dealership.address, dealership.city].filter(Boolean).join(", ")}</p>
           {availability !== "sold" && (
             <>
-              {dealership.publicPhone && (
-                <a href={"tel:" + dealership.publicPhone.replace(/[^+0-9]/gu, "")}>
-                  {dealership.publicPhone}
-                </a>
-              )}
-              {dealership.publicEmail && (
-                <a
-                  href={"mailto:" + encodeURIComponent(dealership.publicEmail).replace("%40", "@")}
-                >
-                  {dealership.publicEmail}
-                </a>
-              )}
+              <ContactLinks phone={dealership.publicPhone} email={dealership.publicEmail} />
               {inquiry}
             </>
           )}

@@ -23,16 +23,15 @@ export const SITE: SiteConfiguration = {
     collectionTitle: "Explore the collection",
     collectionDescription: "Find the details that matter to your next drive.",
     sellTitle: "Ready for your next move?",
-    sellDescription:
-      "Thinking about selling your car? Online appraisal requests will be available soon.",
+    sellDescription: "Thinking about selling your car? Find a dealership to review your vehicle.",
     sellingSteps: [
       {
         title: "Share your vehicle",
-        description: "Prepare its details, mileage, and recent photos.",
+        description: "Have the make, model, year, location and condition ready.",
       },
       {
         title: "Request an appraisal",
-        description: "Once requests open, send your details for the dealership to review.",
+        description: "Choose a dealership and send your details online where available.",
       },
       {
         title: "Discuss the next steps",
@@ -72,12 +71,12 @@ export const SITE: SiteConfiguration = {
         {
           question: "Will I be able to sell my car?",
           answer:
-            "Online appraisal requests are coming soon. You will be able to share your vehicle details and photos for a dealership to review. An appraisal request is not a valuation or an offer.",
+            "Open Sell your car to see available locations. Where online requests are enabled, choose a dealership and describe your vehicle. An appraisal request is not a valuation or an offer.",
         },
         {
           question: "Can I reserve a vehicle online?",
           answer:
-            "Online reservations are not available. Once vehicle inquiries are enabled, you will be able to ask the dealership about a vehicle and arrange the next steps.",
+            "Online reservations are not available. Contact the dealership to confirm availability and arrange the next steps.",
         },
       ],
     },

@@ -131,7 +131,7 @@
       }
     },
     {
-      "files": ["src/features/inquiries/**/*"],
+      "files": ["src/features/intake/**/*"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -146,7 +146,7 @@
                   "@features/*/*",
                   "!@features/*/index.*",
                   "@features/*/*/**",
-                  "!@features/inquiries/**"
+                  "!@features/intake/**"
                 ],
                 "message": "Other features expose deliberate entry points, never private internals."
               }
