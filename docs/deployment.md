@@ -43,7 +43,7 @@ Restart local development or redeploy after changing settings.
 | `SITE_URL`                      | Optional HTTPS origin, such as `https://cars.example.com`. No path, query, credentials, or custom port. Required for inquiries and appraisals. Canonical metadata is a later milestone. |
 | `ORIMETRICS_ORGANIZATION_SLUG`  | Required for live inventory. Enter the public organization slug alone. Enables matching `/o/:organizationSlug/vehicles/:listingSlug` links to redirect to `/vehicles/:listingSlug`.     |
 | `ORIMETRICS_INQUIRIES_ENABLED`  | Leave unset or `false` on previews. Only the exact value `true` opts in to inquiries.                                                                                                   |
-| `ORIMETRICS_APPRAISALS_ENABLED` | Only `true` enables appraisal requests without photos. Keep this off on previews. It is independent of inquiries.                                                                       |
+| `ORIMETRICS_APPRAISALS_ENABLED` | Only `true` enables appraisal requests. Each dealership form controls photo availability. Keep this off on previews. It is independent of inquiries.                                    |
 
 None of these settings enables search indexing or registers a domain with
 Orimetrics. There are no permanent API keys or ERP passwords to configure. Set environment values
@@ -69,10 +69,18 @@ With the public organization slug configured, open `/sell` to review the locatio
 1. Confirm your plan allows appraisal requests. In Orimetrics, check each location’s availability, public contact details and current appraisal privacy notice. The notice needs a public HTTPS link and a version.
 2. Ask Orimetrics to verify and register your exact HTTPS origin and confirm public API access from that origin and Turnstile support for the appraisal action. Keep the form off until hosted verification is complete.
 3. Set `SITE_URL` to the approved origin and `ORIMETRICS_APPRAISALS_ENABLED=true` on that deployment. Redeploy. Visitors must choose a dealership even when there is only one. Changing locations clears the form.
-4. In an isolated test environment, use synthetic details to check the receiving dealership, notice, verification and receipt. No photo storage is required. The reference confirms receipt for follow-up with that dealership. It carries no valuation or offer.
+4. In an isolated test environment, use synthetic details to check the receiving dealership, notice, verification and receipt. Try sending without photos first. The reference confirms receipt for follow-up with that dealership. It carries no valuation or offer.
 5. To pause requests on new page loads, set the flag to `false` and redeploy. Ask Orimetrics to revoke API access separately when retiring the domain.
 
 If delivery is uncertain, keep the page open and retry the same request there. Leaving the page ends recovery. If you cannot confirm receipt, contact the selected dealership before sending another request.
+
+### Optional vehicle photos
+
+The form shows a photo picker only when the selected dealership accepts uploads. The displayed limits come from Orimetrics. Visitors can remove photos before sending or continue without them. Avoid documents and unrelated personal details.
+
+Before launch, have Orimetrics verify private photo storage, browser permissions and image processing for the registered site. Ask your host to allow local `blob:` image previews and connections to the approved storage origin if a content security policy is in use. Test with a synthetic image in an isolated environment. Never put storage credentials on your site.
+
+After the request is received, keep the page open and save the reference. Each photo has its own status. When you see **Queued for processing**, the dealership still needs to confirm that the photo is usable. If a transfer is interrupted, use the retry or confirmation button for that photo. **Check photo instructions** can recover a temporarily unavailable upload within its original window. Closing or reloading the page ends recovery. If the window closes, contact the dealership with the reference instead of sending another appraisal.
 
 ## Check a deployment
 

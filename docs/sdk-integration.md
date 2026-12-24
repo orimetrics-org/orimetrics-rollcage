@@ -92,35 +92,35 @@ The browser requires an explicit branch choice and checks the returned organizat
 before showing the form. Changing locations disposes of the draft and challenge. Pending,
 uncertain and accepted requests keep their original destination.
 
-The current form calls `appraisals.submit` without photos. Keep the reference in memory for
+The form calls `appraisals.submit` with optional photo metadata. Keep the reference in memory for
 follow-up. A missing reference leaves the outcome uncertain. Apply the inquiry recovery rules
 above with the selected dealership in place of the listing. After `bun run build`, run
 `bun run test:e2e inquiry appraisal` to check both flows with synthetic data.
 
-### Next milestone — optional photos
+### Optional photos
 
-Use the selected dealership's `appraisals.getForm` configuration and its own consent and Turnstile
-context. An appraisal requests review; it does not calculate a valuation or create an offer.
+Use the form’s count, size and MIME type limits. The SDK also caps submissions at 12 photos.
+Declare file names, types and byte lengths on the original submission. Keep each original
+`File` paired with its declaration. Match the first receipt by position and later receipts by
+photo slug. A different reference, count or set of slugs cannot authorize a transfer.
 
-1. Collect contact and vehicle information. Validate using server limits and SDK validation.
-2. If photos are selected, validate count, types, and sizes from the form configuration. Declare
-   their metadata in the original submission and retain the original files and metadata together.
-3. Call `appraisals.submit` once per logical request, with the same uncertainty/idempotency rules
-   used for inquiries. Keep the returned reference and photo receipts.
-4. Pair receipt entries with their files and metadata, reconciling later receipts by photo slug.
-   For `upload_available`, call `uploadPhoto` with the raw File/Blob, then `completePhoto`.
-5. Render per-photo `temporarily_unavailable`, `upload_closed`, and `completion_accepted` outcomes.
-   Recover photo failures separately. An accepted appraisal remains accepted if a photo fails.
+| Receipt state             | Website behavior                                                                                                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `upload_available`        | Validate the completion destination before sending bytes. Call `uploadPhoto` with the raw file and original declaration, then `completePhoto` after a successful write. |
+| `temporarily_unavailable` | Offer explicit verification and replay the unchanged submission with the original dealership, key and a fresh challenge token.                                          |
+| `upload_closed`           | Stop and direct the visitor to the dealership with the accepted reference.                                                                                              |
+| `completion_accepted`     | Report queueing and skip further transfers. The public API does not report the final processing result.                                                                 |
 
-Replaying the original appraisal may recover upload instructions; it never extends their expiry.
-Photo completion acknowledges queueing, not finished image processing. Never create another appraisal
-to retry a photo. Do not log or persist signed URLs, completion tokens, or challenge tokens. Any future
-cross-reload recovery mechanism needs an explicit privacy/lifecycle design; it is not supplied by these
-presentation components.
+Run one transfer at a time. After an uncertain PUT, retry the original file with the signed
+write-once headers. A 412 response allows an explicit completion check. A lost completion
+response only needs a completion retry. Observe `expiresAt` for uploads and
+`completionExpiresAt` for confirmations. Replaying the appraisal never extends those windows.
+Keep the appraisal accepted throughout. Recovery ends on navigation or reload.
 
-Acceptance: no-photo submission; invalid files; accepted appraisal with partial photo failures;
-upload/retry/expiry/completion states; lost acknowledgments; original file/metadata matching; and no
-duplicate appraisal during recovery. Verify storage CORS and completion authorization in a test environment.
+Keep signed URLs, tokens, files and visitor data out of logs, storage and snapshots.
+Run `bun run test:e2e appraisal-photos` after the build for intercepted SDK calls and fixture
+storage with network traces disabled. Verify real storage CORS, completion authorization
+and private processing separately in an isolated hosted environment.
 
 ## 4. Release the connected website
 

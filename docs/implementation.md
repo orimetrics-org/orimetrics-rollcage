@@ -270,6 +270,12 @@ The connected sell page lists public contacts and paginated dealerships. Online 
 
 A clean export passed the frozen install, dependency audit, formatting, lint, type checks, Node and Vercel builds and 130 Chromium checks, including 14 appraisal and 22 inquiry cases. Reviewed phone and desktop renders, keyboard focus and automated accessibility checks. Synthetic tests cover empty and multi-page profiles, wrong organizations, stale selection, disabled admission, missing scripts, changed notices, duplicate clicks, cooldowns and lost responses. No live submissions or provider changes. Hosted access and verification remain release prerequisites.
 
+## Optional appraisal photos
+
+The selected dealership controls photo availability. Validate batches before sending and release previews on removal. Pair files with receipt entries in order, then reconcile by slug. Run one signed write or completion at a time. Keep the accepted reference visible across partial failures, honor separate deadlines and reuse the original request for explicit instruction recovery.
+
+A clean export passed the frozen install, dependency audit, formatting, lint, type checks, Node and Vercel builds and all 152 Chromium checks. These included 22 photo checks covering invalid metadata, branch isolation, reordered receipts, interruptions, expiry and independent recovery. Reviewed desktop and mobile layouts, keyboard removal and accessibility with synthetic files. Tests intercept API, verification and storage requests. Hosted browser permissions, signed storage and private image processing still need an isolated rehearsal.
+
 ## Remaining v1 milestones
 
-Add standalone dealership profiles, optional appraisal photos and upload recovery. Verify real domain ownership, deployment, QR destinations and canonical metadata before enabling search indexing. See [integration notes](sdk-integration.md).
+Add standalone dealership profiles. Verify real domain ownership, deployment, QR destinations and canonical metadata before enabling search indexing. See [integration notes](sdk-integration.md).

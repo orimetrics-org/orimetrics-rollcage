@@ -7,6 +7,7 @@ import { useCooldown } from "@features/intake/useCooldown";
 
 import Turnstile from "@features/intake/Turnstile";
 import Button from "@shared/ui/Button/Button";
+import PhotoProgress from "@features/intake/photos/PhotoProgress";
 import IntakeFields from "@features/intake/IntakeFields";
 import SubmissionFeedback from "@shared/ui/RequestBoundary/SubmissionFeedback";
 import styles from "@features/intake/Intake.module.css";
@@ -73,9 +74,9 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
     setResult({ status: "pending" });
     setToken("");
     try {
-      const message = await attempt.send(token);
+      const acceptance = await attempt.send(token);
       setDraft(emptyDraft);
-      setResult({ status: "accepted", message });
+      setResult({ status: "accepted", ...acceptance });
     } catch (error) {
       wait(error);
       const next = failure(error, attempt, recovering);
@@ -117,10 +118,9 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
       <h3 tabIndex={-1}>{appraisal ? "Your vehicle" : "Ask about this vehicle"}</h3>
       {(editable || pending) && (
         <IntakeFields
-          appraisal={appraisal}
+          destination={destination}
           pending={pending}
           draft={draft}
-          form={form}
           errors={errors}
           update={update}
         />
@@ -134,6 +134,7 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
             : {})}
         />
       </div>
+      {result.status === "accepted" && result.photos && <PhotoProgress session={result.photos} />}
       {waiting && <output>Please wait before trying again.</output>}
       {!recovering && verification}
       {editable && destination.kind === "appraisal" && (

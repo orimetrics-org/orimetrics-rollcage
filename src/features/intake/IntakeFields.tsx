@@ -1,8 +1,10 @@
 import React from "react";
 
+import { photoPolicy } from "@features/intake/photos/selection";
 import type { Destination } from "@features/intake/eligibility";
 import type { Draft, Errors } from "@features/intake/submission";
 
+import PhotoPicker from "@features/intake/photos/PhotoPicker";
 import Checkbox from "@shared/ui/Field/Checkbox";
 import SelectField from "@shared/ui/Field/SelectField";
 import Textarea from "@shared/ui/Field/Textarea";
@@ -10,23 +12,23 @@ import TextField from "@shared/ui/Field/TextField";
 import styles from "@features/intake/Intake.module.css";
 
 interface IntakeFieldsProps {
-  appraisal: boolean;
+  destination: Destination;
   pending: boolean;
-  form: Destination["form"];
   draft: Draft;
   errors: Errors;
   update: <K extends keyof Draft>(field: K, value: Draft[K]) => void;
 }
 
 const IntakeFields: React.FC<IntakeFieldsProps> = ({
-  appraisal,
+  destination,
   pending,
-  form,
   draft,
   errors,
   update,
 }) => {
-  const { limits, privacyNotice } = form;
+  const appraisal = destination.kind === "appraisal";
+  const policy = appraisal && photoPolicy(destination.form.photos);
+  const { limits, privacyNotice } = destination.form;
   const email = limits.maxEmails > 0;
   const phone = limits.maxPhones > 0;
   const local = draft.phone.trim() && !draft.phone.trim().startsWith("+");
@@ -78,6 +80,14 @@ const IntakeFields: React.FC<IntakeFieldsProps> = ({
             error={errors.condition ?? ""}
             onChange={(value) => update("condition", value)}
           />
+          {policy && (
+            <PhotoPicker
+              policy={policy}
+              selection={draft.photos}
+              onChange={(value) => update("photos", value)}
+            />
+          )}
+          {!policy && draft.photos.notice && <output>{draft.photos.notice}</output>}
           <h3>Your contact details</h3>
         </>
       )}
