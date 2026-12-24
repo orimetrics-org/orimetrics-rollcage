@@ -1,29 +1,36 @@
 import React from "react";
 
-import type { HeadersFunction, MetaFunction } from "react-router";
+import type { HeadersFunction } from "react-router";
 
-import { data } from "react-router";
+import type { Route } from "./+types/vehicle";
+import { readVehicle } from "@app/config/inventory.server";
+import { VehicleDetails } from "@features/inventory/index.inventory";
 
-import { DOCUMENT_HEADERS } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 
 import UnavailablePage from "@shared/ui/UnavailablePage/UnavailablePage";
 
-export const loader = () => data(null, { status: 503, headers: DOCUMENT_HEADERS });
-export const headers: HeadersFunction = () => DOCUMENT_HEADERS;
-export const meta: MetaFunction = () =>
-  pageMetadata(
-    "Vehicle information unavailable",
-    "Vehicle information is temporarily unavailable.",
-  );
+export const loader = ({ request, params }: Route.LoaderArgs) =>
+  readVehicle(request, params.listingSlug);
+export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
+export const meta: Route.MetaFunction = ({ loaderData: data }) =>
+  data?.state === "ready"
+    ? pageMetadata(data.item.title, data.item.description)
+    : pageMetadata(
+        "Vehicle information unavailable",
+        "Vehicle information is temporarily unavailable.",
+      );
 
-const VehicleRoute = (): React.JSX.Element => (
-  <UnavailablePage
-    title="Vehicle information is unavailable"
-    description="Please try again later to see this vehicle's details."
-    returnTo="/vehicles"
-    returnLabel="Back to vehicles"
-  />
-);
+const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) =>
+  loaderData.state === "ready" ? (
+    <VehicleDetails item={loaderData.item} images={loaderData.images} />
+  ) : (
+    <UnavailablePage
+      title="Vehicle information is unavailable"
+      description="Please try again later to see this vehicle's details."
+      returnTo="/vehicles"
+      returnLabel="Back to vehicles"
+    />
+  );
 
 export default VehicleRoute;

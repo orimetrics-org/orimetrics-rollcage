@@ -2,19 +2,22 @@ import React from "react";
 
 import type { HeadersFunction, MetaFunction } from "react-router";
 
-import { data, useSearchParams } from "react-router";
+import type { Route } from "./+types/vehicles";
+import { useSearchParams, Link } from "react-router";
 
-import { DOCUMENT_HEADERS } from "@app/routing/headers";
+import { readCollection } from "@app/config/inventory.server";
+import { Collection } from "@features/inventory/index.inventory";
+import Page from "@shared/ui/Page/Page";
+import styles from "@app/routes/browse.module.css";
 import { pageMetadata } from "@app/routing/metadata";
 
 import UnavailablePage from "@shared/ui/UnavailablePage/UnavailablePage";
 
-export const loader = () => data(null, { status: 503, headers: DOCUMENT_HEADERS });
-export const headers: HeadersFunction = () => DOCUMENT_HEADERS;
-export const meta: MetaFunction = () =>
-  pageMetadata("Vehicles", "Our vehicle collection will be available soon.");
+export const loader = ({ request }: Route.LoaderArgs) => readCollection(request);
+export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
+export const meta: MetaFunction = () => pageMetadata("Vehicles", "Browse our vehicle collection.");
 
-const VehiclesRoute = (): React.JSX.Element => {
+const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   const [params] = useSearchParams();
   const query = params.get("q") ?? "";
   const hasQuery = Boolean(query.trim());
@@ -24,6 +27,57 @@ const VehiclesRoute = (): React.JSX.Element => {
     collection = "Used vehicles";
   } else if (condition === "new") {
     collection = "New vehicles";
+  }
+  if (loaderData.state === "ready") {
+    return (
+      <Page title={collection}>
+        <search>
+          <form className={styles.search} action="/vehicles">
+            <input
+              key={query}
+              type="search"
+              name="q"
+              maxLength={200}
+              aria-label="Search vehicles"
+              placeholder="Make, model or keyword"
+              defaultValue={query}
+            />
+            {condition === "new" || condition === "used" ? (
+              <input type="hidden" name="condition" value={condition} />
+            ) : null}
+            <button type="submit">Search</button>
+          </form>
+        </search>
+        <div className={styles.pages}>
+          <h2>
+            {loaderData.total} {loaderData.total === 1 ? "result" : "results"}
+          </h2>
+          {(hasQuery || condition || loaderData.previous) && (
+            <Link to="/vehicles">Clear filters</Link>
+          )}
+        </div>
+        <Collection cards={loaderData.cards} />
+        {(loaderData.previous || loaderData.next) && (
+          <nav aria-label="Inventory pages" className={styles.pages}>
+            {loaderData.previous && <Link to={loaderData.previous}>Previous page</Link>}
+            {loaderData.next && <Link to={loaderData.next}>Next page</Link>}
+          </nav>
+        )}
+      </Page>
+    );
+  }
+  if (loaderData.state !== "setup") {
+    const invalid = loaderData.state === "invalid";
+    return (
+      <UnavailablePage
+        title={invalid ? "Check your search" : "We couldn’t load the collection"}
+        description={
+          invalid ? "Start a new search with up to 200 characters." : "Please try again later."
+        }
+        returnTo={invalid ? "/vehicles" : "/"}
+        returnLabel={invalid ? "Clear filters" : "Return home"}
+      />
+    );
   }
   return (
     <UnavailablePage
