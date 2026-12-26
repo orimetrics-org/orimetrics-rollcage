@@ -74,10 +74,11 @@ typography:
     fontWeight: 650
     lineHeight: 1.2
     letterSpacing: -0.035em
-  title-brand-browse:
-    fontSize: clamp(1rem, 2.2vw, 1.5rem)
-    fontWeight: 750
-    lineHeight: 1.6
+  title-discovery:
+    fontSize: clamp(1.25rem, 2vw, 1.625rem)
+    fontWeight: 650
+    lineHeight: 1.2
+    letterSpacing: -0.035em
   body:
     fontFamily: '"Manrope", system-ui, sans-serif'
     lineHeight: 1.6
@@ -321,7 +322,7 @@ text. Native controls inherit the body font. Body size follows the browser defau
 - **Headline:** ordinary page headings retain the general fluid `h1` role. Unavailable pages
   use the lighter `headline-unavailable` role. Vehicle details use `headline-detail`.
 - **Title:** section headings use the fluid `title` role. The inverse callout uses `title-callout`.
-  Vehicle titles scale with the card width. Fictional-brand links use `title-brand-browse`.
+  Vehicle titles scale with the card width. Brand and type links use `title-discovery`.
 - **Body and description:** paragraphs retain a maximum width of (65ch). The hero introduction
   scales from 1rem to 1.1875rem and balances lines on smaller screens. Page descriptions
   use `description`. Collection support text uses `section-description`.
@@ -355,13 +356,13 @@ A thin rule separates the photograph from the search field and quick searches. A
 and below, quick searches move under the field. The gap between homepage sections and
 before the footer is 4rem, shrinking to 3rem at 47rem and below.
 
-Vehicle details stack at 58rem. At 56rem, the header uses a menu toggle. The footer columns
-stack at 47rem. At 38rem, fictional-brand links stack with horizontal dividers.
+Vehicle details stack at 58rem. At 56rem, the header uses a menu toggle and the brand and
+type groups stack. The footer columns stack at 47rem.
 
 The public site and local showroom share a collection grid. It uses three columns, two at
 60rem and below, and one at 40rem and below. A single result spans the row. Two results split
-the row equally until the grid stacks. The showroom separates used and new vehicles and follows
-them with fictional-brand links. Filtering shows matching samples together.
+the row equally until the grid stacks. The showroom adds a separate new-vehicle collection
+below the three featured samples. Filtering shows matching samples together.
 
 ## Elevation & Depth
 
@@ -437,11 +438,18 @@ within the dealership section. Only the local showroom uses generated gallery vi
 
 ### Connected inventory
 
+Feature the three most recently published vehicles below the hero. Keep availability and price
+visible. Below the cards, pair outlined brand links with illustrated vehicle types on
+`--color-card-surface`. Each link includes the inventory-wide count as a description.
+Show the first three choices per group and use a native disclosure for additional choices.
+Either group can occupy the full width when the other is absent.
+
 On `/vehicles`, the collection title and live result count share a row with the search form.
 The form spans the available width at 64rem and below. Search accepts up to 200 characters
-and keeps the selected condition. All, Used, and New links preserve the search and reset the
-page. An accent underline and `aria-current` identify the active condition. Clear filters
-returns to the complete collection. Previous and Next links keep the filters in the URL.
+and keeps the selected condition, brand and vehicle type. All, Used, and New links preserve
+other filters and reset the page. An accent underline and `aria-current` identify the active
+condition. Brand and type selections sit in their own row with individual removal links.
+Clear filters returns to the complete collection. Previous and Next keep the filters in the URL.
 
 Before inventory is connected, the homepage and `/vehicles` show a covered car beside the
 availability message on `--color-card-surface`. On phones the photo sits below the message.

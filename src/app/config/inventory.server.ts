@@ -1,11 +1,12 @@
 import type { SiteClient } from "@app/config/environment.server";
 import type { PageRequest } from "@app/routing/publication.server";
-import type { VehicleListing, VehicleFilters, OrganizationProfile } from "@orimetrics/sdk";
+import type { VehicleListing, OrganizationProfile } from "@orimetrics/sdk";
 
 import { OrimetricsError } from "@orimetrics/sdk";
 import { data } from "react-router";
 import { isSafeSegment } from "@app/config/environment";
 import { cardSpecifications } from "@app/config/cardSpecifications";
+import { browseFilters, browseNavigation, discoveryLinks } from "@app/config/browse.server";
 import { siteClient } from "@app/config/environment.server";
 import {
   listingPath,
@@ -108,24 +109,12 @@ export const readCollection = async (args: PageRequest, home = false) => {
       { status: home ? 200 : 503, headers: DOCUMENT_HEADERS },
     );
   }
-  const params = new URL(request.url).searchParams;
-  const search = params.get("q")?.trim();
-  const condition = params.get("condition");
-  const offset = Number(params.get("offset") ?? 0);
-  if (
-    !home &&
-    (!Number.isInteger(offset) || offset < 0 || offset > 100000 || (search && search.length > 200))
-  ) {
+  const filters = home
+    ? { limit: 3, sort: "newest" as const }
+    : browseFilters(new URL(request.url).searchParams);
+  if (!filters) {
     return data({ state: "invalid" as const }, { status: 400, headers: DOCUMENT_HEADERS });
   }
-  const filters: VehicleFilters = home
-    ? { limit: 6 }
-    : {
-        limit: 12,
-        offset,
-        ...(search && { search }),
-        ...(condition === "new" || condition === "used" ? { condition: [condition] } : {}),
-      };
   try {
     const [page, registration] = await Promise.all([
       api.vehicles.list(filters, { signal: request.signal }),
@@ -148,28 +137,14 @@ export const readCollection = async (args: PageRequest, home = false) => {
       imageSrc: photos(api, item, false)[0]?.src ?? null,
       imageAlt: item.title,
     }));
-    const link = (next: number) => {
-      const query = new URLSearchParams();
-      if (filters.search) {
-        query.set("q", filters.search);
-      }
-      if (filters.condition?.[0]) {
-        query.set("condition", filters.condition[0]);
-      }
-      query.set("offset", String(next));
-      return "/vehicles?" + query.toString();
-    };
     return data(
       {
         state: "ready" as const,
         page: published,
         cards,
         total: page.total,
-        previous: page.offset ? link(Math.max(0, page.offset - page.limit)) : null,
-        next:
-          page.hasMore && page.offset + page.limit <= 100000
-            ? link(page.offset + page.limit)
-            : null,
+        discovery: home && cards.length ? discoveryLinks(page.facets) : null,
+        navigation: home ? null : browseNavigation(page, filters),
       },
       { headers },
     );

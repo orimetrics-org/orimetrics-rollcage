@@ -120,6 +120,14 @@ const galleryViews = [
 
 const categories = ["All vehicles", "SUV", "Hatchback", "Sedan"] as const;
 
+const sampleLinks = (key: "brand" | "category") =>
+  Array.from(new Set(vehicles.map((vehicle) => vehicle[key])), (label) => ({
+    label,
+    count: vehicles.filter((vehicle) => vehicle[key] === label).length,
+    to: "/dev/showroom?" + new URLSearchParams({ [key]: label }) + "#collection",
+  }));
+const discovery = { brands: sampleLinks("brand"), types: sampleLinks("category") };
+
 const ShowroomRoute = (): React.JSX.Element => {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -299,7 +307,7 @@ const ShowroomRoute = (): React.JSX.Element => {
     <Home
       {...SITE.home}
       availability=""
-      collectionTitle={browsing ? "Used vehicles" : SITE.home.collectionTitle}
+      discovery={browsing ? discovery : null}
       collection={collection}
       searchAction="/dev/showroom#collection"
       searchQuery={search}
@@ -332,29 +340,14 @@ const ShowroomRoute = (): React.JSX.Element => {
       quickSearches={quickSearches}
       moreCollections={
         browsing ? (
-          <>
-            <section aria-labelledby="new-vehicles-heading">
-              <h2 className={styles.sectionHeading} id="new-vehicles-heading">
-                New vehicles
-              </h2>
-              <Collection
-                cards={vehicles.filter((vehicle) => vehicle.condition === "new").map(toCard)}
-              />
-            </section>
-            <section aria-labelledby="brands-heading">
-              <h2 className={styles.sectionHeading} id="brands-heading">
-                Explore by brand
-              </h2>
-              <div className={styles.brandLinks}>
-                {["Northline", "Daybreak", "Crest"].map((name) => (
-                  <Link key={name} to={"/dev/showroom?brand=" + name + "#collection"}>
-                    {name}
-                    <Icon name="arrow" size={18} />
-                  </Link>
-                ))}
-              </div>
-            </section>
-          </>
+          <section aria-labelledby="new-vehicles-heading">
+            <h2 className={styles.sectionHeading} id="new-vehicles-heading">
+              New vehicles
+            </h2>
+            <Collection
+              cards={vehicles.filter((vehicle) => vehicle.condition === "new").map(toCard)}
+            />
+          </section>
         ) : null
       }
     />

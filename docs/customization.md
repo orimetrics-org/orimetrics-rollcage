@@ -14,7 +14,9 @@ Connected search titles use the published organization and vehicle names. See [l
 | ------------------------------------------------ | ---------------------------------------------------------- |
 | Business name and page description               | `name`, `description`                                      |
 | Hero headline, introduction, search availability | `home.title`, `home.description`, `home.availability`      |
-| Main collection heading and introduction         | `home.collectionTitle`, `home.collectionDescription`       |
+| Featured vehicles and introduction               | `home.featuredTitle`, `home.collectionDescription`         |
+| General collection heading                       | `home.collectionTitle`                                     |
+| Brand and vehicle type headings                  | `home.brandTitle`, `home.typeTitle`                        |
 | Selling section                                  | `home.sellTitle`, `home.sellDescription`, `home.sellImage` |
 | Footer introduction and closing line             | `footer.description`, `footer.closingLine`                 |
 
@@ -95,6 +97,17 @@ on dark surfaces. These roles keep those actions readable independently of the m
 
 ## Vehicle cards and collections
 
+Featured vehicles are the three most recently published listings, including any marked
+reserved. Keep the introduction consistent with that order. The collection link uses the
+full inventory count. The brand and vehicle type groups show the names and counts published
+by Orimetrics. Groups without options are omitted. The first three links in each group are
+visible immediately. A disclosure opens the rest, even without JavaScript.
+
+The [discovery styles](../src/features/home/Discovery/Discovery.module.css) and
+[vehicle illustrations](../src/features/home/Discovery/TypeIllustration.tsx) use the brand
+palette. A type without a matching side profile uses a generic front view. The illustrations
+are navigation aids. Each listing uses its own published photos.
+
 The homepage, inventory and showroom use the same [collection grid](../src/features/inventory/Collection.module.css)
 and [card styles](../src/features/inventory/VehicleCard/VehicleCard.module.css). In `brand.css`,
 `--color-card-edge` sets the card outline and price divider. `--color-card-surface` sets the
@@ -121,7 +134,7 @@ belong only to local samples. Published listings use the dealership’s own phot
 ## Preview the site
 
 Run `bun run dev` and open `/dev/showroom` to review the full design with sample vehicle cards,
-search, category/brand filters, new/used collections, and details. The preview is clearly labelled,
+search, brand and type links, featured and new vehicles, and details. The preview is clearly labelled,
 sends nothing, and is excluded from production. Detail links retain the search/category/brand
 filters, including after reload. Both return links and browser Back restore collection focus; an
 empty-result reset returns keyboard focus to search. Clearing a brand preserves other filters;

@@ -43,6 +43,8 @@ const branches = ["North", "Central", "West", "East", "Valley", "Market", "South
   contact: { ...contact, publicPhone: null, publicEmail: name.toLowerCase() + "@example.com" },
 }));
 const range = { min: null, max: null };
+const brand = { value: "r&d motors", label: "R&D Motors" };
+const vehicleType = { value: "coupé", label: "Coupé" };
 const path = "/public/o/example-motors/vehicles";
 export const inventory = (url, headers) => {
   const { pathname, searchParams } = new URL(url, "http://localhost");
@@ -126,24 +128,29 @@ export const inventory = (url, headers) => {
   }
   const limit = Number(searchParams.get("limit"));
   const offset = Number(searchParams.get("offset"));
-  const empty = search === "empty" || searchParams.get("condition") === "new";
+  const empty =
+    search === "empty" ||
+    searchParams.get("condition") === "new" ||
+    (searchParams.has("brand") && searchParams.get("brand") !== brand.value) ||
+    (searchParams.has("vehicleType") && searchParams.get("vehicleType") !== vehicleType.value);
   const many = search === "multiple";
+  const total = empty ? 0 : Number(many) * 12 + 1;
   return send(200, {
     listings: empty ? [] : [vehicle],
     limit,
     offset,
     sort: "newest",
-    hasMore: many && offset === 0,
-    total: empty ? 0 : Number(many) * 12 + 1,
+    hasMore: many && !empty && offset === 0,
+    total,
     facets: {
       dealership: [],
       city: [],
-      brand: [],
+      brand: empty ? [] : [{ ...brand, count: total }],
       model: [],
       condition: [],
       fuelType: [],
       transmission: [],
-      vehicleType: [],
+      vehicleType: empty ? [] : [{ ...vehicleType, count: total }],
       availability: [],
     },
     ranges: { priceUsd: range, year: range, mileageKm: range },

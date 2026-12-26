@@ -420,9 +420,9 @@
         "displayName": "Footer link",
         "purpose": "Full-width navigation rows with trailing arrows."
       },
-      "title-brand-browse": {
-        "displayName": "Fictional-brand browsing title",
-        "purpose": "Fluid bold links in the local showroom’s divided fictional-brand row."
+      "title-discovery": {
+        "displayName": "Inventory discovery title",
+        "purpose": "Brand and vehicle type links above their inventory counts."
       }
     },
     "shadows": [

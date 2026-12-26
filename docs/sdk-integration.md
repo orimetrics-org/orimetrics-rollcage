@@ -4,6 +4,19 @@ Rollcage includes the [SDK source revision 6486c16](https://github.com/orimetric
 
 Server loaders call `createHostedClient` with the public slug. The API host is fixed. Only for local integration tests, `ORIMETRICS_LOCAL_API` accepts a loopback HTTP origin with a port. Never set it on a hosted site. The browser loads vehicle photos from the public API. Listings, details, search and pagination are connected. An absent slug keeps the preview disconnected.
 
+## Homepage discovery
+
+The homepage requests `vehicles.list({ limit: 3, sort: "newest" })`. Rollcage features those
+listings in publication order. The public contract has no editorial featured flag. Use the
+response's `total`, `facets.brand` and `facets.vehicleType` for inventory-wide counts. Neither
+a second inventory request nor a full catalog download is needed.
+
+Each facet link displays the public label and encodes the option value in `/vehicles`.
+Rollcage accepts one `brand` and one `vehicleType` together with `q`, `condition` and `offset`.
+The server translates `q` into `search` and validates the supported fields with the SDK.
+Keep selections in the URL when a search removes them from the response facets. The clear
+action for each selection must remain available even when no listings match.
+
 ## Before enabling visitor submissions
 
 - Verify the credential-free public API policy for the registered website origin, `Content-Type`, `Idempotency-Key`, and photo-completion

@@ -89,39 +89,8 @@
   letter-spacing: -0.045em;
   margin-bottom: var(--space-8);
 }
-.brandLinks {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-block: 1px solid var(--color-border);
-}
-.brandLinks a {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  align-items: center;
-  padding: var(--space-8);
-  font-size: clamp(1rem, 2.2vw, 1.5rem);
-  font-weight: 750;
-  text-decoration: none;
-}
-.brandLinks a + a {
-  border-left: 1px solid var(--color-border);
-}
-.brandLinks a:hover {
-  background: var(--color-surface);
-}
 @media (max-width: 38rem) {
   .search {
     width: 100%;
-  }
-  .brandLinks {
-    grid-template-columns: 1fr;
-  }
-  .brandLinks a {
-    padding: var(--space-6) 0;
-  }
-  .brandLinks a + a {
-    border-left: 0;
-    border-top: 1px solid var(--color-border);
   }
 }

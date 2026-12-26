@@ -56,7 +56,7 @@ App loaders use the official SDK through `config/inventory.server.ts`. Home and 
 
 Home, the showroom and successfully loaded public vehicle details use the full-width shell.
 Other pages keep their contained layout.
-Home composes Hero, the inventory sections, and the selling section. The component and CSS in
+Home composes Hero, featured vehicles, brand and type links, and the selling section. The component and CSS in
 `features/home/Hero/` own the photograph, headline, actions, search form, and quick searches.
 The desktop header links to the field by its stable `home-search` ID on pages with a hero.
 Home’s collection, quickSearches, and moreCollections props are deliberate composition slots. Public
@@ -98,10 +98,15 @@ describes its price. Container queries place the image beside the details on wid
 The showroom passes its search field through `collectionAction` and the visible count through
 `collectionCount`. Brand and category filters have separate clear actions.
 
-On connected inventory, the native GET form keeps the condition. All, Used and New links
-keep the submitted search. Both actions drop the page offset. Previous and Next links come
-from the loader. InventoryUnavailable presents the covered-car image on the homepage and
-`/vehicles` only when the site lacks an inventory connection.
+On the public homepage, one `vehicles.list` call provides the three most recently published
+listings, the total, and the brand and vehicle type facets. `config/browse.server.ts` turns
+the facets into links for `features/home/Discovery`. The showroom builds the same link props
+from its samples and routes them back to its local filters.
+
+On connected inventory, the native GET form keeps the condition, brand and vehicle type.
+All, Used and New links retain the other filters. Changes drop the offset. The loader
+supplies the condition, removal and pagination links. InventoryUnavailable presents the
+covered-car image on the homepage and `/vehicles` only when the site lacks an inventory connection.
 
 ## Vehicle details
 

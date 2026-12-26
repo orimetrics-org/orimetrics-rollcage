@@ -199,6 +199,9 @@ test("collection and unavailable pages reflow at narrow and intermediate widths"
 });
 
 test("hero search and brand browsing stay local and survive browser history", async ({ page }) => {
+  await expect(
+    page.getByRole("region", { name: SITE.home.featuredTitle }).getByRole("article"),
+  ).toHaveCount(3);
   await expect(page.getByRole("heading", { name: "New vehicles", exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "What are you looking for?" }).fill("city");
   await page.getByRole("button", { name: "Search vehicles", exact: true }).click();
@@ -213,6 +216,13 @@ test("hero search and brand browsing stay local and survive browser history", as
   await expect(page.getByRole("article")).toHaveCount(2);
   await page.getByRole("link", { name: "Clear brand", exact: true }).click();
   await expect(page.getByRole("article")).toHaveCount(4);
+  const types = page.getByRole("region", { name: SITE.home.typeTitle });
+  const suv = types.getByRole("link", { name: "SUV", exact: true });
+  await expect(suv).toHaveAccessibleDescription("2 vehicles");
+  await suv.press("Enter");
+  await expect(page).toHaveURL("/dev/showroom?category=SUV#collection");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(types).toHaveCount(0);
 });
 
 test("detail return links preserve all filters after reload and restore the originating card", async ({

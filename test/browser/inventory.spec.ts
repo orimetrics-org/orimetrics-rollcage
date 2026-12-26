@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { cardSpecifications } from "@app/config/cardSpecifications";
+import { SITE } from "@app/config/site";
 import { api } from "./intake";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
@@ -46,6 +47,72 @@ test("legacy links redirect only for the configured organization", async ({ requ
   expect(foreign.status()).toBe(404);
   expect(await foreign.text()).toContain("Page not found");
   expect(invalid.status()).toBe(404);
+});
+
+const brand = "brand=r%26d+motors";
+const vehicleType = "vehicleType=coup%C3%A9";
+
+test("home features published vehicles and links to inventory by brand and type", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/");
+  const featured = page.getByRole("region", { name: SITE.home.featuredTitle });
+  await expect(featured.getByRole("article")).toHaveCount(1);
+  const brands = page.getByRole("region", { name: SITE.home.brandTitle });
+  const types = page.getByRole("region", { name: SITE.home.typeTitle });
+  const make = brands.getByRole("link", { name: "R&D Motors", exact: true });
+  const coupe = types.getByRole("link", { name: "Coupé", exact: true });
+  await expect(make).toHaveAccessibleDescription("1 vehicle");
+  await expect(coupe).toHaveAccessibleDescription("1 vehicle");
+  const appraisal = page.getByRole("region", { name: SITE.home.sellTitle });
+  await appraisal.scrollIntoViewIfNeeded();
+  await appraisal.locator("img").evaluate((photo: HTMLImageElement) => photo.decode());
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: testInfo.outputPath("connected-home.png"), fullPage: true });
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(result.violations).toEqual([]);
+  await make.press("Enter");
+  await expect(page).toHaveURL("/vehicles?" + brand);
+  await expect(page.getByRole("link", { name: "Clear brand R&D Motors" })).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.goBack();
+  await coupe.click();
+  await expect(page).toHaveURL("/vehicles?" + vehicleType);
+  await expect(page.getByRole("link", { name: "Clear vehicle type Coupé" })).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  for (const key of ["brand", "vehicleType"]) {
+    await page.goto("/vehicles?" + key + "=unknown");
+    await expect(page.getByRole("heading", { name: "No vehicles match" })).toBeVisible();
+    await expect(page.getByText("unknown", { exact: false })).toBeVisible();
+    await page.getByRole("link", { name: "Clear filters" }).click();
+    await expect(page).toHaveURL("/vehicles");
+    expect((await page.goto("/vehicles?" + key + "=" + "x".repeat(501)))?.status()).toBe(400);
+  }
+});
+
+test.describe("discovery without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("facet values survive search, condition changes and paging", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "R&D Motors", exact: true }).click();
+    await expect(page).toHaveURL("/vehicles?" + brand);
+    const facets = brand + "&" + vehicleType;
+    await page.goto("/vehicles?" + facets + "&offset=12");
+    await page.getByRole("searchbox").fill("multiple");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL("/vehicles?q=multiple&" + facets);
+    await page.getByRole("link", { name: "Used", exact: true }).click();
+    const prefix = "/vehicles?q=multiple&condition=used&";
+    await expect(page).toHaveURL(prefix + facets);
+    await page.getByRole("link", { name: "Next page" }).click();
+    await expect(page).toHaveURL(prefix + facets + "&offset=12");
+    await page.getByRole("link", { name: "Clear brand" }).click();
+    await expect(page).toHaveURL(prefix + vehicleType);
+    await page.getByRole("link", { name: "Clear vehicle type" }).click();
+    await expect(page).toHaveURL("/vehicles?q=multiple&condition=used");
+  });
 });
 
 test("published listings work without JavaScript, including QR links and public contacts", async ({

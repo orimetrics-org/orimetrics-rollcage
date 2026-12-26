@@ -387,6 +387,21 @@ and a replacement logo. Checked Back to top on inventory, appraisal and missing 
 as a filtered showroom detail. Before launch, verify the dealership’s logo contrast, sign-off
 and copyright line.
 
+## Homepage inventory discovery
+
+One public SDK listing request supplies three featured vehicles in newest publication order,
+the inventory total and the brand and vehicle type links. Omit empty groups and keep sample
+vehicles in the local showroom. On `/vehicles`, selected brand and type values persist across
+search, condition links and pagination. Each selection can be cleared independently.
+The [SDK notes](sdk-integration.md#homepage-discovery) describe the query mapping.
+
+Formatting, lint, strict types, production build, ten server tests and 172 Chromium checks
+passed locally. Reviewed desktop and mobile renders using simulated SDK responses and the
+showroom. Checked widths from 320px to 1920px, long labels, one or both groups missing,
+expanded choices, encoded links, keyboard focus, accessibility and browsing without JavaScript.
+Before launch, verify published names, counts, type illustrations and listing order against
+the dealership’s inventory.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

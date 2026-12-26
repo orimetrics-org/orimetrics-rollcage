@@ -17,6 +17,7 @@ test("serves the English page in the initial HTML", async ({ request }) => {
   expect(html).toContain("Our collection is on its way");
   expect(html).not.toContain("sample-hatchback");
   expect(html).not.toContain("$28,500");
+  expect(html).not.toMatch(/href="\/vehicles\?(brand|vehicleType)=/);
   expect(html).toContain('name="robots" content="noindex, nofollow"');
 });
 

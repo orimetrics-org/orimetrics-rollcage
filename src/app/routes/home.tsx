@@ -22,6 +22,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) =>
 const HomeRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   const [params] = useSearchParams();
   const setup = loaderData.state === "setup";
+  const discovery = loaderData.state === "ready" ? loaderData.discovery : null;
   const unavailable = setup ? (
     <InventoryUnavailable>
       <h2>Our collection is on its way.</h2>
@@ -36,7 +37,10 @@ const HomeRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
       availability={setup ? SITE.home.availability : ""}
       searchQuery={params.get("q") ?? ""}
       collectionAction={loaderData.state === "ready" ? undefined : null}
+      {...(loaderData.state === "ready" && { collectionCount: loaderData.total })}
       collectionTitle={setup ? "" : SITE.home.collectionTitle}
+      collectionDescription={discovery ? SITE.home.collectionDescription : ""}
+      discovery={discovery}
       collection={
         loaderData.state === "ready" ? <Collection cards={loaderData.cards} /> : unavailable
       }

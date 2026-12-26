@@ -42,18 +42,10 @@ const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   } else if (condition === "new") {
     collection = "New vehicles";
   }
-  if (loaderData.state === "ready") {
-    const { cards, total, previous, next } = loaderData;
-    const conditionHref = (value: string) => {
-      const filters = new URLSearchParams();
-      if (hasQuery) {
-        filters.set("q", query);
-      }
-      if (value) {
-        filters.set("condition", value);
-      }
-      return filters.size ? "/vehicles?" + filters : "/vehicles";
-    };
+  if (loaderData.state === "ready" && loaderData.navigation) {
+    const { cards, total } = loaderData;
+    const { previous, next, selections, conditions: destinations } = loaderData.navigation;
+    const filtered = hasQuery || Boolean(condition) || selections.length > 0;
 
     return (
       <section aria-labelledby="inventory-title">
@@ -77,6 +69,9 @@ const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
                 defaultValue={query}
               />
               {condition && <input type="hidden" name="condition" value={condition} />}
+              {selections.map(({ key, value }) => (
+                <input key={key} type="hidden" name={key} value={value} />
+              ))}
               <button type="submit">Search</button>
             </form>
           </search>
@@ -86,20 +81,34 @@ const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
             {conditions.map(({ value, label }) => (
               <Link
                 key={value}
-                to={conditionHref(value)}
+                to={destinations[value]}
                 aria-current={condition === value ? "page" : undefined}
               >
                 {label}
               </Link>
             ))}
           </nav>
-          {(hasQuery || filter || previous) && (
+          {(filtered || previous) && (
             <Link className={styles.clear} to="/vehicles">
               <Icon name="close" size={16} /> Clear filters
             </Link>
           )}
         </div>
-        <Collection cards={cards} filtered={hasQuery || Boolean(condition)} />
+        {selections.length > 0 && (
+          <div className={styles.selections}>
+            {selections.map(({ key, label, clear }) => (
+              <Link
+                className={styles.selection}
+                key={key}
+                to={clear}
+                aria-label={(key === "brand" ? "Clear brand " : "Clear vehicle type ") + label}
+              >
+                {label} <Icon name="close" size={16} />
+              </Link>
+            ))}
+          </div>
+        )}
+        <Collection cards={cards} filtered={filtered} />
         {(previous || next) && (
           <nav aria-label="Inventory pages" className={styles.pages}>
             {previous && (
@@ -123,7 +132,9 @@ const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
       <UnavailablePage
         title={invalid ? "Check your search" : "We couldn’t load the collection"}
         description={
-          invalid ? "Start a new search with up to 200 characters." : "Please try again later."
+          invalid
+            ? "Check the filters or start a new search with up to 200 characters."
+            : "Please try again later."
         }
         returnTo={invalid ? "/vehicles" : "/"}
         returnLabel={invalid ? "Clear filters" : "Return home"}

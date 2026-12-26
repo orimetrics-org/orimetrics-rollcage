@@ -222,6 +222,55 @@ test("outages stay private and recover on the next request", async () => {
   expectPage(await read("/"), site + "/");
 });
 
+test("one newest listing page drives featured cards and inventory-wide discovery", async () => {
+  const reads = [];
+  intercept = (body, url) => {
+    if (body.listings) {
+      reads.push(Object.fromEntries(url.searchParams));
+      body.total = 15;
+      body.hasMore = true;
+      body.listings = ["third", "second", "first"].map((slug) => ({
+        ...body.listings[0],
+        slug,
+      }));
+      body.facets.brand = [
+        { label: "A & B", value: "a & b", count: 9 },
+        { label: "Hidden", value: "hidden", count: 0 },
+        { label: " ", value: "blank", count: 6 },
+        ...["alpha", "beta", "gamma"].map((value) => ({ label: value, value, count: 2 })),
+      ];
+      body.facets.vehicleType = [];
+    }
+  };
+  const home = await read("/?q=other&brand=unknown&offset=12");
+  assert.equal(home.status, 200);
+  assert.deepEqual(reads, [{ sort: "newest", limit: "3" }]);
+  const html = home.body.split("</main>")[0].replaceAll("<!-- -->", "");
+  assert.deepEqual(
+    [...html.matchAll(/href="\/vehicles\/([^"]+)"/gu)].map((match) => match[1]),
+    ["third", "second", "first"],
+  );
+  assert.match(html, /View all 15 vehicles/);
+  assert.ok(html.includes('href="/vehicles?brand=a+%26+b"'));
+  assert.match(html, /9 vehicles/);
+  assert.match(html, /<details[^>]*>.*href="\/vehicles\?brand=gamma"/s);
+  assert.doesNotMatch(html, /brand=hidden|brand=blank|vehicleType=/);
+  expectPage(await read("/vehicles?brand=alpha&vehicleType=suv"));
+});
+
+test("empty inventory never advertises categories or a featured listing", async () => {
+  intercept = (body) => {
+    if (body.listings) {
+      body.listings = [];
+      body.total = 0;
+    }
+  };
+  const home = await read("/");
+  assert.equal(home.status, 200);
+  assert.match(home.body, /No vehicles to show right now/);
+  assert.doesNotMatch(home.body, /<article|href="\/vehicles\?(brand|vehicleType)=/);
+});
+
 test("router data endpoints and duplicate query variants are never search results", async () => {
   for (const path of ["/_root.data", "/sell.data", "/vehicles.data", "/vehicles/inquiry.data"]) {
     const response = await read(path);
