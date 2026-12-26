@@ -302,6 +302,18 @@ passed locally. Reviewed desktop and phone renders of the home page, showroom, a
 The showroom test compares brand values across navigation without fixing them to starter colors.
 For each client, apply approved assets and values in their copy and recheck contrast and layout.
 
+## Dealership homepage and showroom
+
+Removed the buying guide, FAQ, selling instructions, and local branding walkthrough. The selling
+section links to appraisals. Keep customization instructions in the documentation and mark sample
+vehicles on their cards and detail pages. Preserve unavailable inventory notices and form feedback.
+
+Formatting, lint, types, the build, eight server tests, and 154 Chromium checks passed on the final run.
+Reviewed desktop and phone renders of the homepage, showroom, and vehicle details.
+The browser suite checks showroom navigation, the absence of branding instructions, and one, two,
+and three cards per row at phone, tablet, and desktop widths. Client copy and real inventory still
+depend on site configuration and a verified organization.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

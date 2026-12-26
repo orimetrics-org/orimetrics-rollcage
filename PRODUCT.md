@@ -56,8 +56,8 @@ Customer deployment requires a verified organization and domain. The website reg
 ## Autaris layout and client migration
 
 The template follows the existing Autaris public homepage hierarchy more closely: dark navigation,
-full-width photographic search hero, quick searches, collection sections, brand browsing, selling
-steps, buying guidance, and FAQ. Brand colors and identity stay configurable. The local showroom
+full-width photographic search hero, quick searches, collection sections, brand browsing, and a
+selling call to action. Brand colors and identity stay configurable. The local showroom
 uses the site theme for sample used/new collections. The public site remains honest
 about unavailable inventory. The intended first client migration is from the Autaris PoC to
 Orimetrics. That migration still requires verified client content, legacy URL/QR

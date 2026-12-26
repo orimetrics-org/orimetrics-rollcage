@@ -22,7 +22,6 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const previewCollection = "/dev/showroom" + (collectionParams.size ? "?" + collectionParams : "");
   const vehiclesHref = isShowroom ? previewCollection + "#collection" : "/vehicles";
   const sellHref = isShowroom ? previewCollection + "#sell-heading" : "/sell";
-  const questionsHref = isShowroom ? previewCollection + "#questions" : "/#questions";
   const mainRef = React.useRef<HTMLElement>(null);
   const previousPath = React.useRef(location.pathname);
   const isNavigating = navigation.state !== "idle";
@@ -132,17 +131,9 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
               <p>{SITE.footer.description}</p>
             </div>
             <div className={styles.footerLinks}>
-              <div>
-                <strong>Explore</strong>
-                <Link to={homeHref}>Home</Link>
-                <Link to={vehiclesHref}>Our vehicles</Link>
-                <Link to={sellHref}>Sell your car</Link>
-              </div>
-              <div>
-                <strong>Good to know</strong>
-                <Link to={questionsHref}>Common questions</Link>
-                <Link to="/">{isShowroom ? "Exit preview to public site" : "Back to home"}</Link>
-              </div>
+              <Link to="/">Home</Link>
+              <Link to={vehiclesHref}>Our vehicles</Link>
+              <Link to={sellHref}>Sell your car</Link>
             </div>
           </div>
           <div className={styles.footerBottom}>

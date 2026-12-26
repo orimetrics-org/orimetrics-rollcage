@@ -10,24 +10,20 @@ components to replace the homepage's editorial content or footer prose. Leave `n
 to use the public business name on connected pages. A custom name controls the header and footer.
 Connected search titles use the published organization and vehicle names. See [launch settings](deployment.md#launch-in-search).
 
-| Content                                          | Configuration field                                           |
-| ------------------------------------------------ | ------------------------------------------------------------- |
-| Business name and page description               | `name`, `description`                                         |
-| Hero headline, introduction, search availability | `home.title`, `home.description`, `home.availability`         |
-| Main collection heading and introduction         | `home.collectionTitle`, `home.collectionDescription`          |
-| Selling introduction and ordered steps           | `home.sellTitle`, `home.sellDescription`, `home.sellingSteps` |
-| Buying-guide heading and advice                  | `home.guide.title`, `home.guide.items`                        |
-| FAQ heading, introduction, questions and answers | `home.faq.title`, `home.faq.description`, `home.faq.items`    |
-| Footer introduction and closing line             | `footer.description`, `footer.closingLine`                    |
+| Content                                          | Configuration field                                   |
+| ------------------------------------------------ | ----------------------------------------------------- |
+| Business name and page description               | `name`, `description`                                 |
+| Hero headline, introduction, search availability | `home.title`, `home.description`, `home.availability` |
+| Main collection heading and introduction         | `home.collectionTitle`, `home.collectionDescription`  |
+| Selling section                                  | `home.sellTitle`, `home.sellDescription`              |
+| Footer introduction and closing line             | `footer.description`, `footer.closingLine`            |
 
-Keep the existing object structure and edit the quoted text. Each selling/guide item has a `title`
-and `description`; each FAQ item has a `question` and `answer`. Keep titles/questions unique within
-a group. The default three-item groups are a useful starting point; check the layout if adding more.
+Keep the existing object structure and edit the quoted text.
 Use plain text, not HTML. Type checking catches missing fields, but cannot verify business claims.
 
 `home.availability` appears directly below the search label and is also announced as the input's
 accessible description. Keep it explicit that search is unavailable until real inventory is connected.
-The local showroom supplies its own sample-search explanation and used-collection heading.
+The showroom and connected homepage omit this notice.
 
 Functional labels such as Search, Reset filters, navigation links, and unavailable/error states stay
 with the components or routes that own their behavior. They are not dealership marketing copy.
@@ -70,15 +66,11 @@ empty-result reset returns keyboard focus to search. Clearing a brand preserves 
 collection links retain the current browsing context. Both search fields preserve category and brand.
 Active category and brand labels stay beside the results, with separate clear actions. Changing
 category also preserves the brand and search text.
-The header, hero, and footer keep browsing inside the showroom. “View public selling page” and
-“Exit preview to public site” explicitly leave it. Public navigation is unchanged.
+The footer Home link opens the public homepage. The selling section links to `/sell`.
 Without a slug, searches report unavailable inventory, show the submitted text, and offer Edit your
 search to restore it. Preserve this honest recovery behavior when changing copy or styling.
 
-Use “How to apply your brand” to reach
-an expandable guide with the exact files, a ready-to-use LLM request, and verification steps. This
-request has a Copy button with confirmation; if clipboard access is blocked, select and copy the text manually. The
-local design aid does not add a customer-facing setting. Sample content lives only in `src/app/development/showroom.tsx`.
+Sample content lives only in `src/app/development/showroom.tsx`.
 
 Open `/dev/components` after the printed local address. This local-only page
 shows buttons, labels, validation, and disabled controls. Its sample form does
@@ -86,8 +78,7 @@ not send information or save it. The preview route is excluded from production b
 Use `/dev/states` to check feedback colors and messages after a style change. Read [DESIGN.md](../DESIGN.md)
 for the current visual conventions.
 
-The homepage uses the Autaris browsing order: full-width photo/search, quick searches, inventory,
-selling steps, buying guidance, and FAQ. Its content width stays aligned with the header/footer.
+The homepage moves from the search hero and quick searches to inventory and a selling section. Its content width stays aligned with the header/footer.
 `Home` accepts collection, quick-search, and additional-collection content from app composition;
 keep SDK requests in route loaders. Public search uses a native GET form and stays
 usable without JavaScript, including when inventory is connected.
@@ -102,7 +93,7 @@ Start with the [branding request](../README.md#copy-this-into-your-coding-assist
 > tokens, keep readable hover and keyboard-focus states, and check the home page and component
 > preview on desktop and mobile. Preserve routing, configuration, and all form behavior.
 
-> Replace the business name, homepage introduction, selling steps, buying advice, FAQs, and footer
+> Replace the business name, homepage introduction, selling section, and footer
 > with the text I provide. Keep editorial changes in `src/app/config/site.ts`, preserve the typed
 > structure and truthful search-availability notice, and leave functional labels and routes intact.
 > Check desktop/mobile wrapping and run the project checks. Do not invent business claims.

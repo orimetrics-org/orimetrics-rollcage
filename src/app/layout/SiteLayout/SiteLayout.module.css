@@ -95,19 +95,10 @@
   color: var(--color-inverse-muted);
 }
 .footerLinks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(8rem, 1fr));
-  gap: var(--space-16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
   font-size: 0.875rem;
-}
-.footerLinks div {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-}
-.footerLinks strong {
-  font-weight: 600;
-  margin-bottom: var(--space-3);
 }
 .footerLinks a {
   display: inline-flex;
@@ -196,9 +187,5 @@
   }
   .footerTop {
     flex-direction: column;
-  }
-  .footerLinks {
-    width: 100%;
-    gap: var(--space-8);
   }
 }

@@ -1,8 +1,8 @@
 # Move the Autaris public site to Rollcage
 
 Rollcage now follows the Autaris public homepage structure: a dark navigation bar, full-width
-photographic hero with search, quick searches, inventory collections, brand browsing, selling
-steps, buying guidance, and FAQ. The template remains brand-neutral and English-only.
+photographic hero with search, quick searches, inventory collections, brand browsing, and a
+selling call to action. The template remains brand-neutral and English-only.
 
 This is a layout foundation, not a completed client migration. SDK integration, real inventory,
 contact information, submissions, production indexing, and domain cutover remain pending.

@@ -194,127 +194,35 @@
   gap: var(--space-4);
   margin-bottom: var(--space-8);
 }
-.sectionHeading p,
-.questions > div > p {
+.sectionHeading p {
   color: var(--color-muted);
   margin-top: var(--space-3);
   font-size: 0.9375rem;
 }
 .sell {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: clamp(var(--space-6), 4vw, var(--space-12));
   border-top: 2px solid var(--color-highlight);
   background: var(--color-inverse);
   color: var(--color-on-inverse);
 }
-.sellCopy {
-  padding: clamp(var(--space-6), 4vw, var(--space-12));
-}
 .sellCopy h2 {
   font-size: clamp(2rem, 3.2vw, 3rem);
-  max-width: 16ch;
   line-height: 1.15;
 }
 .sellCopy > p {
   color: var(--color-inverse-muted);
   font-size: 0.9375rem;
-  margin-block: var(--space-6);
-  max-width: 42ch;
+  margin-top: var(--space-3);
 }
-.sellCopy > a {
+.sell > a {
   --color-accent: var(--color-highlight);
   --color-on-accent: var(--color-on-highlight);
   --color-accent-hover: var(--color-highlight-hover);
-}
-.sellSteps {
-  list-style: none;
-  display: grid;
-  align-content: center;
-  gap: var(--space-6);
-  padding: clamp(var(--space-6), 4vw, var(--space-12));
-  margin: 0;
-  border-left: 1px solid var(--color-inverse-border);
-}
-.sellSteps li {
-  display: flex;
-  gap: var(--space-4);
-}
-.stepNumber {
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  color: var(--color-highlight);
-}
-.sellSteps h3,
-.guide h3 {
-  font-size: 1rem;
-  font-weight: 750;
-  line-height: 1.4;
-}
-.sellSteps p {
-  color: var(--color-inverse-muted);
-  font-size: 0.875rem;
-  margin-top: var(--space-2);
-}
-.guideItems {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: var(--space-8);
-  border-block: 1px solid var(--color-border);
-}
-.guideItems > div {
-  padding: var(--space-8);
-}
-.guideItems > div:first-child {
-  padding-left: 0;
-}
-.guideItems > div + div {
-  border-left: 1px solid var(--color-border);
-}
-.guideItems p {
-  color: var(--color-muted);
-  margin-top: var(--space-3);
-  font-size: 0.875rem;
-}
-.questions {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: var(--space-16);
-  scroll-margin-top: var(--space-8);
-}
-.questionList {
-  border-top: 1px solid var(--color-border);
-}
-.questionList details {
-  border-bottom: 1px solid var(--color-border);
-}
-.questionList summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-6);
-  font-size: 0.9375rem;
-  font-weight: 650;
-  cursor: pointer;
-  list-style: none;
-}
-.questionList summary::-webkit-details-marker {
-  display: none;
-}
-.questionList summary svg {
-  flex-shrink: 0;
-  transition: transform var(--motion-duration) var(--ease-out);
-}
-.questionList details[open] summary svg {
-  transform: rotate(45deg);
-}
-.questionList details p {
-  padding-bottom: var(--space-6);
-  padding-right: var(--space-8);
-  color: var(--color-muted);
-  font-size: 0.875rem;
-  line-height: 1.8;
 }
 @media (max-width: 56rem) {
   .heroContent {
@@ -322,13 +230,6 @@
   }
   .hero::after {
     background: color-mix(in srgb, var(--color-inverse) 86%, transparent);
-  }
-  .questions {
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
-  }
-  .guideItems > div {
-    padding: var(--space-6);
   }
 }
 @media (max-width: 38rem) {
@@ -346,20 +247,5 @@
   }
   .actions {
     gap: var(--space-3);
-  }
-  .sell,
-  .guideItems {
-    grid-template-columns: 1fr;
-  }
-  .sellSteps {
-    border-left: 0;
-    border-top: 1px solid var(--color-inverse-border);
-  }
-  .guideItems > div {
-    padding: var(--space-6) 0;
-  }
-  .guideItems > div + div {
-    border-left: 0;
-    border-top: 1px solid var(--color-border);
   }
 }

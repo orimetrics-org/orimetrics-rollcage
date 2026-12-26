@@ -73,10 +73,6 @@ typography:
     fontSize: 1.125rem
     fontWeight: 650
     lineHeight: 1.15
-  title-step:
-    fontSize: 1rem
-    fontWeight: 750
-    lineHeight: 1.4
   title-brand-browse:
     fontSize: clamp(1rem, 2.2vw, 1.5rem)
     fontWeight: 750
@@ -101,10 +97,6 @@ typography:
   navigation:
     fontSize: 0.875rem
     fontWeight: 600
-    lineHeight: 1.6
-  question:
-    fontSize: 0.9375rem
-    fontWeight: 650
     lineHeight: 1.6
   supporting:
     fontSize: 0.875rem
@@ -245,12 +237,7 @@ components:
   inverse-callout:
     backgroundColor: "{colors.inverse}"
     textColor: "{colors.on-inverse}"
-  inverse-callout-column:
     padding: clamp(1.5rem, 4vw, 3rem)
-  faq-summary:
-    textColor: "{colors.text}"
-    typography: "{typography.question}"
-    padding: 1.5rem 0
 ---
 
 # Design System: Orimetrics Rollcage
@@ -275,7 +262,7 @@ labelled local showroom.
 
 - Warm white and navy surfaces, with highlight actions on dark regions and independent feedback colors.
 - Self-hosted Manrope, a bold uppercase hero, fluid headings, and compact supporting information.
-- A full-width photograph, a quick-search strip, numbered selling steps, and a divided buying guide.
+- A full-width photograph, a quick-search strip, inventory, and a short selling section.
 - Native GET search, a collapsible mobile navigation, visible focus, and honest status feedback.
 
 ## Colors
@@ -290,7 +277,7 @@ filters. `focus` resolves to the accent in the default theme.
 
 Pale blue `highlight` and lighter `highlight-hover` make actions legible on inverse surfaces;
 `on-highlight` supplies their dark text. The header action, hero search, and selling action use
-this coordinated trio. The selling section also uses `highlight` for its top rule and step numbers.
+this coordinated trio. The selling section also uses `highlight` for its top rule.
 
 ### Neutral
 
@@ -323,19 +310,17 @@ text. Native controls inherit the body font. Body size follows the browser defau
 - **Headline:** ordinary page headings retain the general fluid `h1` role. Unavailable pages
   use the lighter `headline-unavailable` role; local vehicle details use `headline-detail`.
 - **Title:** section headings use the fluid `title` role. The inverse callout uses its larger
-  `title-callout` role; vehicle cards and inventory feedback use `title-card`. Selling steps and
-  buying-guide items use the compact bold `title-step` role; fictional-brand links use the fluid
+  `title-callout` role; vehicle cards and inventory feedback use `title-card`.
+  The fictional-brand links use the fluid
   `title-brand-browse` role.
 - **Body and description:** paragraphs retain a maximum width of (65ch). The hero introduction
   uses a relaxed line height and (47ch) width, with a smaller size on mobile. Page descriptions
   use `description`; section and callout support text use `section-description`.
 - **Labels and support:** `label` supplies semibold field and button text; button line height
-  is (1.4). Navigation uses its compact role. Questions use `question`; hints, errors, and footer
-  descriptions and search availability use `supporting`. FAQ answers use the supporting size
-  with line height (1.8).
+  is (1.4). Navigation uses its compact role. Hints, errors, footer descriptions, and search availability
+  use `supporting`.
 - **Captions and compact labels:** `caption` covers media captions, vehicle specifications,
-  and footer legal text. `compact-label` covers showroom filter labels and
-  detail disclaimers. `badge` is reserved for the small vehicle media label.
+  and footer legal text. `compact-label` covers showroom filter labels. `badge` is reserved for the small vehicle media label.
 - **Prices:** card and local detail prices use `price` and `detail-price` with tabular numerals.
 - **Brand:** a compact bold name accompanies either a configured logo or an outlined monogram.
 
@@ -354,15 +339,14 @@ mobile header is at least (4.75rem).
 
 The hero photograph covers its full region and crops at (center 58%). Its copy sits over the
 image in a column up to (40rem), with `clamp(3rem, 6vw, 6rem)` vertical padding. A labelled
-search row with an explicit availability note beneath its label precedes the two navigation actions.
+search row with an optional availability note beneath its label precedes the two navigation actions.
 The quick-search strip sits directly below, with wrapping controls and (1.5rem) vertical padding. Subsequent home
-content uses (4rem) section gaps and vertical padding. The selling section has two equal columns;
-the buying guide has three divided columns; the FAQ uses (0.8fr / 1.2fr). Footer content groups
-the brand and two link columns above a separated bottom row.
+content uses (4rem) section gaps and vertical padding. The selling section pairs the appraisal
+message with a button that wraps below it on narrow screens. Footer links form a single wrapping row.
 
 At a maximum width of (56rem), hero copy narrows to (35rem), the photo overlay becomes uniform,
-the FAQ and local vehicle detail become single-column, the header uses a menu toggle, and footer
-groups stack. At (38rem), selling, buying-guide, and fictional-brand rows stack, with vertical
+local vehicle detail becomes single-column, the header uses a menu toggle, and footer
+groups stack. At (38rem), fictional-brand links stack, with vertical
 dividers replaced by horizontal ones. The hero uses its mobile display and introduction roles;
 the search button keeps its accessible name while showing only its icon.
 
@@ -378,7 +362,7 @@ one column at (48rem); that breakpoint does not define the public shell.
 There are no shadows. Warm and inverse fills, image crops, thin separators, and whitespace
 establish depth. A left-to-right inverse gradient protects text over the hero photograph;
 below (56rem), a uniform inverse overlay protects the narrower composition. Cards remain flat
-at rest. Vehicle images enlarge subtly on hover, and the FAQ plus rotates when expanded.
+at rest. Vehicle images enlarge subtly on hover.
 Buttons transition their background; these treatments share
 `--motion-duration` and `--ease-out`. Image transitions use twice the base duration. Reduced
 motion sets the duration to zero; loading bars remain static.
@@ -457,33 +441,22 @@ and compact bottom text. Footer links have generous targets and a light focus ou
 The hero contains a native GET form inside a named `search` landmark. Keep its visible label,
 `q` search field, (120) character limit, (3.5rem) minimum field height, and accessible submit name.
 Public searches navigate to `/vehicles`; the showroom uses `/dev/showroom#collection` and reads
-the query from the URL. The availability note sits beneath the label, before the field, in the
+the query from the URL. When inventory is unconfigured, the availability note sits beneath the label, before the field, in the
 supporting text size and on-inverse color. It is the field’s accessible description. Public quick
 links lead to all, used, and new vehicle routes or selling; they do not imply live stock. The
 showroom replaces these links with local category buttons. Its detail links preserve URL filters;
 return navigation focuses and reveals the originating card, falling back to the collection heading.
 Empty-result reset returns focus to search. Both showroom searches preserve category and brand;
-its header/footer navigation stays in the sample journey. Explicit public-site exits leave the
-preview. An expandable guide shows where to change site configuration and brand values. The guide stays out of public pages.
+the footer Home link and selling action lead to the public site.
 Active category and brand labels with separate clear actions stay beside the results. The local
-collection omits its redundant self-link. The guide's Copy action uses the shared secondary button
-and a semantic live output for completion or manual recovery.
+collection omits its redundant self-link.
 Public unavailable search results acknowledge the submitted query and offer an edit action that
 restores the text and input focus. Long query text wraps within the existing message width.
 
-### Questions, selling steps, and buying guide
+### Selling section
 
-FAQ items use native `details` and `summary`, separated by fine rules. The plus rotates (45deg)
-when open; the answer sits beneath in muted text. Keep native keyboard and expanded-state
-behavior. The inverse selling section pairs prominent text and a highlight action with a
-three-item ordered list. Tabular, zero-padded numbers and compact headings make the steps easy
-to scan. Its highlight top rule spans both columns, and its internal divider becomes horizontal
-on small screens. Copy keeps appraisal requests forthcoming and distinguishes a request from
-an offer or guaranteed valuation.
-
-The buying guide uses three plain text columns bounded by fine rules, with compact headings
-and muted descriptions. It offers general browsing guidance without invented dealership claims.
-The local showroom reuses the divided-row treatment for its three explicitly fictional brands.
+The inverse panel pairs a heading and short description with a highlighted link to `/sell`.
+Keep instructions and template customization guidance in the repository documentation.
 
 ### Notices and request states
 

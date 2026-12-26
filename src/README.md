@@ -55,7 +55,7 @@ fixtures, filters, and sample details. It is excluded from the production router
 App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
 Home and the showroom use the full-width shell variant; other routes retain their contained layout.
-Home owns the photographic/search hero, quick-search strip, selling steps, buying guidance, and FAQ.
+Home owns the photographic/search hero, quick-search strip, and selling section.
 Its collection, quickSearches, and moreCollections props are deliberate composition slots. Public
 search uses GET `/vehicles?q=...`; its unavailable response remains HTTP 503. The showroom searches
 locally with URL-based query/category/brand state and a separate new-vehicle collection. Detail URLs retain
@@ -78,21 +78,17 @@ The consuming feature owns the request lifecycle and safe copy. Read the
 to inspect outcomes locally; the preview is excluded from production. Follow the
 [SDK handoff](../docs/sdk-integration.md) for remaining integration scope.
 
-The showroom uses a development-only shell navigation variant: home/collection/selling/FAQ links
-stay in the preview and preserve relevant collection filters. Only explicitly labelled public exits
-leave it. Production and other development routes retain ordinary public navigation. Home's
+Showroom collection and selling links preserve the current filters. The footer Home link and
+the selling section action open public pages. Production and other development routes retain ordinary public navigation. Home's
 `searchFields` composition slot supplies hidden category/brand inputs for the native preview GET
 form; the public form still submits only `q`. `onSearchSubmit` lets the preview focus results after
-navigation. `sellHref` and `sellActionLabel` let the preview name
-its public selling-page exit without leaking sample destinations into the feature owner.
+navigation. `sellHref` points to the local selling section.
 
 VehicleCard uses a concise vehicle-specific link name and a price description; its visible content
-remains available in normal reading order. Brand links provide at least a 44px target. Local brand
-instructions use native disclosure and link to a focusable guide within the page.
+remains available in normal reading order. Brand links provide at least a 44px target.
 Active category/brand labels and independent clear actions remain beside the sample results;
 category changes preserve other constraints. `showCollectionLink` suppresses the showroom's
-redundant collection self-link. The local branding guide copies its visible request with explicit
-success or manual-fallback feedback; it does not persist configuration.
+redundant collection self-link.
 
 ## Search visibility
 

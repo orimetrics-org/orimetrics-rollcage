@@ -14,13 +14,6 @@ export interface HomeContent {
   sellDescription: string;
   collectionTitle: string;
   collectionDescription: string;
-  sellingSteps: readonly { title: string; description: string }[];
-  guide: { title: string; items: readonly { title: string; description: string }[] };
-  faq: {
-    title: string;
-    description: string;
-    items: readonly { question: string; answer: string }[];
-  };
 }
 interface HomeProps extends HomeContent {
   collection: React.ReactNode;
@@ -29,7 +22,6 @@ interface HomeProps extends HomeContent {
   searchFields?: React.ReactNode;
   onSearchSubmit?: React.FormEventHandler<HTMLFormElement>;
   sellHref?: string;
-  sellActionLabel?: string;
   collectionHref?: string;
   showCollectionLink?: boolean;
   quickSearches?: React.ReactNode;
@@ -45,16 +37,12 @@ const Home: React.FC<HomeProps> = ({
   sellDescription,
   collectionTitle,
   collectionDescription,
-  sellingSteps,
-  guide,
-  faq,
   collection,
   searchAction = "/vehicles",
   searchQuery = "",
   searchFields,
   onSearchSubmit,
   sellHref = "/sell",
-  sellActionLabel = "About selling your car",
   collectionHref = "/vehicles",
   showCollectionLink = true,
   quickSearches,
@@ -83,9 +71,11 @@ const Home: React.FC<HomeProps> = ({
             >
               {searchFields}
               <label htmlFor="home-search">What are you looking for?</label>
-              <p id="home-search-availability" className={styles.availability}>
-                {availability}
-              </p>
+              {availability && (
+                <p id="home-search-availability" className={styles.availability}>
+                  {availability}
+                </p>
+              )}
               <div className={styles.searchControl}>
                 <input
                   key={searchQuery}
@@ -95,7 +85,7 @@ const Home: React.FC<HomeProps> = ({
                   defaultValue={searchQuery}
                   placeholder="Search by make or model"
                   maxLength={120}
-                  aria-describedby="home-search-availability"
+                  aria-describedby={availability ? "home-search-availability" : undefined}
                 />
                 <button type="submit" aria-label="Search vehicles">
                   <Icon name="search" />
@@ -152,54 +142,10 @@ const Home: React.FC<HomeProps> = ({
             {sellTitle}
           </h2>
           <p>{sellDescription}</p>
-          <ButtonLink to="/sell">
-            {sellActionLabel} <Icon name="arrow" />
-          </ButtonLink>
         </div>
-        <ol className={styles.sellSteps}>
-          {sellingSteps.map(({ title: stepTitle, description: stepDescription }, index) => (
-            <li key={stepTitle}>
-              <span className={styles.stepNumber}>0{index + 1}</span>
-              <div>
-                <h3>{stepTitle}</h3>
-                <p>{stepDescription}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className={styles.guide} aria-labelledby="guide-heading">
-        <h2 id="guide-heading">{guide.title}</h2>
-        <div className={styles.guideItems}>
-          {guide.items.map(({ title: guideTitle, description: guideDescription }) => (
-            <div key={guideTitle}>
-              <h3>{guideTitle}</h3>
-              <p>{guideDescription}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section
-        id="questions"
-        className={styles.questions}
-        aria-labelledby="questions-heading"
-        tabIndex={-1}
-      >
-        <div>
-          <h2 id="questions-heading">{faq.title}</h2>
-          <p>{faq.description}</p>
-        </div>
-        <div className={styles.questionList}>
-          {faq.items.map(({ question, answer }) => (
-            <details key={question}>
-              <summary>
-                {question}
-                <Icon name="plus" />
-              </summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
+        <ButtonLink to="/sell">
+          Sell your car <Icon name="arrow" />
+        </ButtonLink>
       </section>
     </div>
   </div>

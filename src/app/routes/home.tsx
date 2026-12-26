@@ -30,9 +30,7 @@ const HomeRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   return (
     <Home
       {...SITE.home}
-      availability={
-        setup ? SITE.home.availability : "Search the collection by make, model or keyword."
-      }
+      availability={setup ? SITE.home.availability : ""}
       searchQuery={params.get("q") ?? ""}
       collection={
         loaderData.state === "ready" ? <Collection cards={loaderData.cards} /> : unavailable

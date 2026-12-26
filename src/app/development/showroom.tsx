@@ -4,7 +4,6 @@ import { SITE } from "@app/config/site";
 import { Home } from "@features/home/index.home";
 import { VehicleCard, VehicleImage } from "@features/inventory/index.inventory";
 import type { VehicleCardProps } from "@features/inventory/index.inventory";
-import Brand from "@shared/ui/Brand/Brand";
 import Button from "@shared/ui/Button/Button";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
 import EmptyState from "@shared/ui/EmptyState/EmptyState";
@@ -69,28 +68,10 @@ const vehicles: readonly SampleVehicle[] = [
   },
 ];
 const categories = ["All vehicles", "SUV", "Hatchback", "Sedan"] as const;
-const brandingPrompt =
-  "Read AGENTS.md and docs/customization.md. Brand my copy for [business] in [city] using [colors], [tone] and the approved assets I supply. Ask what is missing. Edit only site copy, theme tokens and public brand images. Keep samples local, preserve routing, the SDK, consent, retries, photo recovery and accessibility. Leave domain, indexing and form switches untouched. Never invent listings or contacts or request secrets or customer data. Run the documented checks, show phone and desktop previews and explain how to undo the edits. Wait for approval before publishing.";
 
 const ShowroomRoute = (): React.JSX.Element => {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const [copyStatus, setCopyStatus] = React.useState("");
-  const [copying, setCopying] = React.useState(false);
-  const copyPrompt = async () => {
-    setCopying(true);
-    setCopyStatus("");
-    try {
-      await navigator.clipboard.writeText(brandingPrompt);
-      setCopyStatus(
-        "Copied. Paste this request into your coding assistant and add your brand assets.",
-      );
-    } catch {
-      setCopyStatus("Copy was unavailable. Select the request above and copy it manually.");
-    } finally {
-      setCopying(false);
-    }
-  };
   const search = params.get("q") ?? "";
   const brand = params.get("brand");
   const browsing = !search.trim() && !brand && !params.get("category");
@@ -136,12 +117,10 @@ const ShowroomRoute = (): React.JSX.Element => {
   const clearCategoryTo =
     "/dev/showroom" + (withoutCategory.size ? "?" + withoutCategory : "") + "#collection";
   React.useEffect(() => {
-    if (location.hash === "#customize") {
-      document.getElementById("customize")?.focus({ preventScroll: true });
-    } else if (selected) {
+    if (selected) {
       previousVehicle.current = selected.id;
       detailHeading.current?.focus({ preventScroll: true });
-    } else if (["#sell-heading", "#questions"].includes(location.hash)) {
+    } else if (location.hash === "#sell-heading") {
       const target = document.getElementById(location.hash.slice(1));
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: "start" });
@@ -157,7 +136,7 @@ const ShowroomRoute = (): React.JSX.Element => {
   }, [selected, location.hash]);
   const quickSearches = (
     <fieldset className={styles.categories}>
-      <legend className={styles.visuallyHidden}>Sample vehicle category</legend>
+      <legend className={styles.visuallyHidden}>Vehicle category</legend>
       {categories.map((item) => (
         <button
           key={item}
@@ -205,7 +184,7 @@ const ShowroomRoute = (): React.JSX.Element => {
         <div className={styles.search}>
           <TextField
             id="showroom-search"
-            label="Search sample vehicles"
+            label="Search vehicles"
             type="search"
             value={search}
             onChange={setSearch}
@@ -227,7 +206,7 @@ const ShowroomRoute = (): React.JSX.Element => {
           )}
           {brand && (
             <p>
-              Sample brand: {brand} ·{" "}
+              Brand: {brand} ·{" "}
               <Link
                 to={clearBrandTo}
                 onClick={() => {
@@ -241,15 +220,13 @@ const ShowroomRoute = (): React.JSX.Element => {
         </div>
       </div>
       <output className={styles.count} aria-live="polite">
-        {collectionVehicles.length} sample{" "}
-        {collectionVehicles.length === 1 ? "vehicle" : "vehicles"} · Illustrative prices and
-        specifications
+        {collectionVehicles.length} {collectionVehicles.length === 1 ? "vehicle" : "vehicles"}
       </output>
       {collectionVehicles.length ? (
         <div className={styles.grid}>{collectionVehicles.map(renderCard)}</div>
       ) : (
         <EmptyState
-          title="No sample vehicles match"
+          title="No vehicles match"
           description="Try a different search or reset the filters."
           action={
             <Button
@@ -265,156 +242,85 @@ const ShowroomRoute = (): React.JSX.Element => {
       )}
     </div>
   );
-  return (
-    <>
-      <aside className={styles.preview} aria-label="Local showroom preview">
-        <div>
-          <strong>Local showroom preview</strong>
-          <p>Sample vehicles and generated images. Nothing here is for sale.</p>
+  return selected ? (
+    <div className={styles.detail}>
+      <Link className={styles.back} to={returnTo}>
+        Back to vehicles
+      </Link>
+      <div className={styles.detailGrid}>
+        <div className={styles.detailPhoto}>
+          <VehicleImage src={selected.imageSrc} alt={selected.imageAlt} loading="eager" />
         </div>
-        <Link
-          to={location.pathname + location.search + "#customize"}
-          className={styles.previewHelp}
-          onClick={() => {
-            document.getElementById("customize")?.focus({ preventScroll: true });
-          }}
-        >
-          How to apply your brand <Icon name="arrow" size={18} />
-        </Link>
-      </aside>
-      {selected ? (
-        <div className={styles.detail}>
-          <Link className={styles.back} to={returnTo}>
-            Back to showroom
-          </Link>
-          <div className={styles.detailGrid}>
-            <div className={styles.detailPhoto}>
-              <VehicleImage src={selected.imageSrc} alt={selected.imageAlt} loading="eager" />
-            </div>
-            <div className={styles.detailCopy}>
-              <h1 ref={detailHeading} tabIndex={-1}>
-                {selected.title}
-              </h1>
-              <span className={styles.sampleLabel}>Illustrative vehicle</span>
-              <p>{selected.subtitle}</p>
-              <p className={styles.detailPrice}>{selected.price}</p>
-              <dl>
-                {selected.specifications.map((value, index) => (
-                  <div key={value}>
-                    <dt>{["Year", "Mileage", "Transmission"][index]}</dt>
-                    <dd>{value}</dd>
-                  </div>
+        <div className={styles.detailCopy}>
+          <h1 ref={detailHeading} tabIndex={-1}>
+            {selected.title}
+          </h1>
+          <span className={styles.sampleLabel}>Sample vehicle · Not for sale</span>
+          <p>{selected.subtitle}</p>
+          <p className={styles.detailPrice}>{selected.price}</p>
+          <dl>
+            {selected.specifications.map((value, index) => (
+              <div key={value}>
+                <dt>{["Year", "Mileage", "Transmission"][index]}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ButtonLink to={returnTo} variant="secondary">
+            View all results <Icon name="arrow" />
+          </ButtonLink>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <Home
+      {...SITE.home}
+      availability=""
+      collectionTitle={browsing ? "Used vehicles" : SITE.home.collectionTitle}
+      collection={collection}
+      searchAction="/dev/showroom#collection"
+      searchQuery={search}
+      onSearchSubmit={() => {
+        focusSearchResults.current = true;
+      }}
+      searchFields={
+        <>
+          {params.get("category") && <input type="hidden" name="category" value={category} />}
+          {brand && <input type="hidden" name="brand" value={brand} />}
+        </>
+      }
+      sellHref={returnTo.replace("#collection", "#sell-heading")}
+      collectionHref={returnTo}
+      showCollectionLink={false}
+      quickSearches={quickSearches}
+      moreCollections={
+        browsing ? (
+          <>
+            <section aria-labelledby="new-vehicles-heading">
+              <h2 className={styles.sectionHeading} id="new-vehicles-heading">
+                New vehicles
+              </h2>
+              <div className={styles.grid}>
+                {vehicles.filter((vehicle) => vehicle.condition === "new").map(renderCard)}
+              </div>
+            </section>
+            <section aria-labelledby="brands-heading">
+              <h2 className={styles.sectionHeading} id="brands-heading">
+                Explore by brand
+              </h2>
+              <div className={styles.brandLinks}>
+                {["Northline", "Daybreak", "Crest"].map((name) => (
+                  <Link key={name} to={"/dev/showroom?brand=" + name + "#collection"}>
+                    {name}
+                    <Icon name="arrow" size={18} />
+                  </Link>
                 ))}
-              </dl>
-              <p className={styles.disclaimer}>
-                This sample demonstrates the design. It is not available for purchase and no
-                inquiries are sent from this preview.
-              </p>
-              <ButtonLink to={returnTo} variant="secondary">
-                Explore sample vehicles <Icon name="arrow" />
-              </ButtonLink>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <Home
-          {...SITE.home}
-          availability="Local preview only. Search the sample collection below."
-          collectionTitle={browsing ? "Used vehicles" : SITE.home.collectionTitle}
-          collection={collection}
-          searchAction="/dev/showroom#collection"
-          searchQuery={search}
-          onSearchSubmit={() => {
-            focusSearchResults.current = true;
-          }}
-          searchFields={
-            <>
-              {params.get("category") && <input type="hidden" name="category" value={category} />}
-              {brand && <input type="hidden" name="brand" value={brand} />}
-            </>
-          }
-          sellHref={returnTo.replace("#collection", "#sell-heading")}
-          sellActionLabel="View public selling page"
-          collectionHref={returnTo}
-          showCollectionLink={false}
-          quickSearches={quickSearches}
-          moreCollections={
-            browsing ? (
-              <>
-                <section aria-labelledby="new-vehicles-heading">
-                  <div className={styles.sectionHeading}>
-                    <div>
-                      <h2 id="new-vehicles-heading">New vehicles</h2>
-                      <p>A separate collection for new arrivals. Illustrative inventory only.</p>
-                    </div>
-                  </div>
-                  <div className={styles.grid}>
-                    {vehicles.filter((vehicle) => vehicle.condition === "new").map(renderCard)}
-                  </div>
-                </section>
-                <section aria-labelledby="brands-heading">
-                  <div className={styles.sectionHeading}>
-                    <div>
-                      <h2 id="brands-heading">Explore by brand</h2>
-                      <p>Fictional brands for this local preview.</p>
-                    </div>
-                  </div>
-                  <div className={styles.brandLinks}>
-                    {["Northline", "Daybreak", "Crest"].map((name) => (
-                      <Link key={name} to={"/dev/showroom?brand=" + name + "#collection"}>
-                        {name}
-                        <Icon name="arrow" size={18} />
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              </>
-            ) : null
-          }
-        />
-      )}
-      <section
-        id="customize"
-        className={styles.brandCheck}
-        aria-label="Brand configuration example"
-        tabIndex={-1}
-      >
-        <h2>One foundation. Your identity.</h2>
-        <p>The showroom and public site share the same brand settings.</p>
-        <Brand name="Northline Motors" />
-        <details className={styles.customizationGuide}>
-          <summary>Apply your brand to the template</summary>
-          <ol>
-            <li>Provide your business name, logo, landscape photo, colors, and approved text.</li>
-            <li>
-              Ask your assistant to update <code>src/app/config/site.ts</code> for content and
-              images, and <code>src/theme/brand.css</code> for colors, fonts, and corners.
-            </li>
-            <li>
-              Review the public homepage and this showroom on desktop and mobile, run the project
-              checks, then save the change in Git. Changing the brand does not enable inventory.
-            </li>
-          </ol>
-          <p>Ready-to-use request for your assistant:</p>
-          <blockquote>{brandingPrompt}</blockquote>
-          <div className={styles.copyPrompt}>
-            <Button
-              variant="secondary"
-              pending={copying}
-              pendingLabel="Copying…"
-              onClick={copyPrompt}
-            >
-              Copy branding request
-            </Button>
-            <output aria-live="polite">{copyStatus}</output>
-          </div>
-          <p>
-            For the complete guide and undo instructions, open <code>docs/customization.md</code> in
-            this repository.
-          </p>
-        </details>
-      </section>
-    </>
+              </div>
+            </section>
+          </>
+        ) : null
+      }
+    />
   );
 };
 export default ShowroomRoute;
