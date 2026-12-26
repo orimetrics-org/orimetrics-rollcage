@@ -386,15 +386,15 @@
       },
       "supporting": {
         "displayName": "Supporting",
-        "purpose": "Hints, errors, unavailable descriptions, and footer copy."
+        "purpose": "Hints, errors, and unavailable descriptions."
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Media captions and footer legal text."
+        "purpose": "Media captions."
       },
       "compact-label": {
         "displayName": "Compact label",
-        "purpose": "Availability notice and mobile quick searches."
+        "purpose": "Availability notice, mobile quick searches, and footer copyright."
       },
       "badge": {
         "displayName": "Badge",
@@ -410,7 +410,15 @@
       },
       "brand": {
         "displayName": "Brand",
-        "purpose": "Configured dealership name."
+        "purpose": "Configured dealership name in the header."
+      },
+      "footer-brand": {
+        "displayName": "Footer brand",
+        "purpose": "Dealership name beside the filled monogram when no footer logo is configured."
+      },
+      "footer-link": {
+        "displayName": "Footer link",
+        "purpose": "Full-width navigation rows with trailing arrows."
       },
       "title-brand-browse": {
         "displayName": "Fictional-brand browsing title",
@@ -455,7 +463,7 @@
         "value": "40rem"
       },
       {
-        "name": "stacked-hero-max",
+        "name": "stacked-hero-and-footer-max",
         "value": "47rem"
       },
       {

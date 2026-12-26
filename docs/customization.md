@@ -33,6 +33,19 @@ inventory, reservations, appraisals, or submissions.
 Set `logoSrc` to a file in `public/` (for example `/images/your-logo.svg`); `footerLogoSrc` can use
 a version made for the dark footer. Both navigation and footer now use dark surfaces. A missing logo falls back to the business name and initials.
 
+## Footer
+
+The footer shows `footerLogoSrc` in a 216 × 48px space or uses the dealership name with
+its initials. Use a short sign-off for `footer.description`. The copyright line includes the
+business name automatically. Set `footer.closingLine` to any additional wording. Leave either
+text field empty to omit it.
+
+The decorative [coupe outline](../src/app/layout/SiteFooter/coupe.svg) takes its colors from the
+theme. To change the silhouette, replace the SVG with a transparent design in the same 700 × 136
+view box. To omit it, remove the `.identity::after` rules in the
+[footer styles](../src/app/layout/SiteFooter/SiteFooter.module.css). Check the logo and long
+names on a phone as well as a wide screen.
+
 ## Replace the hero
 
 In `src/app/config/site.ts`, set `home.heroImage` to your photograph and `home.heroImageAlt`

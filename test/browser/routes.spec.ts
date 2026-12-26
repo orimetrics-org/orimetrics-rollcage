@@ -20,7 +20,10 @@ test("navigation works with browser history and moves focus to content", async (
   if (await menu.isVisible()) {
     await menu.click();
   }
-  await page.getByRole("navigation").getByRole("link", { name: "Vehicles" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Vehicles" })
+    .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Vehicles will be available soon",
   );

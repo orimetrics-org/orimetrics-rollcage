@@ -28,7 +28,7 @@ export const SITE: SiteConfiguration = {
     sellImage: "/images/appraisal.webp",
   },
   footer: {
-    description: "A place to start your next journey.",
-    closingLine: "Every journey starts somewhere.",
+    description: "See you on the road.",
+    closingLine: "All rights reserved.",
   },
 };

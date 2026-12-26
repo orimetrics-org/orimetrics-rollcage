@@ -112,6 +112,43 @@ test("the appraisal section keeps the photo and the selling action together", as
   await expect(page).toHaveURL("/sell");
 });
 
+test("the footer returns keyboard users to the header without losing their search", async ({
+  page,
+}) => {
+  await page.goto("/?q=Coupe");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: SITE.name + " home" })).toHaveAttribute(
+    "href",
+    "/",
+  );
+  await expect(footer).toContainText(SITE.footer.description);
+  await expect(footer).toContainText(SITE.footer.closingLine);
+  for (const link of await footer.getByRole("link").all()) {
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+  await footer.getByRole("link", { name: "Back to top" }).press("Enter");
+  await expect(page).toHaveURL("/?q=Coupe#site-header");
+  const header = page.getByRole("banner");
+  await expect(header).toBeFocused();
+  await expect(header).toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(header.getByRole("link", { name: SITE.name + " home" })).toBeFocused();
+});
+
+test.describe("footer navigation without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("links serve the public routes from any page", async ({ page }) => {
+    await page.goto("/");
+    const links = page.getByRole("navigation", { name: "Footer" });
+    await links.getByRole("link", { name: "Our vehicles" }).click();
+    await expect(page).toHaveURL("/vehicles");
+    await links.getByRole("link", { name: "Sell your car" }).click();
+    await expect(page).toHaveURL("/sell");
+    await links.getByRole("link", { name: "Home" }).click();
+    await expect(page).toHaveURL("/");
+  });
+});
+
 test("development previews are absent from the production router", async ({ request }) => {
   for (const path of ["/dev/components", "/dev/states", "/dev/error", "/dev/showroom"]) {
     const response = await request.get(path);

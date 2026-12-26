@@ -2,6 +2,7 @@ import React from "react";
 import { Link, NavLink, useLocation, useMatches, useNavigation } from "react-router";
 import type { Publication } from "@app/routing/metadata";
 import { DEFAULT_NAME, SITE } from "@app/config/site";
+import SiteFooter from "@app/layout/SiteFooter/SiteFooter";
 import Brand from "@shared/ui/Brand/Brand";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
 import Icon from "@shared/ui/Icon/Icon";
@@ -60,7 +61,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       <a className={styles.skipLink} href="#main-content">
         Skip to content
       </a>
-      <header className={styles.header} data-hero={hasHero}>
+      <header id="site-header" tabIndex={-1} className={styles.header} data-hero={hasHero}>
         <div className={styles.headerInner}>
           <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
             <Brand name={siteName} logoSrc={SITE.logoSrc} />
@@ -139,27 +140,12 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       >
         {children}
       </main>
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <div className={styles.footerTop}>
-            <div className={styles.footerBrand}>
-              <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
-                <Brand name={siteName} logoSrc={SITE.footerLogoSrc} />
-              </Link>
-              <p>{SITE.footer.description}</p>
-            </div>
-            <div className={styles.footerLinks}>
-              <Link to="/">Home</Link>
-              <Link to={vehiclesHref}>Our vehicles</Link>
-              <Link to={sellHref}>Sell your car</Link>
-            </div>
-          </div>
-          <div className={styles.footerBottom}>
-            <span>© {siteName}</span>
-            <span>{SITE.footer.closingLine}</span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter
+        siteName={siteName}
+        homeHref={homeHref}
+        vehiclesHref={vehiclesHref}
+        sellHref={sellHref}
+      />
     </div>
   );
 };

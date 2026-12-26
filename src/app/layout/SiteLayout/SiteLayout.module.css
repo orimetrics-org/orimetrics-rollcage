@@ -83,62 +83,6 @@
 .main:focus {
   outline: none;
 }
-.footer {
-  color: var(--color-on-inverse);
-  background: var(--color-inverse);
-  margin-top: var(--space-8);
-}
-.footerInner {
-  width: min(100% - var(--page-gutter) * 2, var(--content-width));
-  margin-inline: auto;
-  padding-block: var(--space-16) var(--space-6);
-}
-.footerTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-12);
-  padding-bottom: var(--space-16);
-}
-.footerBrand {
-  display: grid;
-  gap: var(--space-4);
-  max-width: 24rem;
-}
-.footerBrand p {
-  font-size: 0.875rem;
-  color: var(--color-inverse-muted);
-}
-.footerLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  font-size: 0.875rem;
-}
-.footerLinks a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  text-decoration: none;
-  color: var(--color-inverse-muted);
-}
-.footerLinks a:hover {
-  color: var(--color-on-inverse);
-  text-decoration: underline;
-}
-.footerBottom {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-inverse-border);
-  color: var(--color-inverse-muted);
-  font-size: 0.75rem;
-}
-.footer :focus-visible {
-  outline-color: var(--color-on-inverse);
-}
 .skipLink {
   position: fixed;
   inset-block-start: 0.5rem;
@@ -199,8 +143,5 @@
     background: var(--color-inverse-border);
     text-decoration: none;
     border-radius: var(--radius-control);
-  }
-  .footerTop {
-    flex-direction: column;
   }
 }

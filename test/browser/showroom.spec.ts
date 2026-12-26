@@ -122,7 +122,10 @@ test("mobile navigation supports keyboard interaction", async ({ page }) => {
     await expect(menu).toBeFocused();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await menu.click();
-    await page.getByRole("navigation").getByRole("link", { name: "Sell your car" }).click();
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Sell your car" })
+      .click();
     await expect(page).toHaveURL(/\/dev\/showroom#sell-heading/);
     await expect(page.getByRole("heading", { name: SITE.home.sellTitle })).toBeFocused();
     await expect(page.getByRole("button", { name: "Open navigation" })).toHaveAttribute(

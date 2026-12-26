@@ -372,6 +372,21 @@ test. Reviewed desktop and mobile renders and checked widths from 320px to 1920p
 a longer heading. Browser checks cover image loading, mobile positioning and keyboard navigation
 to the appraisal page. Verify the image crop and appraisal wording with each dealership before launch.
 
+## Shared dealership footer
+
+SiteFooter pairs a larger dealership identity and a theme-colored coupe outline with three
+full-width links. The [footer settings](customization.md#footer) control the logo and both
+lines of copy. Keep public destinations and showroom filters intact. Back to top must return
+keyboard focus to the header without clearing a search or leaving the current vehicle.
+
+Formatting, lint, strict types, production build, eight server tests and 168 Chromium checks
+passed. The full rerun used three workers after a mobile photo test timed out. New tests cover
+keyboard focus, link sizes and public navigation without JavaScript. Reviewed the homepage
+and vehicle details on desktop and mobile. Checked widths from 320px to 1920px, a long name
+and a replacement logo. Checked Back to top on inventory, appraisal and missing pages as well
+as a filtered showroom detail. Before launch, verify the dealership’s logo contrast, sign-off
+and copyright line.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

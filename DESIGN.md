@@ -126,6 +126,17 @@ typography:
     fontSize: 1.05rem
     fontWeight: 750
     letterSpacing: -0.025em
+  footer-brand:
+    fontFamily: '"Manrope", system-ui, sans-serif'
+    fontSize: clamp(1.375rem, 2vw, 1.75rem)
+    fontWeight: 750
+    lineHeight: 1.15
+    letterSpacing: -0.04em
+  footer-link:
+    fontSize: clamp(1.25rem, 1.75vw, 1.5rem)
+    fontWeight: 550
+    lineHeight: 1.6
+    letterSpacing: -0.03em
 rounded:
   control: 0.375rem
   finder: 0.625rem
@@ -314,13 +325,14 @@ text. Native controls inherit the body font. Body size follows the browser defau
 - **Body and description:** paragraphs retain a maximum width of (65ch). The hero introduction
   scales from 1rem to 1.1875rem and balances lines on smaller screens. Page descriptions
   use `description`. Collection support text uses `section-description`.
-- **Labels and support:** navigation, the hero field label, and quick search labels use semibold
-  text. Hints, errors, and footer descriptions use `supporting`.
-- **Captions and compact labels:** `caption` covers media captions and footer legal text.
-  `compact-label` covers the availability notice and mobile quick searches.
+- **Labels and support:** header navigation, the hero field label, and quick search labels use
+  semibold text. Footer navigation uses `footer-link`. Hints and errors use `supporting`.
+- **Captions and compact labels:** `caption` covers media captions. `compact-label` covers
+  the availability notice, mobile quick searches and footer copyright.
   `badge` is reserved for the small vehicle media label.
 - **Prices:** card and detail prices use `price` and `detail-price` with tabular numerals.
-- **Brand:** a compact bold name accompanies either a configured logo or an outlined monogram.
+- **Brand:** the logo fallback pairs the business name with uppercase initials. Use `brand`
+  with an outlined mark in the header and `footer-brand` with a filled mark in the footer.
 
 Headings balance lines, including the deliberately line-broken hero. Headings and paragraphs wrap
 long content. Keep interface copy English-only.
@@ -341,9 +353,10 @@ and the actions so the vehicle remains visible. Check both crops when replacing 
 
 A thin rule separates the photograph from the search field and quick searches. At (64rem)
 and below, quick searches move under the field. The gap between homepage sections and
-before the footer is 4rem, shrinking to 3rem at 47rem and below. Footer links wrap as needed.
+before the footer is 4rem, shrinking to 3rem at 47rem and below.
 
-Vehicle details stack at 58rem. At 56rem, the header uses a menu toggle and the footer groups stack. At (38rem), fictional-brand links stack with horizontal dividers.
+Vehicle details stack at 58rem. At 56rem, the header uses a menu toggle. The footer columns
+stack at 47rem. At 38rem, fictional-brand links stack with horizontal dividers.
 
 The public site and local showroom share a collection grid. It uses three columns, two at
 60rem and below, and one at 40rem and below. A single result spans the row. Two results split
@@ -458,8 +471,17 @@ Escape closes the menu and returns focus to its toggle; choosing a link closes i
 skip link becomes visible, route changes focus main content, and loading navigation is announced
 politely.
 
-The footer repeats the configured brand with separate logo support, a row of links, a divider,
-and compact bottom text. Footer links have generous targets and a light focus outline.
+### Footer
+
+The background blends `inverse` into the hero shade. A dedicated logo or larger monogram
+sits above a short sign-off and a decorative coupe profile. The silhouette fades from
+`inverse-muted` through `inverse-border` to transparent. The sign-off uses 1.125rem text
+on desktop and 1rem when stacked.
+
+Three full-width links sit beside the brand on wide screens and below it on phones.
+Separate the links with fine rules and give each a trailing arrow and a light focus outline.
+Below the divider, align the copyright with a Back to top link that targets `#site-header`.
+All footer links have at least 44px of target height.
 
 ### Hero search and quick searches
 

@@ -81,6 +81,10 @@ The consuming feature owns the request lifecycle and safe copy. Read the
 to inspect outcomes locally; the preview is excluded from production. Follow the
 [SDK handoff](../docs/sdk-integration.md) for remaining integration scope.
 
+SiteLayout passes the resolved dealership name and destinations to SiteFooter. The footer owns its
+navigation, sign-off, decorative SVG and copyright line. Its native `#site-header` link returns
+focus to the header without dropping the current query.
+
 Showroom collection and selling links preserve the current filters. The footer Home link and
 the selling section action open public pages. Production and other development routes retain ordinary public navigation. Home's
 `searchFields` composition slot supplies hidden category/brand inputs for the native preview GET
