@@ -7,6 +7,8 @@ export default [
   route("vehicles", "routes/vehicles.tsx"),
   route("vehicles/:listingSlug", "routes/vehicle.tsx"),
   route("sell", "routes/sell.tsx"),
+  route("dealerships", "routes/dealerships.tsx"),
+  route("dealerships/:dealershipSlug", "routes/dealership.tsx"),
   route("o/:organizationSlug/vehicles/:listingSlug", "routes/legacy-vehicle.tsx"),
   route("robots.txt", "routes/robots.ts"),
   route("sitemap.xml", "routes/sitemap.ts"),

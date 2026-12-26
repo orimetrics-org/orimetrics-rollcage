@@ -22,9 +22,10 @@ const vehicle = {
   photos: [],
   interestRequestsEnabled: false,
 };
-const branding = { primaryColor: null, accentColor: null, logo: null };
-const contact = {
-  publicPhone: "+593 999",
+const organization = "/public/o/example-motors";
+const noBranding = { primaryColor: null, accentColor: null, logo: null };
+const noContact = {
+  publicPhone: null,
   publicEmail: null,
   address: null,
   facebookUrl: null,
@@ -34,15 +35,61 @@ const contact = {
   whatsappNumber: null,
   whatsappMessage: null,
 };
+const business = {
+  company: vehicle.company,
+  website: { source: "registered", origin: "https://dealer.example" },
+  contact: {
+    ...noContact,
+    publicPhone: "+593 999",
+    publicEmail: "hello@example.com",
+    address: "100 Example Boulevard",
+    instagramUrl: "https://www.instagram.com/examplemotors",
+  },
+  branding: {
+    primaryColor: "#11253F",
+    accentColor: "#749CD1",
+    logo: { path: organization + "/branding/logo" },
+  },
+};
 const branchCity = (name) => (name === "South" ? "Cuenca" : "Quito");
-const branches = ["North", "Central", "West", "East", "Valley", "Market", "South"].map((name) => ({
-  slug: name.toLowerCase(),
-  name,
-  city: branchCity(name),
-  path: "/d/" + name.toLowerCase(),
-  branding,
-  contact: { ...contact, publicPhone: null, publicEmail: name.toLowerCase() + "@example.com" },
-}));
+const branch = (name) => {
+  const slug = name.toLowerCase();
+  const base = organization + "/d/" + slug;
+  const profile = {
+    slug,
+    name,
+    city: branchCity(name),
+    path: base + "/profile",
+    branding: noBranding,
+    contact: { ...noContact, publicEmail: slug + "@example.com" },
+  };
+  if (name === "Market") {
+    return { ...profile, city: null, contact: noContact };
+  }
+  if (name !== "North") {
+    return profile;
+  }
+  return {
+    ...profile,
+    contact: {
+      ...profile.contact,
+      publicPhone: "+593 2 555 0101",
+      address: "123 Example Avenue",
+      facebookUrl: "https://www.facebook.com/examplemotorsnorth",
+      instagramUrl: "https://www.instagram.com/examplemotorsnorth",
+      tiktokUrl: "https://www.tiktok.com/@examplemotorsnorth",
+      youtubeUrl: "https://www.youtube.com/@examplemotorsnorth",
+      whatsappNumber: "+593995550101",
+      whatsappMessage: "Hello North! Sales & service, please.",
+    },
+    branding: {
+      primaryColor: "#17375D",
+      accentColor: "#D79D54",
+      logo: { path: base + "/branding/logo" },
+    },
+  };
+};
+const branches = ["North", "Central", "West", "East", "Valley", "Market", "South"].map(branch);
 
 // Four distinct listings for ?q=catalog, ordered by publication date.
 const listed = (title, name, askingPriceUsd, vehicleType, year, mileageKm, overrides = {}) => {
@@ -179,7 +226,7 @@ const collection = (params) => {
   };
 };
 
-const path = "/public/o/example-motors/vehicles";
+const path = organization + "/vehicles";
 export const inventory = (url, headers) => {
   const { pathname, searchParams } = new URL(url, "http://localhost");
   const send = (status, body) => Response.json(body, { status });
@@ -189,20 +236,41 @@ export const inventory = (url, headers) => {
   if (headers.cookie || headers.authorization) {
     return send(403, {});
   }
-  if (pathname === "/public/o/example-motors/profile") {
-    const limit = Number(searchParams.get("limit"));
+  if (pathname === organization + "/profile") {
+    const limit = Number(searchParams.get("limit") ?? 25);
     const offset = Number(searchParams.get("offset"));
     return send(200, {
-      company: vehicle.company,
-      website: { source: "registered", origin: "https://dealer.example" },
-      contact,
-      branding,
+      ...business,
       dealerships: {
         items: branches.slice(offset, offset + limit),
         total: branches.length,
         limit,
         offset,
         hasMore: offset + limit < branches.length,
+      },
+    });
+  }
+  const location = branches.find((item) => item.path === pathname);
+  const alias = pathname === organization + "/d/old-north/profile";
+  const wrong = pathname === organization + "/d/wrong/profile";
+  const foreign = pathname === organization + "/d/foreign/profile";
+  if (location || alias || wrong || foreign) {
+    const item = { ...(location ?? branches[0]) };
+    if (wrong || foreign) {
+      item.path = pathname;
+    }
+    if (foreign) {
+      item.slug = "foreign";
+    }
+    return send(200, {
+      ...business,
+      company: foreign ? { name: "Foreign dealership", slug: "other" } : business.company,
+      dealerships: {
+        items: [item],
+        total: 1,
+        limit: 1,
+        offset: 0,
+        hasMore: false,
       },
     });
   }

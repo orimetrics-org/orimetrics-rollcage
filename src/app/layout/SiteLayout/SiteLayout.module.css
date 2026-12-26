@@ -43,6 +43,10 @@
   align-items: center;
   gap: var(--space-8);
 }
+.navigation,
+.headerAction {
+  flex: none;
+}
 .navigation a {
   display: flex;
   min-height: 3rem;
@@ -113,6 +117,9 @@
   }
   .headerAction {
     display: none;
+  }
+  .brand {
+    max-width: calc(100% - var(--space-16));
   }
   .menuToggle {
     display: inline-flex;

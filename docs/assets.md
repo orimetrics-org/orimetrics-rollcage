@@ -1,6 +1,6 @@
 # Website assets
 
-The built-in image generation tool created the coastal hero, inventory banner, appraisal photo, collection cover, crossover and
+The built-in image generation tool created the coastal hero, inventory and dealership banners, appraisal photo, collection cover, crossover and
 showroom detail views on 2026-12-26. It created the other cover photos on 2026-12-11. The vehicles are
 generic illustrations. Only the dealership supplies photos for published listings.
 Replace the hero with an owned or licensed brand photograph before customer launch. The production
@@ -10,6 +10,7 @@ router excludes sample listings. The static image files remain public assets.
 | --------------------------------------------------------------- | ----------- | ----------------------------------- |
 | [hero-coast.webp](../public/images/hero-coast.webp)             | 1774 × 887  | Homepage and showroom hero          |
 | [inventory.webp](../public/images/inventory.webp)               | 1774 × 887  | Connected inventory banner          |
+| [dealerships.webp](../public/images/dealerships.webp)           | 1774 × 887  | Directory and dealership profiles   |
 | [appraisal.webp](../public/images/appraisal.webp)               | 1774 × 887  | Homepage, showroom and selling page |
 | [collection-cover.webp](../public/images/collection-cover.webp) | 1774 × 887  | Unconfigured home and inventory     |
 | [sample-crossover.webp](../public/images/sample-crossover.webp) | 1536 × 1024 | Local sample crossover              |
@@ -47,6 +48,13 @@ These are fictional cars. Fine trim details can vary between angles.
 The coastal hero served as the reference for the headlight detail. Set `SITE.inventoryImage`
 to change the banner. Keep the focal point in the right half of the frame.
 [Exact generation prompt, reference and timestamp](../public/images/inventory.webp.json)
+
+### Dealership banner
+
+The fictional coastal showroom illustrates the directory and individual profiles.
+FFmpeg converted the generated PNG to WebP at quality 87. Replace it through
+`SITE.dealerships.image`. The public profiles supply the actual logos.
+[Exact generation prompt and timestamp](../public/images/dealerships.webp.json)
 
 ### Appraisal photo
 

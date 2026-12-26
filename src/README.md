@@ -57,9 +57,9 @@ Brand, Icon, and UnavailablePage are shared presentation. Site configuration own
 header/footer logo paths, hero imagery, all home editorial groups, and footer prose. Home exports the `HomeContent`
 presentation contract; application configuration supplies its values without reversing dependencies. The local `/dev/showroom` composes
 fixtures, filters, and sample details. It is excluded from the production router.
-App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
+App loaders use the official SDK through `config/inventory.server.ts` and `config/dealerships.server.ts`. Home, inventory and dealership profiles share the same vehicle card projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
-Home, the showroom, the sell page, connected inventory and successfully loaded public vehicle details use the full-width shell.
+Home, the showroom, the sell page, the dealership routes, connected inventory and successfully loaded public vehicle details use the full-width shell.
 Other pages keep their contained layout.
 Home composes Hero, featured vehicles, brand and type links, and the selling section. The component and CSS in
 `features/home/Hero/` own the photograph, headline, actions, search form, and quick searches.
@@ -134,6 +134,16 @@ specifications list. Missing values drop out. Zero mileage stays visible.
 the SDK. The gallery uses native thumbnail links with a full image destination. Hydration adds
 selection, swipe, keyboard controls and a modal dialog. The current slide belongs to the
 gallery instance, keyed by listing through VehicleDetails. Gallery changes leave form state intact.
+
+## Dealerships
+
+`features/dealerships/index.dealerships.ts` exposes the banner, directory and profile.
+The directory and sell page share validation and pagination with separate projections.
+The server selects safe contact and branding fields, builds local links and fetches branch
+inventory. `Contacts` presents general and location-specific contacts. `Identity` supplies
+the logo or initials. `SITE.dealerships` owns the heading, introduction and shared banner.
+Available and reserved vehicle details link back to the dealership. Sold vehicles omit
+that link. See the [profile contract](../docs/sdk-integration.md#dealership-directory-and-profiles).
 
 ## Search visibility
 

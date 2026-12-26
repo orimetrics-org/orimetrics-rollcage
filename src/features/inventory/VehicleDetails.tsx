@@ -23,6 +23,7 @@ interface VehicleDetailsProps {
     "name" | "city" | "address" | "publicPhone" | "publicEmail"
   >;
   inquiry?: React.ReactNode;
+  dealershipHref?: string;
   returnTo?: string;
   headingRef?: React.Ref<HTMLHeadingElement>;
 }
@@ -36,6 +37,7 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({
   specifications,
   images,
   dealership,
+  dealershipHref,
   inquiry,
   returnTo = "/vehicles",
   headingRef,
@@ -119,7 +121,15 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({
             </div>
             {dealership ? (
               <section className={styles.dealer} id="dealership" tabIndex={-1}>
-                <h2>{dealership.name}</h2>
+                <h2>
+                  {dealershipHref ? (
+                    <Link to={dealershipHref}>
+                      {dealership.name} <Icon name="arrow" size={20} />
+                    </Link>
+                  ) : (
+                    dealership.name
+                  )}
+                </h2>
                 {address && (
                   <p>
                     <Icon name="location" /> {address}

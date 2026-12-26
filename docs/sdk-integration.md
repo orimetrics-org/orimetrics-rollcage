@@ -35,6 +35,27 @@ Use facet values in URLs and display their labels. Counts and ranges come from t
 and can change with the other filters. Keep selected values removable even if they disappear
 from the next response. Range hints describe the available vehicles and allow wider searches.
 
+## Dealership directory and profiles
+
+`/dealerships` and `/sell` share an `organization.getProfile` reader with six locations per
+page. Check the organization, offset, total, branch identities and page continuity. The
+directory includes the company contact information separately from the resolved details
+for each branch. Keep the registration origin in the server's launch checks.
+
+`/dealerships/:dealershipSlug` calls `dealerships.getProfile` and expects a single active
+branch. A historical slug redirects to its encoded local profile when the API path confirms
+the canonical slug and organization. Archived or missing profiles return 404. A failed or
+inconsistent read returns 503. Request the three newest vehicles with the branch slug in
+the `dealership` filter. Suppress the preview if the listing request fails or returns
+vehicles belonging to another dealership. A separate link opens the filtered inventory.
+
+Use the SDK logo helpers only for published logos. Allow six-digit hex colors for decorative
+details and HTTPS social links without credentials. Keep phone extensions readable. Use
+the published address and optional city for directions. Keep an inherited company address
+unchanged even when the branch has a different city. WhatsApp links encode a plain
+greeting when provided. A message with vehicle placeholders stays unset on these pages
+because no listing is selected. All contact actions require a visitor click.
+
 ## Before enabling visitor submissions
 
 - Verify the credential-free public API policy for the registered website origin, `Content-Type`, `Idempotency-Key`, and photo-completion
@@ -170,7 +191,7 @@ and private processing separately in an isolated hosted environment.
 
 Follow [the owner launch checks](deployment.md#launch-in-search). The server compares the actual serving origin with `SITE_URL` and the canonical organization’s registered website on each eligible request. Local API overrides and nonproduction Vercel environments cannot grant search or intake. Forwarded hostnames never select a website. A failed profile check leaves inventory readable without launch privileges.
 
-Public HTML, router data and crawler resources use `no-store`. Live collection and detail loaders fetch a minimal public profile alongside inventory. The sell loader reuses its profile. The sitemap requests up to 100 listings per page, deduplicates encoded detail paths and rechecks registration before returning XML. It returns 503 on inconsistent pagination, upstream failure, a ten-second deadline or more than 49,997 inventory results (three slots reserved for site pages). It never emits a partial sitemap on those failures.
+Public HTML, router data and crawler resources use `no-store`. The inventory and vehicle loaders fetch a minimal public profile alongside inventory when needed. The sell and dealership loaders reuse their profile for registration. The sitemap requests up to 100 dealerships or listings per page and rechecks registration before returning XML. Four site pages, all branch profiles and the inventory share a 50,000 URL limit. Inconsistent pagination, upstream failure, the ten-second deadline or exceeding capacity returns 503 without a partial sitemap.
 
 Verify the complete flow on the actual host and production-like API/storage/Turnstile configuration,
 including ERP-generated links. Run all existing regressions alongside the new feature tests. Record

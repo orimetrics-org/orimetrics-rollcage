@@ -55,6 +55,7 @@ const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
       status={availability.charAt(0).toUpperCase() + availability.slice(1)}
       price={sold ? null : "USD " + item.askingPriceUsd}
       images={images}
+      {...(item.dealershipHref && { dealershipHref: item.dealershipHref })}
       dealership={sold ? { ...dealership, publicPhone: null, publicEmail: null } : dealership}
       inquiry={
         !sold &&

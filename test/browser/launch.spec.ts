@@ -6,7 +6,16 @@ const headers = { host: new URL(site).host, "x-forwarded-proto": "https" };
 
 test("the public Node response agrees with its HTML, robots and sitemap", async ({ request }) => {
   const get = (path: string) => request.get(server + path, { headers, maxRedirects: 0 });
-  const paths = ["/", "/vehicles", "/sell", "/vehicles/sample-listing"];
+  const paths = [
+    "/",
+    "/vehicles",
+    "/sell",
+    "/dealerships",
+    ...["north", "central", "west", "east", "valley", "market", "south"].map(
+      (slug) => "/dealerships/" + slug,
+    ),
+    "/vehicles/sample-listing",
+  ];
   for (const path of paths) {
     const response = await get(path);
     expect(response.status(), path).toBe(200);
@@ -46,6 +55,12 @@ test("preview hosts, duplicate paths, filters, retired vehicles and QR links sta
     ["/vehicles?offset=0", 200],
     ["/vehicles/", 200],
     ["/sell?offset=6", 200],
+    ["/dealerships?offset=6", 200],
+    ["/dealerships?offset=-1", 404],
+    ["/dealerships/north?ref=qr", 200],
+    ["/dealerships/missing", 404],
+    ["/dealerships/wrong", 503],
+    ["/dealerships/foreign", 503],
     ["/vehicles/sold", 200],
     ["/vehicles/missing", 404],
     ["/vehicles/wrong", 503],

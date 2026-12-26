@@ -16,7 +16,11 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const route = useMatches().at(-1);
   const current = route?.loaderData as { page?: Publication } | undefined;
   const hasInventory = route?.id === "routes/vehicles" && Boolean(current?.page);
-  const hasSell = route?.id === "routes/sell" && Boolean(route.loaderData);
+  const hasBanner =
+    (route?.id === "routes/sell" ||
+      route?.id === "routes/dealerships" ||
+      route?.id === "routes/dealership") &&
+    Boolean(route.loaderData);
   const hasVehicle = route?.id === "routes/vehicle" && Boolean(current?.page);
   const siteName = SITE.name === DEFAULT_NAME ? (current?.page?.name ?? DEFAULT_NAME) : SITE.name;
   const navigation = useNavigation();
@@ -67,7 +71,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         id="site-header"
         tabIndex={-1}
         className={styles.header}
-        data-hero={hasHero || hasInventory || hasSell}
+        data-hero={hasHero || hasInventory || hasBanner}
       >
         <div className={styles.headerInner}>
           <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
@@ -120,6 +124,9 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
                 Sell your car
               </NavLink>
             )}
+            <NavLink to="/dealerships" onClick={() => setMenuOpen(false)}>
+              Dealerships
+            </NavLink>
           </nav>
           <div className={styles.headerAction}>
             {hasHero || hasInventory ? (
@@ -146,7 +153,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         tabIndex={-1}
         className={styles.main}
         data-full-width={
-          location.pathname === "/" || isShowroom || hasVehicle || hasInventory || hasSell
+          location.pathname === "/" || isShowroom || hasVehicle || hasInventory || hasBanner
         }
         aria-busy={isNavigating}
       >

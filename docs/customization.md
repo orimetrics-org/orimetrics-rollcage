@@ -10,15 +10,16 @@ components to replace the homepage's editorial content or footer prose. Leave `n
 to use the public business name on connected pages. A custom name controls the header and footer.
 Connected search titles use the published organization and vehicle names. See [launch settings](deployment.md#launch-in-search).
 
-| Content                                          | Configuration field                                        |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| Business name and page description               | `name`, `description`                                      |
-| Hero headline, introduction, search availability | `home.title`, `home.description`, `home.availability`      |
-| Featured vehicles and introduction               | `home.featuredTitle`, `home.collectionDescription`         |
-| General collection heading                       | `home.collectionTitle`                                     |
-| Brand and vehicle type headings                  | `home.brandTitle`, `home.typeTitle`                        |
-| Selling section                                  | `home.sellTitle`, `home.sellDescription`, `home.sellImage` |
-| Footer introduction and closing line             | `footer.description`, `footer.closingLine`                 |
+| Content                                          | Configuration field                                                 |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| Business name and page description               | `name`, `description`                                               |
+| Hero headline, introduction, search availability | `home.title`, `home.description`, `home.availability`               |
+| Featured vehicles and introduction               | `home.featuredTitle`, `home.collectionDescription`                  |
+| General collection heading                       | `home.collectionTitle`                                              |
+| Brand and vehicle type headings                  | `home.brandTitle`, `home.typeTitle`                                 |
+| Selling section                                  | `home.sellTitle`, `home.sellDescription`, `home.sellImage`          |
+| Dealership directory and profile photograph      | `dealerships.title`, `dealerships.description`, `dealerships.image` |
+| Footer introduction and closing line             | `footer.description`, `footer.closingLine`                          |
 
 Keep the existing object structure and edit the quoted text.
 Use plain text, not HTML. Type checking catches missing fields, but cannot verify business claims.
@@ -34,6 +35,18 @@ inventory, reservations, appraisals, or submissions.
 
 Set `logoSrc` to a file in `public/` (for example `/images/your-logo.svg`); `footerLogoSrc` can use
 a version made for the dark footer. Both navigation and footer now use dark surfaces. A missing logo falls back to the business name and initials.
+
+## Dealerships
+
+Set the directory heading, introduction and shared banner in `SITE.dealerships`. Use a
+wide photograph with the main subject on the right. The starter showroom is an illustration.
+Replace it with approved photography and check the desktop and phone crops.
+
+Orimetrics supplies the public company and dealership names, cities, addresses, contact
+options, social accounts, colors and logos. Review each location under **Public presence**,
+including inherited company details. Check that the published address opens the right
+destination in Google Maps. Missing logos fall back to initials. The public colors accent
+the logo area while the site theme controls text, buttons and focus outlines.
 
 ## Footer
 

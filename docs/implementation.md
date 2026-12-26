@@ -435,6 +435,22 @@ notices, clearing a draft, photo recovery and duplicate prevention with syntheti
 The registered origin, verification, storage and staff receipt of actual submissions still
 require an isolated hosted rehearsal.
 
+## Dealership directory and profiles
+
+The header and footer now link to `/dealerships`. Each active branch has a shareable
+profile with public branding, address, directions, contact options, social accounts and
+up to three recent listings. Available and reserved vehicle pages link to the selling
+dealership. Preserve company contacts, inventory filters and navigation without JavaScript.
+Keep the directory and profiles under the existing registration and indexing rules.
+
+Formatting, lint, strict types, the Node and Vercel builds, 22 server tests and 206
+Chromium checks passed locally. Reviewed desktop, tablet and phone layouts from
+320px to 2430px using simulated public
+responses. Checked single and multiple locations, empty results, long names, logo failure,
+keyboard focus, contact links, inherited addresses, incorrect profiles, inventory outages,
+historical slugs and sitemap pagination. Verify published details, brand assets, map
+destinations and inventory against the dealership's own site before launch.
+
 ## Remaining v1 milestones
 
-Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).
+Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

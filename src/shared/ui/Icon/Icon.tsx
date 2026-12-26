@@ -24,6 +24,10 @@ export type IconName =
   | "upload"
   | "copy"
   | "chat"
+  | "Facebook"
+  | "Instagram"
+  | "YouTube"
+  | "TikTok"
   | "cameraOff";
 
 interface IconProps {
@@ -110,6 +114,33 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   chat: <path d="M21 11a9 9 0 0 1-13 8l-5 2 1.6-5.1A9 9 0 1 1 21 11ZM8 11h.1m3.9 0h.1m3.9 0h.1" />,
+  Facebook: (
+    <path
+      fill="currentColor"
+      stroke="none"
+      d="M14 22h-4v-9H7V9.5h3V7c0-3.3 1.8-5.2 5-5.2 1.2 0 2.3.1 3 .3v3.2h-2c-1.5 0-2 .8-2 2v2.2h3.8l-.6 3.5H14Z"
+    />
+  ),
+  Instagram: (
+    <>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="17.6" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  ),
+  YouTube: (
+    <>
+      <rect x="1.5" y="5" width="21" height="14" rx="4.5" />
+      <path d="m10 9 5 3-5 3Z" fill="currentColor" />
+    </>
+  ),
+  TikTok: (
+    <path
+      fill="currentColor"
+      stroke="none"
+      d="M13 2h3.4c.2 3 2 5 5.1 5.4v3.4a9 9 0 0 1-5.1-1.6v6.3a6.7 6.7 0 1 1-6.7-6.7l1 .1v3.5a3.3 3.3 0 1 0 2.3 3.1Z"
+    />
+  ),
   phone: (
     <path d="M7 3H4a2 2 0 0 0-2 2c.8 9.1 8 16.3 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a17 17 0 0 1-7-7l2-2-2-5Z" />
   ),

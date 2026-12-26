@@ -145,6 +145,8 @@ test.describe("footer navigation without JavaScript", () => {
     await expect(page).toHaveURL("/vehicles");
     await links.getByRole("link", { name: "Sell your car" }).click();
     await expect(page).toHaveURL("/sell");
+    await links.getByRole("link", { name: "Dealerships" }).click();
+    await expect(page).toHaveURL("/dealerships");
     await links.getByRole("link", { name: "Home" }).click();
     await expect(page).toHaveURL("/");
   });

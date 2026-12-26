@@ -5,12 +5,19 @@ import * as build from "../build/server/index.js";
 import { inventory } from "./inventory.mjs";
 
 const site = "https://dealer.example";
+const directory = [
+  "/dealerships",
+  ...["north", "central", "west", "east", "valley", "market", "south"].map(
+    (slug) => "/dealerships/" + slug,
+  ),
+];
 const handler = createRequestHandler(build, "production");
 const read = async (path, origin = site, headers = {}) => {
   const response = await handler(new Request(origin + path, { headers }));
   assert.equal(response.headers.get("cache-control"), "no-store", path);
   return {
     status: response.status,
+    location: response.headers.get("location"),
     robots: response.headers.get("x-robots-tag"),
     body: await response.text(),
   };
@@ -81,7 +88,7 @@ test("only the verified HTTPS origin can launch, even with inherited flags", asy
   const spoof = { "x-forwarded-host": "dealer.example", "x-forwarded-proto": "https" };
   expectPage(await read("/", "http://dealer.example", spoof));
   expectPage(await read("/", site, { host: "preview.example" }));
-  for (const path of ["/vehicles/inquiry", "/sell"]) {
+  for (const path of ["/vehicles/inquiry", "/sell", "/dealerships", "/dealerships/north"]) {
     const preview = await read(path, "https://preview.example", spoof);
     expectPage(preview);
     assert.doesNotMatch(preview.body, /https:\/\/dealer\.example/);
@@ -122,7 +129,7 @@ test("a changed domain, fallback or wrong company cannot authorize search or int
         change(body);
       }
     };
-    for (const path of ["/vehicles/inquiry", "/sell"]) {
+    for (const path of ["/vehicles/inquiry", "/sell", "/dealerships", "/dealerships/north"]) {
       const page = await read(path);
       expectPage(page);
       assert.ok(!page.body.includes(site));
@@ -200,10 +207,192 @@ test("sitemap walks every page, excludes sold, deduplicates and drops partial re
   assert.equal(response.status, 200);
   assert.deepEqual(
     [...response.body.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]),
-    ["/", "/vehicles", "/sell", "/vehicles/sample-listing", "/vehicles/second"].map(
+    ["/", "/vehicles", "/sell", ...directory, "/vehicles/sample-listing", "/vehicles/second"].map(
       (path) => site + path,
     ),
   );
+});
+
+test("the sitemap reads every dealership page and discards inconsistent results", async () => {
+  const reads = [];
+  let failure = "";
+  let template;
+  intercept = (body, url) => {
+    if (!body.dealerships) {
+      return;
+    }
+    const page = body.dealerships;
+    reads.push([Number(url.searchParams.get("limit")), Number(url.searchParams.get("offset"))]);
+    if (page.limit === 1) {
+      return;
+    }
+    template ??= page.items[0];
+    page.total = 101;
+    page.hasMore = page.offset === 0;
+    page.items = Array.from({ length: page.hasMore ? 100 : 1 }, (_, i) => ({
+      ...template,
+      slug: "branch-" + (page.offset + i),
+      name: "Branch " + (page.offset + i),
+      path: "/public/o/example-motors/d/branch-" + (page.offset + i) + "/profile",
+    }));
+    if (page.offset === 0) {
+      return;
+    }
+    if (failure === "duplicate") {
+      page.items[0].slug = "branch-0";
+    } else if (failure === "unsafe") {
+      page.items[0].slug = "../private";
+    } else if (failure === "stale") {
+      page.total++;
+    } else if (failure === "short") {
+      page.items = [];
+    }
+  };
+  const response = await read("/sitemap.xml");
+  assert.equal(response.status, 200);
+  assert.deepEqual(reads, [
+    [100, 0],
+    [100, 100],
+    [1, 0],
+  ]);
+  assert.match(response.body, /\/dealerships\/branch-100<\/loc>/);
+  for (failure of ["duplicate", "unsafe", "stale", "short"]) {
+    const failed = await read("/sitemap.xml");
+    assert.equal(failed.status, 503, failure);
+    assert.equal(failed.body, "");
+  }
+});
+
+test("the directory and individual dealerships render from their own public profiles", async () => {
+  const reads = [];
+  intercept = (body, url) => {
+    if (body.dealerships) {
+      reads.push([url.pathname, Object.fromEntries(url.searchParams)]);
+    }
+  };
+  const last = await read("/dealerships?offset=6");
+  expectPage(last);
+  assert.equal(last.status, 200);
+  assert.match(last.body, /href="\/dealerships\/south"/);
+  assert.doesNotMatch(last.body, /north@example\.com/);
+  const profile = await read("/dealerships/north");
+  expectPage(profile, site + "/dealerships/north");
+  assert.equal(profile.status, 200);
+  assert.match(profile.body, /href="\/vehicles\?dealership=north"/);
+  assert.match(profile.body, /href="mailto:north@example\.com"/);
+  assert.match(profile.body, /123 Example Avenue/);
+  assert.deepEqual(reads, [
+    ["/public/o/example-motors/profile", { limit: "6", offset: "6" }],
+    ["/public/o/example-motors/d/north/profile", {}],
+  ]);
+});
+
+test("profile inventory is scoped to the dealership and an outage leaves contacts available", async () => {
+  const reads = [];
+  intercept = (body, url) => {
+    if (body.listings) {
+      reads.push(Object.fromEntries(url.searchParams));
+      return new Response("sensitive backend failure", { status: 503 });
+    }
+  };
+  const profile = await read("/dealerships/central");
+  assert.equal(profile.status, 200);
+  expectPage(profile, site + "/dealerships/central");
+  assert.deepEqual(reads, [{ dealership: "central", limit: "3", sort: "newest" }]);
+  assert.match(profile.body, /href="mailto:central@example\.com"/);
+  assert.doesNotMatch(profile.body, /sensitive backend failure/);
+});
+
+test("profiles use SDK logos and omit unsafe links, arbitrary styles and listing placeholders", async () => {
+  intercept = (body) => {
+    const branch = body.dealerships?.items[0];
+    if (branch) {
+      branch.branding.logo.path = "https://other.example/untrusted-logo";
+      branch.branding.primaryColor = "url(https://other.example/untrusted-color)";
+      Object.assign(branch.contact, {
+        publicPhone: "Call 555 1200 extension 4",
+        facebookUrl: "http://other.example/insecure",
+        tiktokUrl: "https://user:private-field@other.example/",
+        youtubeUrl: "javascript:unsafeLink()",
+        instagramUrl: "not-a-social-link",
+        whatsappMessage: "Tell me about {{vehicleTitle}}",
+      });
+      branch.internalId = "private-field";
+    }
+  };
+  const profile = await read("/dealerships/north");
+  assert.equal(profile.status, 200);
+  assert.match(
+    profile.body,
+    /src="https:\/\/eng\.orimetrics\.com\/public\/o\/example-motors\/d\/north\/branding\/logo"/,
+  );
+  assert.match(profile.body, /Call 555 1200 extension 4/);
+  assert.match(profile.body, /href="https:\/\/wa\.me\/593995550101"/);
+  assert.doesNotMatch(
+    profile.body,
+    /other\.example|unsafeLink|private-field|not-a-social-link|vehicleTitle|href="tel:/,
+  );
+});
+
+test("empty directories keep the company contact and never invent locations", async () => {
+  intercept = (body) => {
+    Object.assign(body.dealerships, { items: [], total: 0, hasMore: false });
+  };
+  const empty = await read("/dealerships");
+  assert.equal(empty.status, 200);
+  assert.match(empty.body, /href="mailto:hello@example\.com"/);
+  assert.doesNotMatch(empty.body, /<article|View dealership|More locations/);
+});
+
+test("a mismatched vehicle cannot appear in a dealership's inventory preview", async () => {
+  intercept = (body) => {
+    if (body.listings) {
+      body.listings[0].dealership.slug = "south";
+    }
+  };
+  const page = await read("/dealerships/central");
+  assert.equal(page.status, 200);
+  assert.match(page.body, /href="mailto:central@example\.com"/);
+  assert.doesNotMatch(page.body, /Fixture Motors 2026/);
+});
+
+test("directions preserve a company address inherited by a branch in another city", async () => {
+  intercept = (body) => {
+    if (body.dealerships) {
+      body.contact.address = "100 Example Boulevard, Cuenca";
+      body.dealerships.items[0].contact.address = body.contact.address;
+    }
+  };
+  for (const path of ["/dealerships", "/dealerships/north"]) {
+    const page = await read(path);
+    assert.equal(page.status, 200);
+    const links = page.body.match(/destination=100%20Example%20Boulevard%2C%20Cuenca"/g);
+    assert.equal(links?.length, path === "/dealerships" ? 2 : 1);
+  }
+});
+
+test("a former dealership slug redirects to its canonical profile", async () => {
+  const redirect = await read("/dealerships/old-north");
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.location, "/dealerships/north");
+  assert.equal(redirect.robots, "noindex, nofollow");
+});
+
+test("dealership pages fail safely when a profile is unavailable or inconsistent", async () => {
+  intercept = () => new Response("sensitive backend failure", { status: 503 });
+  for (const path of ["/dealerships?offset=6", "/dealerships/north"]) {
+    const page = await read(path);
+    assert.equal(page.status, 503);
+    expectPage(page);
+    assert.doesNotMatch(page.body, /sensitive backend failure/);
+  }
+  intercept = (body) => {
+    body.dealerships.offset = 6;
+  };
+  const stale = await read("/dealerships");
+  assert.equal(stale.status, 503);
+  expectPage(stale);
+  assert.doesNotMatch(stale.body, /north@example\.com/);
 });
 
 test("appraisal retries keep the requested dealership page", async () => {
@@ -345,7 +534,14 @@ test("invalid inventory filters return 400 before reading listings", async () =>
 });
 
 test("router data endpoints and duplicate query variants are never search results", async () => {
-  for (const path of ["/_root.data", "/sell.data", "/vehicles.data", "/vehicles/inquiry.data"]) {
+  for (const path of [
+    "/_root.data",
+    "/sell.data",
+    "/dealerships.data",
+    "/dealerships/north.data",
+    "/vehicles.data",
+    "/vehicles/inquiry.data",
+  ]) {
     const response = await read(path);
     assert.equal(response.status, 200);
     assert.equal(response.robots, "noindex, nofollow");
@@ -369,7 +565,7 @@ test("empty and discontinued inventory cannot leave stale sitemap entries", asyn
   const sitemap = await read("/sitemap.xml");
   assert.equal(sitemap.status, 200);
   assert.ok(!sitemap.body.includes(listing));
-  assert.equal((sitemap.body.match(/<loc>/gu) ?? []).length, 3);
+  assert.equal((sitemap.body.match(/<loc>/gu) ?? []).length, 3 + directory.length);
   const detail = await read("/vehicles/sample-listing");
   assert.equal(detail.status, 404);
   expectPage(detail);

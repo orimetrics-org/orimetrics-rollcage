@@ -5,10 +5,17 @@ interface ContactLinksProps {
   phone: string | null;
   email: string | null;
   whatsapp?: string | null;
+  whatsappMessage?: string | null;
   icons?: boolean;
 }
 
-const ContactLinks: React.FC<ContactLinksProps> = ({ phone, email, whatsapp, icons }) => (
+const ContactLinks: React.FC<ContactLinksProps> = ({
+  phone,
+  email,
+  whatsapp,
+  whatsappMessage,
+  icons,
+}) => (
   <>
     {phone && /^\+?[\d ().-]+$/u.test(phone) && /\d/u.test(phone) ? (
       <a href={"tel:" + phone.replace(/[^+0-9]/gu, "")}>
@@ -25,7 +32,14 @@ const ContactLinks: React.FC<ContactLinksProps> = ({ phone, email, whatsapp, ico
       </a>
     )}
     {whatsapp && /^\+[1-9]\d{1,14}$/u.test(whatsapp) && (
-      <a href={"https://wa.me/" + whatsapp.slice(1)} rel="noreferrer">
+      <a
+        href={
+          "https://wa.me/" +
+          whatsapp.slice(1) +
+          (whatsappMessage ? "?text=" + encodeURIComponent(whatsappMessage) : "")
+        }
+        rel="noreferrer"
+      >
         {icons && <Icon name="chat" size={17} />} WhatsApp
       </a>
     )}

@@ -58,6 +58,7 @@ export const siteClient = (request: Request) => {
     origin,
     vehicles: api.vehicles,
     organization: api.organization,
+    dealerships: api.dealerships,
   };
 };
 

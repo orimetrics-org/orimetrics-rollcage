@@ -343,8 +343,9 @@ long content. Keep interface copy English-only.
 The header and footer contents, home content, and ordinary pages share a centered maximum
 width of (80rem), with side gutters of `clamp(1rem, 4vw, 2rem)`. The flex-column shell fills at
 least (100svh); main content grows to keep the footer below short pages. Ordinary pages retain
-`clamp(2rem, 5vw, 4rem)` main padding. Only home and the development showroom use a full-width
-main without that padding, then restore the shared container inside each region. In production,
+`clamp(2rem, 5vw, 4rem)` main padding. Home, the development showroom, connected inventory,
+vehicle details, selling and dealership pages use a full-width main with the shared container
+inside each region. In production,
 `/dev/showroom` remains a contained 404 page. The desktop header is at least (5rem) high; the
 mobile header is at least (4.75rem).
 
@@ -469,7 +470,7 @@ adds its own contrasting ring when it has keyboard focus.
 ### Navigation
 
 The configured brand link has a minimum (44px) target. The dark header includes Home,
-Vehicles, and Sell your car. On desktops, pages with the hero add a magnifier and a
+Vehicles, Sell your car and Dealerships. On desktops, pages with the hero add a magnifier and a
 Search vehicles link to `#home-search`. Other pages keep the Explore vehicles action.
 Navigation links use muted inverse text with a light underline on hover and on the current
 page. At (56rem) and below, the action is hidden. A labelled menu button controls the navigation
@@ -486,7 +487,7 @@ sits above a short sign-off and a decorative coupe profile. The silhouette fades
 `inverse-muted` through `inverse-border` to transparent. The sign-off uses 1.125rem text
 on desktop and 1rem when stacked.
 
-Three full-width links sit beside the brand on wide screens and below it on phones.
+Four full-width links sit beside the brand on wide screens and below it on phones.
 Separate the links with fine rules and give each a trailing arrow and a light focus outline.
 Below the divider, align the copyright with a Back to top link that targets `#site-header`.
 All footer links have at least 44px of target height.
@@ -518,6 +519,17 @@ a short description and a highlighted link to `/sell` on the right. The photo fa
 The first heading line uses weight 650, and the description scales from 1rem to 1.125rem.
 Keep instructions and template customization guidance in the repository documentation.
 
+### Dealerships
+
+The directory and profiles share a coastal showroom banner. On phones the image moves
+above the title. Cards place city and name beside the logo or initials. Public brand
+colors accent the mark. The footer of each card separates the profile link from the
+inventory shortcut. A single dealership spans the row. The company contact panel
+uses a pale blue background to distinguish it from the location cards.
+
+Profiles group directions, direct contact links and social accounts above the newest
+vehicle cards. Omit unavailable details. A failed inventory request keeps contacts visible.
+
 ### Notices and request states
 
 Notices retain a bold title and plain text message. Error notices use `role="alert"`; other tones
@@ -528,7 +540,7 @@ content and explains its status; failed refreshes add a warning and an optional 
 **The Honest Status Rule.** Keep pending, accepted, rejected, and unconfirmed outcomes distinct
 in their text; an uncertain submission must not look successful.
 
-Without an organization, public inventory, vehicle detail, and selling routes report unavailability.
+Without an organization, public inventory, vehicle detail, selling and dealership routes report unavailability.
 The local showroom demonstrates sample browsing, `/dev/components` demonstrates controls and
 forms, and `/dev/states` demonstrates request states. These development routes are excluded from
 production. The design records do not imply a working SDK connection.

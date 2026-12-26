@@ -49,6 +49,15 @@ export const listingPath = (api: SiteClient, item: VehicleListing) => {
 
 export type PageRequest = Pick<LoaderFunctionArgs, "request" | "url">;
 
+export const isDealershipSlug = (slug: string) => isSafeSegment(slug) && slug.length <= 200;
+
+export const dealershipPath = (slug: string) => {
+  if (!isDealershipSlug(slug)) {
+    throw new Error("Unexpected dealership identity");
+  }
+  return "/dealerships/" + encodeURIComponent(slug);
+};
+
 export const publication = (
   api: SiteClient,
   { request, url }: PageRequest,

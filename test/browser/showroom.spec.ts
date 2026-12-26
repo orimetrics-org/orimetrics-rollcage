@@ -135,6 +135,32 @@ test("mobile navigation supports keyboard interaction", async ({ page }) => {
   }
 });
 
+test("showroom navigation opens the public dealership directory with the keyboard", async ({
+  page,
+}) => {
+  const menu = page.getByRole("button", { name: "Open navigation" });
+  const mobile = await menu.isVisible();
+  if (mobile) {
+    await menu.press("Enter");
+  }
+  const link = page.locator("#site-navigation").getByRole("link", {
+    name: "Dealerships",
+    includeHidden: true,
+  });
+  await expect(link).toBeVisible();
+  await expect(page.locator("footer").getByRole("link", { name: "Dealerships" })).toHaveAttribute(
+    "href",
+    "/dealerships",
+  );
+  await link.press("Enter");
+  await expect(page).toHaveURL("/dealerships");
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(link).toHaveAttribute("aria-current", "page");
+  if (mobile) {
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+  }
+});
+
 test("collection and unavailable pages reflow at narrow and intermediate widths", async ({
   page,
 }, testInfo) => {

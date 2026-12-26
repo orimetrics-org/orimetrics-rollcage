@@ -1,14 +1,52 @@
 import type { SiteClient } from "@app/config/environment.server";
 
+import { validatedDealerships } from "@app/config/dealerships.server";
 import { siteClient } from "@app/config/environment.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
-import { listingPath, readRegistration } from "@app/routing/publication.server";
+import {
+  dealershipPath,
+  listingPath,
+  readRegistration,
+  registeredOrigin,
+} from "@app/routing/publication.server";
 
 const blocked = "User-agent: *\nDisallow: /\n";
 const maxUrls = 50_000;
 
-const inventoryMap = async (api: SiteClient, origin: string, signal: AbortSignal) => {
-  const paths = new Set(["/", "/vehicles", "/sell"]);
+const directoryPaths = async (api: SiteClient, signal: AbortSignal) => {
+  const paths = new Set(["/", "/vehicles", "/sell", "/dealerships"]);
+  const capacity = maxUrls - paths.size;
+  let offset = 0;
+  let total: number | undefined;
+  do {
+    // The directory response also verifies registration before we read inventory.
+    const profile = await api.organization.getProfile({ limit: 100, offset, signal });
+    if (!registeredOrigin(api, profile)) {
+      return null;
+    }
+    const page = validatedDealerships(api, profile, offset, 100);
+    total ??= page.total;
+    if (total > capacity || page.total !== total) {
+      throw new Error("Inconsistent public dealership total");
+    }
+    for (const item of page.items) {
+      const path = dealershipPath(item.slug);
+      if (paths.has(path)) {
+        throw new Error("Repeated dealership across directory pages");
+      }
+      paths.add(path);
+    }
+    offset += page.items.length;
+  } while (offset < total);
+  return paths;
+};
+
+const inventoryMap = async (
+  api: SiteClient,
+  paths: Set<string>,
+  origin: string,
+  signal: AbortSignal,
+) => {
   const capacity = maxUrls - paths.size;
   let offset = 0;
   let total: number | undefined;
@@ -67,15 +105,19 @@ export const crawlerResponse = async (request: Request, kind: "robots" | "sitema
       return preview();
     }
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]);
-    const registration = await readRegistration(api, signal);
-    if (!registration) {
-      return preview();
-    }
-    const { origin } = registration;
     if (robots) {
+      const registration = await readRegistration(api, signal);
+      if (!registration) {
+        return preview();
+      }
+      const { origin } = registration;
       return new Response(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`, { headers });
     }
-    const xml = await inventoryMap(api, origin, signal);
+    const paths = await directoryPaths(api, signal);
+    if (!paths) {
+      return preview();
+    }
+    const xml = await inventoryMap(api, paths, api.origin, signal);
     if (!(await readRegistration(api, signal))) {
       return preview();
     }

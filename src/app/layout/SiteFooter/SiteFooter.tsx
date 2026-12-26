@@ -32,6 +32,9 @@ const SiteFooter: React.FC<SiteFooterProps> = ({ siteName, homeHref, vehiclesHre
           <Link to={sellHref}>
             Sell your car <Icon name="arrow" size={24} />
           </Link>
+          <Link to="/dealerships">
+            Dealerships <Icon name="arrow" size={24} />
+          </Link>
         </nav>
       </div>
       <div className={styles.bottom}>

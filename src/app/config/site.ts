@@ -7,6 +7,7 @@ interface SiteConfiguration {
   footerLogoSrc: string | null;
   inventoryImage: string;
   sell: { title: string; description: string; image: string };
+  dealerships: { title: string; description: string; image: string };
   home: HomeContent;
   footer: { description: string; closingLine: string };
 }
@@ -18,6 +19,11 @@ export const SITE: SiteConfiguration = {
   logoSrc: null,
   footerLogoSrc: null,
   inventoryImage: "/images/inventory.webp",
+  dealerships: {
+    title: "Our dealerships",
+    description: "Get in touch with our teams and explore the vehicles at each location.",
+    image: "/images/dealerships.webp",
+  },
   sell: {
     title: "Sell your car",
     description: "Share your car’s details and asking price with our appraisal team.",

@@ -43,10 +43,14 @@ test("keyboard visitors can skip navigation", async ({ page }) => {
   await expect(page.getByRole("main")).toBeFocused();
 });
 
-test("unconnected vehicle routes report unavailable, not a false empty inventory", async ({
-  request,
-}) => {
-  for (const path of ["/vehicles", "/vehicles/sample-listing", "/sell"]) {
+test("unconnected inventory and dealership pages report unavailable", async ({ request }) => {
+  for (const path of [
+    "/vehicles",
+    "/vehicles/sample-listing",
+    "/sell",
+    "/dealerships",
+    "/dealerships/north",
+  ]) {
     const response = await request.get(path);
 
     expect(response.status()).toBe(503);

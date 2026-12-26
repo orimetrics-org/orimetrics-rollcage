@@ -3,7 +3,7 @@ import { useLocation } from "react-router";
 
 import type { Route } from "./+types/sell";
 
-import { readLocations } from "@app/config/inventory.server";
+import { readLocations } from "@app/config/dealerships.server";
 import { routeHeaders } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 import { AppraisalLocations } from "@features/intake/index.intake";

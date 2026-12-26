@@ -182,6 +182,19 @@
 .dealer h2 {
   font-size: 1.625rem;
 }
+.dealer h2 a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+.dealer h2 a:hover {
+  text-decoration: underline;
+}
+.dealer h2 a svg {
+  transform: rotate(-45deg);
+}
 .dealer > p,
 .contact {
   display: flex;
