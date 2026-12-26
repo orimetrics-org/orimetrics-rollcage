@@ -441,6 +441,18 @@ titles scale between 2.125rem and 2.75rem. The lower section returns to the page
 for the overview, additional specifications and dealership contacts. Only the local showroom
 uses generated gallery views.
 
+### Related vehicles
+
+Place both collections after the vehicle and any open inquiry. Use the light card
+surface for Similar vehicles, with a vehicle type or brand above the heading. Give
+More from this dealership the page background and a location label. Its cards show
+condition and type in place of the repeated location. Keep prices and status visible.
+
+Show up to three cards across. Let one match fill the row. On smaller screens, leave
+part of the next card visible and support touch scrolling with snap points. Show
+previous and next buttons only when cards extend beyond the row. Keep the links to
+the filtered inventory accessible without JavaScript.
+
 ### Vehicle inquiries
 
 The dealership card opens the inquiry below the details and keeps the direct contact links

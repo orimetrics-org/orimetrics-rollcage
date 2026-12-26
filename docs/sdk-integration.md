@@ -78,6 +78,25 @@ matches the served `SITE_URL`. Exclude query parameters. An unresolved or malfor
 template leaves a number-only link. Encode the final text once. The visitor chooses
 whether to open WhatsApp and whether to send the message.
 
+## Related vehicles
+
+After verifying the requested listing, start two independent `vehicles.list` reads in
+parallel with the branch contact lookup. Each read has a two-second timeout and uses
+the route's abort signal. Keep both collections optional and uncached.
+
+- **Similar vehicles** uses the published `vehicleType`, falling back to `brand` when
+  the type is missing. Without either, skip this read. Among the twelve newest matches,
+  prioritize the same brand and model, then the smallest USD price difference in cents.
+  Preserve publication order on ties.
+- **More from this dealership** uses the selling branch's exact slug. Fetch the seven
+  newest listings to allow for the current vehicle and three overlaps. Sold pages can
+  show similar vehicles but skip this read because their dealership may be historical.
+
+Check company, match and availability before projecting cards. Show available or reserved
+listings with their published status. Exclude the current vehicle and all previously
+shown slugs. Each row shows up to three cards and links to the full filtered inventory.
+Omit empty or failed rows. No general inventory query fills a gap.
+
 ## Before enabling visitor submissions
 
 - Verify the credential-free public API policy for the registered website origin, `Content-Type`, `Idempotency-Key`, and photo-completion
@@ -101,11 +120,11 @@ Pass route request cancellation to SDK calls, discard obsolete responses, and ma
 visitor text. Retain `requestId` for diagnostics without logging visitor data or tokens. Honor
 `retryAfterMs`; canceled reads should not flash a failure message.
 
-| Workflow                | SDK surface                                                           | Website responsibility                                                                         |
-| ----------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Company and dealerships | `organization.getProfile`, `dealerships.getProfile`, logo URL helpers | Nullable contacts/branding, paginated dealerships, safe external links, accurate fallback copy |
-| Inventory               | `vehicles.list`                                                       | URL filters, pagination, server facets/ranges, loading/empty/error/refresh states              |
-| Vehicle details         | `vehicles.get`, `vehicles.photoUrl`, `dealerships.getProfile`         | Gallery, listing date, availability, dealership contacts and vehicle-specific WhatsApp links   |
+| Workflow                | SDK surface                                                                    | Website responsibility                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Company and dealerships | `organization.getProfile`, `dealerships.getProfile`, logo URL helpers          | Nullable contacts/branding, paginated dealerships, safe external links, accurate fallback copy |
+| Inventory               | `vehicles.list`                                                                | URL filters, pagination, server facets/ranges, loading/empty/error/refresh states              |
+| Vehicle details         | `vehicles.get`, `vehicles.photoUrl`, `vehicles.list`, `dealerships.getProfile` | Gallery, listing date, availability, contacts, WhatsApp and related vehicles                   |
 
 Use `parseVehicleFilters`, `serializeVehicleFilters`, and `updateVehicleFilters` for supported
 inventory filters. Parse only inventory parameters: unknown parameters throw `TypeError`, so separate

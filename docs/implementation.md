@@ -487,6 +487,19 @@ and 234 Chromium checks. Reviewed the dealership actions at ten viewport widths 
 simulate registration, API responses and verification. Check the published number,
 greeting, listing URL and appraisal policy on the registered site before launch.
 
+## Related vehicles on listing pages
+
+Similar vehicles and More from this dealership reuse the inventory cards below the
+inquiry panel. Each section links to its full filtered inventory and displays up to
+three distinct listings. The original inventory filters survive navigation between
+vehicles. Sparse inventory and failed reads leave the rest of the listing usable.
+
+Local checks cover formatting, lint, strict types, Node and Vercel builds, 32 server tests
+and 242 Chromium checks. Reviewed synthetic inventory from 320px to 1920px, including
+a single match, long labels, independent touch scrolling, keyboard controls and an
+open inquiry draft. Verify matching and branch inventory on the registered website
+before launch.
+
 ## Remaining v1 milestones
 
 Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

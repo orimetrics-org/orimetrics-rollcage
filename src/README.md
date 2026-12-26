@@ -140,10 +140,16 @@ status label, return URL and heading ref. Keep its sample data in `app/developme
 for browsing. In details the fields with icons appear in the summary and other fields in the
 specifications list. Missing values drop out. Zero mileage stays visible.
 
-`config/inventory.server.ts` puts the cover first and obtains gallery and thumbnail URLs from
+`config/vehicleCard.server.ts` puts the cover first and obtains gallery and thumbnail URLs from
 the SDK. The gallery uses native thumbnail links with a full image destination. Hydration adds
 selection, swipe, keyboard controls and a modal dialog. The current slide belongs to the
 gallery instance, keyed by listing through VehicleDetails. Gallery changes leave form state intact.
+
+`config/relatedVehicles.server.ts` selects distinct, published alternatives through two
+independent SDK queries. The detail route renders `RelatedVehicles` after the vehicle and
+its inquiry panel. Each row reuses `VehicleCard`, links to the corresponding inventory
+filter and keeps the visitor's original inventory query across vehicle changes. Local
+showroom matches use only the sample collection.
 
 ## Dealerships
 

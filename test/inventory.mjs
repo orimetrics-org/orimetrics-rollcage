@@ -139,6 +139,33 @@ const catalog = [
   }),
 ].map((row, i) => ({ ...row, publishedAt: "2026-05-0" + (4 - i) + "T00:00:00Z" }));
 
+const galleryPhotos = (slug) =>
+  [
+    { slug: "rear", altText: "Rear view", isCover: false },
+    { slug: "front", altText: "Front view", isCover: true },
+    { slug: "cabin", altText: "Cabin view", isCover: false },
+  ].map((photo) => ({ ...photo, path: "/vehicles/" + slug + "/photos/" + photo.slug }));
+
+// Trail and Ridge appear in both collections so the detail page must remove overlaps.
+const related = [
+  {
+    ...listed("Northline Trail AWD", "Valley", "32500.00", "Crossover", 2025, 18240),
+    description:
+      "One owner since new, with full service history. This all-wheel-drive crossover has a panoramic roof, heated seats and a reversing camera.",
+    photos: galleryPhotos("trail"),
+  },
+  listed("Crest Ridge Hybrid", "Valley", "33400.00", "Crossover", 2025, 12200, {
+    fuelType: "Hybrid",
+  }),
+  listed("Northline Vista", "West", "29950.00", "Crossover", 2024, 27600),
+  listed("Daybreak Peak", "South", "35990.00", "Crossover", 2026, 0, { condition: "new" }),
+  listed("Crest Drift", "Valley", "26750.00", "Sedan", 2025, 14800),
+  listed("Daybreak Metro", "Valley", "18950.00", "Hatchback", 2023, 32100, {
+    transmission: "Manual",
+  }),
+  listed("Northline Range", "Valley", "42800.00", "SUV", 2026, 0, { condition: "new" }),
+].map((row, i) => ({ ...row, publishedAt: "2026-06-0" + (7 - i) + "T00:00:00Z" }));
+
 const facetsFor = ({ dealership, availability, specifications }) => ({
   dealership: dealership.name,
   city: dealership.city,
@@ -163,7 +190,14 @@ const bounds = {
 
 const collection = (params) => {
   const search = params.get("search");
-  const rows = search === "catalog" ? catalog : [vehicle];
+  let rows = search === "catalog" ? catalog : [vehicle];
+  if (
+    !search &&
+    (params.get("vehicleType")?.toLowerCase() === "crossover" ||
+      params.get("dealership") === "valley")
+  ) {
+    rows = related;
+  }
   const weight = search === "multiple" ? 13 : 1;
   const keys = Object.keys(facetsFor(vehicle));
   const matches = (skip) =>
@@ -222,7 +256,8 @@ const collection = (params) => {
   const offset = Number(params.get("offset"));
   const total = results.length * weight;
   return {
-    listings: rows === catalog ? results.slice(offset, offset + limit) : results,
+    listings:
+      rows === catalog || rows === related ? results.slice(offset, offset + limit) : results,
     limit,
     offset,
     total,
@@ -284,7 +319,7 @@ export const inventory = (url, headers) => {
   if (pathname === path + "/sample-listing") {
     return send(200, vehicle);
   }
-  const listing = catalog.find((row) => pathname === path + "/" + row.slug);
+  const listing = [...catalog, ...related].find((row) => pathname === path + "/" + row.slug);
   if (listing) {
     return send(200, listing);
   }
@@ -302,11 +337,7 @@ export const inventory = (url, headers) => {
         transmission: "Automatic",
         interiorFinish: "Midnight blue leather with contrast stitching",
       },
-      photos: [
-        { slug: "rear", altText: "Rear view", isCover: false },
-        { slug: "front", altText: "Front view", isCover: true },
-        { slug: "cabin", altText: "Cabin view", isCover: false },
-      ].map((photo) => ({ ...photo, path: "/vehicles/gallery/photos/" + photo.slug })),
+      photos: galleryPhotos("gallery"),
     });
   }
   if (pathname === path + "/inquiry" || pathname === path + "/coup%C3%A9%26blue") {

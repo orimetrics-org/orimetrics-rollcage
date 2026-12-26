@@ -151,6 +151,11 @@ can use `{{vehicleTitle}}`, `{{price}}` and `{{vehicleUrl}}`. For example, “Is
 Check the number on each branch and verify the listing link on the registered domain.
 Pages without a selected vehicle omit the entire vehicle-specific greeting.
 
+The [related vehicle rows](../src/features/inventory/RelatedVehicles/RelatedVehicles.module.css)
+reuse inventory cards. Check the type and branch labels, focus outlines and scroll
+controls on the client's palette. Open `/dev/showroom?vehicle=sample-suv` in development
+to preview both rows without a connected dealership.
+
 The [inquiry panel](../src/features/intake/VehicleInquiry.module.css) uses the same inverse
 surface and highlight as the vehicle summary. Adapt the optional questions in
 [InquiryMessage](../src/features/intake/InquiryMessage.tsx) to the dealership’s services.

@@ -500,6 +500,109 @@ test("a vehicle cannot pick up another branch's WhatsApp or lose its listing to 
   }
 });
 
+test("related vehicles prioritize the same model and nearby prices, then unique branch stock", async () => {
+  const reads = [];
+  let source;
+  intercept = (body, url) => {
+    if (body.dealership) {
+      body.specifications.vehicleType = " Coupé ";
+      source = body;
+    }
+    if (!body.listings) {
+      return;
+    }
+    reads.push(Object.fromEntries(url.searchParams));
+    const candidate = (slug, price = "28500.00") => ({
+      ...source,
+      slug,
+      title: slug,
+      askingPriceUsd: price,
+      specifications: { vehicleType: "COUPE", brand: "Crest", model: "Touring" },
+    });
+    const overlap = candidate("near", "28500.01");
+    if (url.searchParams.has("vehicleType")) {
+      body.listings = [
+        source,
+        { ...candidate("sold"), availability: "sold" },
+        { ...candidate("foreign"), company: { ...source.company, slug: "other" } },
+        { ...candidate("sedan"), specifications: { vehicleType: "Sedan" } },
+        candidate("invalid/slug"),
+        candidate("distant", "24000.00"),
+        overlap,
+        overlap,
+        { ...candidate("reserved", "28499.98"), availability: "reserved" },
+        { ...candidate("older", "28499.98"), publishedAt: "2025-04-01T00:00:00Z" },
+        { ...source, slug: "same-model", askingPriceUsd: "35000.00" },
+      ];
+    } else {
+      body.listings = [
+        source,
+        overlap,
+        { ...candidate("wrong-branch"), dealership: { ...source.dealership, slug: "west" } },
+        ...["first", "second", "third", "fourth"].map((slug) => candidate(slug)),
+      ];
+    }
+    body.total = body.listings.length;
+  };
+  const page = await read("/vehicles/summit");
+  expectPage(page, site + "/vehicles/summit");
+  assert.deepEqual(
+    reads.sort((a, b) => Number(a.limit) - Number(b.limit)),
+    [
+      { dealership: "north", limit: "7", sort: "newest" },
+      { vehicleType: "coupe", limit: "12", sort: "newest" },
+    ],
+  );
+  const html = page.body.split("</main>")[0];
+  assert.match(html, /href="\/vehicles\?vehicleType=coupe"/);
+  assert.match(html, /href="\/vehicles\?dealership=north"/);
+  assert.deepEqual(
+    [...html.matchAll(/href="\/vehicles\/([^"]+)"/gu)].map((match) => match[1]),
+    ["same-model", "near", "reserved", "first", "second", "third"],
+  );
+});
+
+test("missing specifications never trigger an unfiltered query and sold pages skip the branch", async () => {
+  const reads = [];
+  intercept = (body, url) => {
+    if (body.availability === "sold") {
+      body.specifications.brand = "R&D Motors";
+    }
+    if (body.listings) {
+      reads.push(Object.fromEntries(url.searchParams));
+      if (url.searchParams.has("brand")) {
+        body.listings[0].specifications.brand = "R&D Motors";
+      }
+    }
+  };
+  const sparse = await read("/vehicles/sample-listing");
+  assert.doesNotMatch(sparse.body, /Similar vehicles|More from this dealership/);
+  const sold = await read("/vehicles/sold");
+  assert.doesNotMatch(sold.body, /More from this dealership/);
+  assert.match(sold.body, /href="\/vehicles\?brand=r%26d\+motors"/);
+  assert.deepEqual(reads, [
+    { dealership: "central", limit: "7", sort: "newest" },
+    { brand: "r&d motors", limit: "12", sort: "newest" },
+  ]);
+});
+
+test("an inventory outage hides just the affected vehicle section", async () => {
+  for (const failed of ["vehicleType", "dealership", "both"]) {
+    intercept = (body, url) => {
+      if (body.listings && (failed === "both" || url.searchParams.has(failed))) {
+        return new Response("sensitive backend failure", { status: 503 });
+      }
+    };
+    const page = await read("/vehicles/trail");
+    assert.equal(page.status, 200);
+    expectPage(page, site + "/vehicles/trail");
+    assert.match(page.body, /Northline Trail AWD/);
+    assert.doesNotMatch(page.body, /sensitive backend failure/);
+    assert.equal(page.body.includes("Similar vehicles"), failed === "dealership");
+    assert.equal(page.body.includes("More from this dealership"), failed === "vehicleType");
+  }
+});
+
 test("Sell your car preserves company and branch greetings without exposing listing templates", async () => {
   const greeting = "Hello! Sales & appraisals, please.";
   intercept = (body) => {

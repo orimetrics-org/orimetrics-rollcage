@@ -1,11 +1,11 @@
 import type { SiteClient } from "@app/config/environment.server";
 import type { PageRequest } from "@app/routing/publication.server";
-import type { VehicleListing } from "@orimetrics/sdk";
 
 import { OrimetricsError } from "@orimetrics/sdk";
 import { data } from "react-router";
 import { isSafeSegment } from "@app/config/environment";
-import { cardSpecifications } from "@app/config/cardSpecifications";
+import { photos, vehicleCard } from "@app/config/vehicleCard.server";
+import { relatedVehicles } from "@app/config/relatedVehicles.server";
 import { browseFilters, discoveryLinks } from "@app/config/browse.server";
 import { siteClient } from "@app/config/environment.server";
 import { vehicleWhatsApp } from "@app/config/profiles.server";
@@ -20,27 +20,17 @@ import {
 import { failed, missing } from "@app/routing/responses.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 
-const photos = (api: SiteClient, item: VehicleListing, detail: boolean) => {
-  const cover = item.photos.find((photo) => photo.isCover) ?? item.photos[0];
-  const preview = cover ? [cover] : [];
-  const selected = detail
-    ? [...preview, ...item.photos.filter((photo) => photo !== cover)]
-    : preview;
-  return selected.map((photo) => ({
-    src: api.vehicles.photoUrl(item.slug, photo.slug, detail ? "gallery" : "card"),
-    alt: photo.altText?.trim() || item.title,
-    ...(detail && { thumbnail: api.vehicles.photoUrl(item.slug, photo.slug, "thumbnail") }),
-  }));
-};
-
 const listingDetails = async (api: SiteClient, slug: string, signal: AbortSignal) => {
   const item = await api.vehicles.get(slug, { signal });
   if (item.slug !== slug) {
     throw new Error("Unexpected vehicle");
   }
   const path = listingPath(api, item);
-  const whatsapp = await vehicleWhatsApp(api, item, path, signal);
-  return { item, path, whatsapp };
+  const [whatsapp, related] = await Promise.all([
+    vehicleWhatsApp(api, item, path, signal),
+    relatedVehicles(api, item, signal),
+  ]);
+  return { item, path, whatsapp, related };
 };
 
 export const readVehicle = async (args: PageRequest, slug: string) => {
@@ -53,7 +43,7 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
     return missing();
   }
   try {
-    const [{ item, path, whatsapp }, registration] = await Promise.all([
+    const [{ item, path, whatsapp, related }, registration] = await Promise.all([
       listingDetails(api, slug, request.signal),
       api.origin && (api.indexingEnabled || api.inquiryOrigin)
         ? optionalCompany(api, { signal: request.signal })
@@ -98,6 +88,7 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
             }),
         },
         images: photos(api, item, true),
+        related,
         inquiryOrigin,
       },
       { headers },
@@ -108,20 +99,6 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
     }
     return failed(error, request);
   }
-};
-
-export const vehicleCard = (api: SiteClient, item: VehicleListing) => {
-  const cover = photos(api, item, false)[0];
-  return {
-    title: item.title,
-    to: listingPath(api, item),
-    subtitle: [item.dealership.name, item.dealership.city].filter(Boolean).join(" · "),
-    price: "USD " + item.askingPriceUsd,
-    label: item.availability,
-    specifications: cardSpecifications(item.specifications),
-    imageSrc: cover?.src ?? null,
-    imageAlt: cover?.alt ?? item.title,
-  };
 };
 
 export const readCollection = async (args: PageRequest, home = false) => {

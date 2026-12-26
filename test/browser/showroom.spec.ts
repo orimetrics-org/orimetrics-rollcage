@@ -48,6 +48,25 @@ test("vehicle details identify illustrative data and allow returning to the coll
   await expect(page.getByRole("article")).toHaveCount(4);
 });
 
+test("the showroom previews single matches and keeps vehicle discovery local", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/dev/showroom?vehicle=sample-suv");
+  const similar = page.getByRole("region", { name: "Similar vehicles" });
+  const dealership = page.getByRole("region", { name: "More from this dealership" });
+  await expect(similar.getByRole("article")).toHaveCount(1);
+  await expect(similar.getByRole("button")).toHaveCount(0);
+  await expect(dealership.getByRole("article")).toHaveCount(2);
+  await similar.scrollIntoViewIfNeeded();
+  await similar.locator("img").evaluate((photo: HTMLImageElement) => photo.decode());
+  await similar.screenshot({ path: testInfo.outputPath("single-match.png") });
+  await similar.getByRole("link", { name: "View vehicle: Compact crossover" }).click();
+  await expect(page).toHaveURL("/dev/showroom?vehicle=sample-crossover");
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await dealership.getByRole("link", { name: "View dealership inventory" }).click();
+  await expect(page).toHaveURL("/dev/showroom#collection");
+});
+
 test("a missing vehicle image keeps its listing usable", async ({ page }) => {
   await page.route("**/images/sample-hatchback.webp", (route) => route.abort());
   await page.reload();

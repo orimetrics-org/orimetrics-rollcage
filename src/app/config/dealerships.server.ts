@@ -15,7 +15,7 @@ import {
   readBranchProfile,
   validatedDealerships,
 } from "@app/config/profiles.server";
-import { vehicleCard } from "@app/config/inventory.server";
+import { vehicleCard } from "@app/config/vehicleCard.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 import {
   dealershipPath,

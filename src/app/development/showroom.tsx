@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router";
 import { SITE } from "@app/config/site";
 import { Home } from "@features/home/index.home";
 import { cardSpecifications, vehicleSpecifications } from "@app/config/cardSpecifications";
-import { Collection, VehicleDetails } from "@features/inventory/index.inventory";
+import { Collection, RelatedVehicles, VehicleDetails } from "@features/inventory/index.inventory";
 import type { VehicleCardProps } from "@features/inventory/index.inventory";
 import Button from "@shared/ui/Button/Button";
 import Icon from "@shared/ui/Icon/Icon";
@@ -284,26 +284,58 @@ const ShowroomRoute = (): React.JSX.Element => {
       />
     </div>
   );
-  return selected ? (
-    <VehicleDetails
-      key={selected.id}
-      title={selected.title}
-      headingRef={detailHeading}
-      returnTo={returnTo}
-      subtitle={selected.brand + " · " + selected.condition}
-      status="Sample vehicle · Not for sale"
-      description={selected.description}
-      price={selected.price}
-      specifications={vehicleSpecifications(selected.specifications)}
-      images={[
-        { src: selected.imageSrc, alt: selected.imageAlt },
-        ...galleryViews.map(([view, alt]) => ({
-          src: "/images/showroom/" + selected.id.slice("sample-".length) + "-" + view + ".webp",
-          alt: selected.title + " — " + alt,
-        })),
-      ]}
-    />
-  ) : (
+  if (selected) {
+    const similar = vehicles.filter(
+      (item) => item !== selected && item.category === selected.category,
+    );
+    const others = vehicles.filter((item) => item.category !== selected.category);
+    return (
+      <>
+        <VehicleDetails
+          key={selected.id}
+          title={selected.title}
+          headingRef={detailHeading}
+          returnTo={returnTo}
+          subtitle={selected.brand + " · " + selected.condition}
+          status="Sample vehicle · Not for sale"
+          description={selected.description}
+          price={selected.price}
+          specifications={vehicleSpecifications(selected.specifications)}
+          images={[
+            { src: selected.imageSrc, alt: selected.imageAlt },
+            ...galleryViews.map(([view, alt]) => ({
+              src: "/images/showroom/" + selected.id.slice("sample-".length) + "-" + view + ".webp",
+              alt: selected.title + " — " + alt,
+            })),
+          ]}
+        />
+        <RelatedVehicles
+          key={"related-" + selected.id}
+          similar={
+            similar.length
+              ? {
+                  label: selected.category,
+                  href:
+                    "/dev/showroom?" +
+                    new URLSearchParams({ category: selected.category }) +
+                    "#collection",
+                  cards: similar.map(toCard),
+                }
+              : null
+          }
+          dealership={{
+            label: SITE.name,
+            href: "/dev/showroom#collection",
+            cards: others.map((vehicle) => ({
+              ...toCard(vehicle),
+              subtitle: vehicle.condition + " · " + vehicle.category,
+            })),
+          }}
+        />
+      </>
+    );
+  }
+  return (
     <Home
       {...SITE.home}
       availability=""
