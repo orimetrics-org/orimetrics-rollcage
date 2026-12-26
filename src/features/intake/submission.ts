@@ -44,14 +44,14 @@ export interface Attempt {
   send: (token: string) => Promise<Acceptance>;
 }
 
-const contactValues = (draft: Draft, kind: Destination["kind"]) => {
+const contactValues = (draft: Draft) => {
   const phone = draft.phone.trim();
   return {
     displayName: draft.name.trim(),
     email: draft.email.trim(),
-    emailLabel: kind === "appraisal" ? draft.emailLabel.trim() : "",
+    emailLabel: draft.emailLabel.trim(),
     phone,
-    phoneLabel: kind === "appraisal" ? draft.phoneLabel.trim() : "",
+    phoneLabel: draft.phoneLabel.trim(),
     countryCode: draft.country.trim().toUpperCase(),
     local: Boolean(phone) && !phone.startsWith("+"),
     channel: draft.preferred,
@@ -163,7 +163,7 @@ export const prepare = (
   destination: Destination,
   token: string,
 ): { errors: Errors } | { attempt: Attempt } => {
-  const contact = contactValues(draft, destination.kind);
+  const contact = contactValues(draft);
   const errors = validateFields(draft, contact, destination);
   if (Object.keys(errors).length) {
     return { errors };

@@ -288,6 +288,7 @@ export const inventory = (url, headers) => {
       path: "/vehicles/gallery",
       title: "Northline Grand Touring SUV AWD Limited Edition",
       availability: "available",
+      interestRequestsEnabled: true,
       dealership: { ...vehicle.dealership, publicEmail: "sales@example.com" },
       specifications: {
         ...vehicle.specifications,

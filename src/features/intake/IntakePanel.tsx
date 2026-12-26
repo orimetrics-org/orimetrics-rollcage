@@ -58,7 +58,11 @@ const IntakePanel: React.FC<LoadIntakeProps> = ({
           phoneLabel: maxPhones ? previous.phoneLabel : "",
           country: maxPhones ? previous.country : "",
           message: messageMaxCharacters ? previous.message : "",
-          preferred: "",
+          preferred:
+            (previous.preferred === "email" && maxEmails) ||
+            (["phone", "whatsapp"].includes(previous.preferred) && maxPhones)
+              ? previous.preferred
+              : "",
         }));
         setIntake({ status: "ready", destination: result });
       })

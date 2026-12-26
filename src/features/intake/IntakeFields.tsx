@@ -5,6 +5,7 @@ import type { Destination } from "@features/intake/eligibility";
 import type { Draft, Errors } from "@features/intake/submission";
 
 import AppraisalFields from "@features/intake/AppraisalFields";
+import InquiryMessage from "@features/intake/InquiryMessage";
 import Icon from "@shared/ui/Icon/Icon";
 import Checkbox from "@shared/ui/Field/Checkbox";
 import SelectField from "@shared/ui/Field/SelectField";
@@ -38,22 +39,27 @@ const IntakeFields: React.FC<IntakeFieldsProps> = ({
       {appraisal && (
         <AppraisalFields draft={draft} errors={errors} policy={policy} update={update} />
       )}
-      <div className={appraisal ? styles.group : styles.contact}>
-        {appraisal && (
-          <h3 className={styles.heading} id="appraisal-contact" tabIndex={-1}>
-            <Icon name="person" size={24} />
-            Your contact details
-          </h3>
-        )}
-        {appraisal && phone && email && <p className={styles.hint}>Email or phone is required.</p>}
-        {!appraisal && (
-          <p className={styles.hint}>
-            {phone && email
-              ? "Add a phone number or email so the dealership can reply."
-              : "Add your contact details so the dealership can reply."}
-          </p>
-        )}
-        <div className={appraisal ? styles.pair : styles.contact}>
+      {!appraisal && limits.messageMaxCharacters > 0 && (
+        <div className={styles.group}>
+          <InquiryMessage
+            limit={limits.messageMaxCharacters}
+            value={draft.message}
+            error={errors.message ?? ""}
+            onChange={(value) => update("message", value)}
+          />
+        </div>
+      )}
+      <div className={styles.group}>
+        <h3
+          className={styles.heading}
+          id={appraisal ? "appraisal-contact" : undefined}
+          tabIndex={-1}
+        >
+          <Icon name="person" size={24} />
+          Your contact details
+        </h3>
+        {phone && email && <p className={styles.hint}>Email or phone is required.</p>}
+        <div className={styles.contacts}>
           <TextField
             label="Name"
             required
@@ -88,6 +94,7 @@ const IntakeFields: React.FC<IntakeFieldsProps> = ({
           {local && (
             <TextField
               label="Phone country"
+              autoComplete="country"
               hint="Two-letter country code, such as EC."
               required
               maxLength={2}
@@ -113,7 +120,7 @@ const IntakeFields: React.FC<IntakeFieldsProps> = ({
             ]}
           />
         </div>
-        {appraisal && (draft.email.trim() || draft.phone.trim()) && (
+        {(draft.email.trim() || draft.phone.trim()) && (
           <details className={styles.labels}>
             <summary>
               Contact labels <Icon name="chevron" size={16} />
@@ -136,7 +143,7 @@ const IntakeFields: React.FC<IntakeFieldsProps> = ({
             </div>
           </details>
         )}
-        {limits.messageMaxCharacters > 0 && (
+        {appraisal && limits.messageMaxCharacters > 0 && (
           <Textarea
             label="Message (optional)"
             maxLength={limits.messageMaxCharacters}
@@ -146,13 +153,15 @@ const IntakeFields: React.FC<IntakeFieldsProps> = ({
           />
         )}
       </div>
-      <div className={appraisal ? styles.group : styles.contact}>
-        {appraisal && (
-          <h3 className={styles.heading} id="appraisal-consent" tabIndex={-1}>
-            <Icon name="shield" size={24} />
-            Privacy and consent
-          </h3>
-        )}
+      <div className={appraisal ? styles.group : styles.consent}>
+        <h3
+          className={styles.heading}
+          id={appraisal ? "appraisal-consent" : undefined}
+          tabIndex={-1}
+        >
+          <Icon name="shield" size={24} />
+          Privacy and consent
+        </h3>
         <Checkbox
           required
           checked={draft.consent}

@@ -451,6 +451,23 @@ keyboard focus, contact links, inherited addresses, incorrect profiles, inventor
 historical slugs and sitemap pagination. Verify published details, brand assets, map
 destinations and inventory against the dealership's own site before launch.
 
+## Vehicle inquiry form and confirmation
+
+The dealership card opens an inline inquiry alongside the vehicle photo, price,
+availability and location. The visitor can return to the gallery or direct contacts
+without losing the draft. The form supports optional contact labels, a preferred reply
+channel, local and international phone numbers and editable questions within the
+listing's message limit. A changed notice requires fresh consent. A confirmed request
+clears the draft and leaves a receipt on the page.
+
+Formatting, lint, strict types, Node and Vercel builds, 22 server tests and 222 Chromium
+checks passed locally. The 38 inquiry checks cover keyboard access, channel and message
+limits, gallery navigation, consent changes, verification failures and safe retries.
+Reviewed desktop, tablet and phone layouts from 320px to 1920px, including long names,
+missing images, labelled contacts and confirmation. The local checks use synthetic data,
+an intercepted SDK transport and a simulated challenge. Verify the registered origin,
+live challenge and staff receipt in an isolated hosted rehearsal before enabling inquiries.
+
 ## Remaining v1 milestones
 
 Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

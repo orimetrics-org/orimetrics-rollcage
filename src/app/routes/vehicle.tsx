@@ -6,6 +6,7 @@ import { vehicleSpecifications } from "@app/config/cardSpecifications";
 import { readVehicle } from "@app/config/inventory.server";
 import { VehicleInquiry } from "@features/intake/index.intake";
 import { VehicleDetails } from "@features/inventory/index.inventory";
+import { useHydrated } from "@shared/hooks/useHydrated";
 
 import { routeHeaders } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
@@ -27,6 +28,7 @@ export const meta: Route.MetaFunction = ({ loaderData: data }) =>
       );
 
 const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
+  const hydrated = useHydrated();
   const state = useLocation().state as { inventoryHref?: unknown } | null;
   const href = state?.inventoryHref;
   const returnTo = typeof href === "string" && href.startsWith("/vehicles?") ? href : "/vehicles";
@@ -44,27 +46,35 @@ const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   const { item, slug, organization, inquiryOrigin, images } = loaderData;
   const { dealership, availability } = item;
   const sold = availability === "sold";
+  const price = sold ? null : "USD " + item.askingPriceUsd;
+  const subtitle = [dealership.name, dealership.city].filter(Boolean).join(" · ");
+  const status = availability.charAt(0).toUpperCase() + availability.slice(1);
   return (
     <VehicleDetails
-      key={slug}
+      key={JSON.stringify([organization, slug, inquiryOrigin])}
       returnTo={returnTo}
       title={item.title}
-      subtitle={[dealership.name, dealership.city].filter(Boolean).join(" · ")}
+      subtitle={subtitle}
       description={item.description}
       specifications={vehicleSpecifications(item.specifications)}
-      status={availability.charAt(0).toUpperCase() + availability.slice(1)}
-      price={sold ? null : "USD " + item.askingPriceUsd}
+      status={status}
+      price={price}
       images={images}
       {...(item.dealershipHref && { dealershipHref: item.dealershipHref })}
       dealership={sold ? { ...dealership, publicPhone: null, publicEmail: null } : dealership}
       inquiry={
-        !sold &&
-        inquiryOrigin && (
+        hydrated &&
+        price &&
+        inquiryOrigin === window.location.origin && (
           <VehicleInquiry
-            key={JSON.stringify([organization, slug, inquiryOrigin])}
             organization={organization}
             listing={slug}
             origin={inquiryOrigin}
+            title={item.title}
+            status={status}
+            price={price}
+            dealership={subtitle}
+            cover={images[0]?.src ?? null}
           />
         )
       }

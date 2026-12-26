@@ -42,6 +42,17 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({
   returnTo = "/vehicles",
   headingRef,
 }) => {
+  const [opened, setOpened] = React.useState(false);
+  const panel = React.useRef<HTMLElement>(null);
+  const showInquiry = () => {
+    panel.current?.focus({ preventScroll: true });
+    panel.current?.scrollIntoView({ block: "start" });
+  };
+  React.useEffect(() => {
+    if (opened) {
+      showInquiry();
+    }
+  }, [opened]);
   const highlights = specifications.filter((spec) => spec.icon);
   const details = specifications.filter((spec) => !spec.icon);
   const address = [dealership?.address, dealership?.city].filter(Boolean).join(", ");
@@ -147,12 +158,34 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({
                     <ContactLinks phone={null} email={dealership.publicEmail} />
                   </div>
                 )}
-                {inquiry}
+                {inquiry && (
+                  <button
+                    className={styles.inquire}
+                    type="button"
+                    onClick={opened ? showInquiry : () => setOpened(true)}
+                    aria-controls={opened ? "vehicle-inquiry" : undefined}
+                  >
+                    <Icon name="chat" size={21} />
+                    {opened ? "View inquiry" : "Ask about this vehicle"}
+                    <Icon name="arrow" size={20} />
+                  </button>
+                )}
               </section>
             ) : (
               specs
             )}
           </div>
+          {opened && inquiry && (
+            <section
+              ref={panel}
+              id="vehicle-inquiry"
+              aria-label="Vehicle inquiry"
+              tabIndex={-1}
+              className={styles.inquiry}
+            >
+              {inquiry}
+            </section>
+          )}
         </div>
       )}
     </article>

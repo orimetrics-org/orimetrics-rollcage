@@ -24,6 +24,8 @@ The included SDK reads published inventory without an API key. The homepage feat
 
 The [dealership directory](docs/customization.md#dealerships) at `/dealerships` shows public locations and company contacts. Each dealership has a shareable page with its contact options, directions, social accounts and latest vehicles.
 
+On eligible vehicle pages, visitors can [send an inquiry](docs/sdk-integration.md#2-vehicle-inquiries) about the listing. They can write a message, add questions about availability, a test drive or financing, label their contact details and choose how they would like to hear back.
+
 On `/sell`, visitors can choose a dealership, describe their vehicle, include mileage and an asking price, and choose how to be contacted. Participating locations can receive photos with descriptions. Sellers can copy the request reference and track each photo through upload and confirmation. The [vehicle inquiry](docs/deployment.md#vehicle-inquiries) and [appraisal](docs/deployment.md#appraisal-requests) forms each require a verified website and are off by default. Search indexing is off by default.
 
 ## Run locally

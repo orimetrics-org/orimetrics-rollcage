@@ -111,7 +111,7 @@ staff access. The client checks supplement server authorization.
 To exercise this locally after a frozen install, run `bun run build` and then
 `bun run test:e2e inquiry`. The tests serve the local build under a simulated HTTPS address,
 intercept browser API calls and substitute a deterministic widget. Review the desktop and mobile
-`inquiry.png` files under `test-results`. The loopback API override applies only to server inventory and dealership profile reads. Never use a real visitor or live challenge to run these tests.
+`inquiry.png` and `inquiry-gallery.png` files under `test-results`. The loopback API override applies only to server inventory and dealership profile reads. Never use a real visitor or live challenge to run these tests.
 
 The widget loads after acknowledgement. Leaving the page ends in-memory recovery. A confirmed
 notice conflict requires a fresh acknowledgement, retaining only compatible draft fields. A
@@ -122,12 +122,23 @@ Load `inquiries.getForm` for the selected listing. Respect `enabled`, server lim
 privacy-notice URL/version, and the supplied Turnstile site key/action. Collect explicit consent,
 validate with the SDK, and disable duplicate submission while pending or recovering.
 
+Offer one email and one phone when enabled, each with an optional label. Require at least
+one contact. Local numbers carry a two-letter country code. The preferred channel may be
+email with an email address, phone or WhatsApp with a number, or null for no preference.
+After a form change, clear disabled contacts, their labels and any unavailable preference.
+
+The question buttons only edit the optional message. Hide questions that exceed the
+published limit and disable additions that would overflow the current draft. Send the
+trimmed message or null through `inquiries.submit`. Asking about a test drive or financing
+does not schedule an appointment or start a credit application.
+
 Create one idempotency key per logical submission before dispatch. Retain the original organization,
 listing, key, business payload, and consent for an uncertain outcome. An explicit recovery replays
 that request; only its Turnstile token may be refreshed. Do not validate recovery against a newer
 form version in a way that blocks acknowledgment, silently replace consent, or generate a new key.
 
-Use `SubmissionFeedback` to distinguish pending, accepted, confirmed rejection, and unknown outcome.
+Use `SubmissionFeedback` for pending, rejected and uncertain outcomes. Only an accepted
+response shows `RequestConfirmation`. The inquiry receipt contains no reference number.
 Timeouts, cancellation after dispatch, network failures, and unreadable acknowledgments may leave
 the result unknown. Cancellation cannot undo a write. An accepted inquiry acknowledges intake;
 it does not reserve the vehicle or promise a message was delivered.

@@ -36,8 +36,8 @@ The sell page requires an explicit selection and keys the form by dealership. `S
 supplies the banner image and copy. `AppraisalLocations` uses the profile's paginated
 locations and direct contacts. Its shortcuts link to the mounted appraisal headings.
 `AppraisalFields` owns vehicle inputs and photo eligibility. `IntakeFields` shares contact
-and consent controls with inquiries. `AppraisalConfirmation` owns the receipt and its
-user-initiated copy action. `LoadIntake`
+and consent controls with inquiries. `RequestConfirmation` owns the receipt and offers a
+copy action only when an appraisal reference is present. `LoadIntake`
 loads the SDK and controls on demand. `IntakePanel` owns eligibility and refresh, `IntakeForm`
 owns submission and recovery, and `Turnstile` owns the widget lifecycle.
 
@@ -122,7 +122,11 @@ only when the site lacks an inventory connection.
 ## Vehicle details
 
 The public vehicle route and the showroom use `features/inventory/VehicleDetails.tsx`. The public
-route supplies a decimal-string price, dealership contacts and the existing keyed inquiry component.
+route supplies a decimal-string price and dealership contacts. It keys the view by organization,
+listing and authorized origin. Only a hydrated page on that origin supplies a `VehicleInquiry`
+to the dealership card. `VehicleDetails` mounts it on demand and returns visitors to the
+same panel on subsequent clicks. `VehicleInquiry` pairs the listing summary with `LoadIntake`.
+`InquiryMessage` edits the message string within the published character limit.
 Sold vehicles omit the asking price, contact links and inquiry. The showroom supplies its own
 status label, return URL and heading ref. Keep its sample data in `app/development/showroom.tsx`.
 

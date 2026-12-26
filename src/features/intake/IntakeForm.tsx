@@ -6,7 +6,7 @@ import { emptyDraft, failure, prepare } from "@features/intake/submission";
 import { useCooldown } from "@features/intake/useCooldown";
 
 import Turnstile from "@features/intake/Turnstile";
-import AppraisalConfirmation from "@features/intake/AppraisalConfirmation";
+import RequestConfirmation from "@features/intake/RequestConfirmation";
 import Button from "@shared/ui/Button/Button";
 import Icon from "@shared/ui/Icon/Icon";
 import PhotoProgress from "@features/intake/photos/PhotoProgress";
@@ -45,8 +45,13 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
   const canVerify = editable || (recovering && !result.blocked);
 
   React.useEffect(() => {
-    formRef.current?.querySelector("h3")?.focus();
-  }, []);
+    // A slow form response must not take focus away from the gallery or contact links.
+    const active = document.activeElement;
+    if (!appraisal && active && !active.contains(formRef.current)) {
+      return;
+    }
+    formRef.current?.querySelector<HTMLElement>("h2, h3")?.focus({ preventScroll: !appraisal });
+  }, [appraisal]);
 
   React.useEffect(() => {
     if (Object.keys(errors).length) {
@@ -115,10 +120,13 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
       method="post"
       aria-label={appraisal ? "Appraisal request" : "Vehicle inquiry"}
       className={styles.form}
-      data-kind={kind}
       onSubmit={submit}
     >
-      {!appraisal && <h3 tabIndex={-1}>Ask about this vehicle</h3>}
+      {!appraisal && result.status !== "accepted" && (
+        <h2 className={styles.title} tabIndex={-1}>
+          Ask about this vehicle
+        </h2>
+      )}
       {(editable || pending) && (
         <IntakeFields
           destination={destination}
@@ -129,8 +137,8 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
         />
       )}
       <div ref={feedback} tabIndex={-1} className={styles.feedback}>
-        {appraisal && result.status === "accepted" && result.reference ? (
-          <AppraisalConfirmation reference={result.reference} message={result.message} />
+        {result.status === "accepted" ? (
+          <RequestConfirmation reference={result.reference} message={result.message} />
         ) : (
           <SubmissionFeedback
             state={result}
@@ -145,23 +153,19 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
       {waiting && <output>Please wait before trying again.</output>}
       {!recovering && verification}
       {editable && (
-        <div className={appraisal ? styles.send : styles.contact}>
-          {destination.kind === "appraisal" && (
+        <div className={styles.send}>
+          {destination.kind === "appraisal" ? (
             <div>
               <p>
                 Send to <strong>{destination.form.dealership.name}</strong>
               </p>
               <p className={styles.hint}>An appraisal request does not guarantee an offer.</p>
             </div>
+          ) : (
+            <p className={styles.hint}>An inquiry does not reserve the vehicle.</p>
           )}
           <Button type="submit" disabled={waiting || (draft.consent && !token)}>
-            {appraisal ? (
-              <>
-                Request appraisal <Icon name="arrow" size={18} />
-              </>
-            ) : (
-              "Send inquiry"
-            )}
+            {appraisal ? "Request appraisal" : "Send inquiry"} <Icon name="arrow" size={18} />
           </Button>
         </div>
       )}

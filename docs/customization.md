@@ -144,6 +144,12 @@ Check the gallery and a missing-photo listing on a phone. Review the dealership 
 with a long address and the inquiry form open. The [showroom images](assets.md#showroom-galleries)
 belong only to local samples. Published listings use the dealership’s own photos and alt text.
 
+The [inquiry panel](../src/features/intake/VehicleInquiry.module.css) uses the same inverse
+surface and highlight as the vehicle summary. Adapt the optional questions in
+[InquiryMessage](../src/features/intake/InquiryMessage.tsx) to the dealership’s services.
+Keep the captions short and write each question as a single line that the visitor can edit.
+Check the [inquiry previews](sdk-integration.md#2-vehicle-inquiries) with and without a photo.
+
 ## Preview the site
 
 Run `bun run dev` and open `/dev/showroom` to review the full design with sample vehicle cards,

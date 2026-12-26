@@ -219,6 +219,37 @@
 .dealer svg {
   flex: none;
 }
+.inquire {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-weight: 650;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--ease-out);
+}
+.inquire:hover {
+  background: var(--color-accent-hover);
+}
+.inquire svg:last-child {
+  margin-inline-start: auto;
+  transform: rotate(45deg);
+}
+.inquiry {
+  margin-top: clamp(var(--space-8), 4.5vw, var(--space-16));
+  scroll-margin-top: var(--space-6);
+}
+.inquiry:focus {
+  outline: none;
+}
 @media (max-width: 58rem) {
   .columns {
     grid-template-columns: minmax(0, 1fr);

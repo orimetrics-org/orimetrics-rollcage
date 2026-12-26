@@ -434,8 +434,21 @@ Keep the close button, arrow keys, swipe controls and Escape available.
 On the right, set the vehicle name in the heading font and the price in the highlight color.
 Fine rules separate the key specifications from the price and primary action. Below 45rem,
 titles scale between 2.125rem and 2.75rem. The lower section returns to the page background
-for the overview, additional specifications and dealership contacts. The inquiry form expands
-within the dealership section. Only the local showroom uses generated gallery views.
+for the overview, additional specifications and dealership contacts. Only the local showroom
+uses generated gallery views.
+
+### Vehicle inquiries
+
+The dealership card opens the inquiry below the details and keeps the direct contact links
+available. On wide screens, a sticky inverse card pairs the cover photo, availability, name
+and asking price with a link back to the dealer. At 56rem and below, the listing becomes
+a compact header above the form. Omit the photo when the listing has none.
+
+Group the editable questions and message count above the contact fields. The questions
+use checkmarks for selected items and stack the icon over the label in narrow forms.
+Use the same responsive field pairs as the appraisal form. Keep the notice and its
+unchecked consent box together on a pale surface. A confirmed inquiry replaces the fields
+with a receipt and a link back to the vehicle.
 
 ### Connected inventory
 
