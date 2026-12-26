@@ -42,14 +42,17 @@ business information accurate. Website configuration is public: never add passwo
 
 ## Change the visual style
 
-Open `src/theme/tokens.css`. The first group controls the brand: button colors, fonts, and corners.
-The remaining groups control readable text, surfaces, spacing, and content width. Prefer changing
-these values over editing every component. Keep accent text readable against both button colors.
+Start in [brand.css](../src/theme/brand.css). Midnight Blue is the only shipped theme.
+To replace it, keep the variable names and change their values. The public site and local previews
+load this file automatically. No component edits or theme registration are needed.
+
+Keep layout sizes, spacing, motion, and feedback colors in [tokens.css](../src/theme/tokens.css).
+For a client who wants a different layout density, adjust those shared sizes separately.
 
 Component-specific layout lives beside the component in a `.module.css` file. The global baseline
 lives in `src/theme/global.css`. The shell lives in `src/app/layout/SiteLayout/`.
 The template self-hosts one compact Manrope variable font, with system fallbacks and no font service
-requests. To use your brand font, add its licensed WOFF2 file, update the font-face in global.css,
+requests. To use your brand font, add its licensed WOFF2 file, update the font-face in brand.css,
 and set `--font-body` / `--font-heading`. Keep its license and a fallback.
 
 Change `--color-accent`, `--color-accent-hover`, and `--color-on-accent` for buttons and selection.
@@ -60,7 +63,7 @@ Use `--color-highlight`, `--color-highlight-hover`, and `--color-on-highlight` f
 on dark surfaces. These roles keep those actions readable independently of the main accent.
 
 Run `bun run dev` and open `/dev/showroom` to review the full design with sample vehicle cards,
-search, category/brand filters, new/used collections, details, and Forest/Midnight blue/Autaris palettes. The preview is clearly labelled,
+search, category/brand filters, new/used collections, and details. The preview is clearly labelled,
 sends nothing, and is excluded from production. Detail links retain the search/category/brand
 filters, including after reload. Both return links and browser Back restore collection focus; an
 empty-result reset returns keyboard focus to search. Clearing a brand preserves other filters;
@@ -72,16 +75,16 @@ The header, hero, and footer keep browsing inside the showroom. “View public s
 Without a slug, searches report unavailable inventory, show the submitted text, and offer Edit your
 search to restore it. Preserve this honest recovery behavior when changing copy or styling.
 
-The palette selector explains that changes are temporary. Use “How to apply your brand” to reach
+Use “How to apply your brand” to reach
 an expandable guide with the exact files, a ready-to-use LLM request, and verification steps. This
 request has a Copy button with confirmation; if clipboard access is blocked, select and copy the text manually. The
 local design aid does not add a customer-facing setting. Sample content lives only in `src/app/development/showroom.tsx`.
 
 Open `/dev/components` after the printed local address. This local-only page
-shows buttons, labels, validation, disabled controls, and two example themes. Its sample form does
+shows buttons, labels, validation, and disabled controls. Its sample form does
 not send information or save it. The preview route is excluded from production builds.
 Use `/dev/states` to check feedback colors and messages after a style change. Read [DESIGN.md](../DESIGN.md)
-for the current visual conventions; the blue/serif preview is an example, not the production brand.
+for the current visual conventions.
 
 The homepage uses the Autaris browsing order: full-width photo/search, quick searches, inventory,
 selling steps, buying guidance, and FAQ. Its content width stays aligned with the header/footer.

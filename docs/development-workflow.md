@@ -38,7 +38,7 @@ Husky runs format/lint/type checks before commits and the full suite before push
 
 ## Review visible behavior
 
-Run `bun run dev` and use `/dev/showroom` for sample inventory and branding, `/dev/components` for controls and token themes, `/dev/states` for read and
+Run `bun run dev` and use `/dev/showroom` for sample inventory and branding, `/dev/components` for branded controls, `/dev/states` for read and
 submission outcomes, and `/dev/error` for the safe error boundary. These local examples send no
 requests and are excluded from production. The error example intentionally logs a diagnostic on
 the development server while showing safe visitor copy.

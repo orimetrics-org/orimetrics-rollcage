@@ -25,10 +25,10 @@ Field owns label/hint/error layout; TextField, Textarea, and SelectField pair na
 that layout and `aria-describedby`. Checkbox keeps its native keyboard and checked behavior.
 Validation, form values, and requests belong to the consuming feature, never the shared control.
 
-Theme values live in `theme/tokens.css`. Use semantic variables rather than introducing component
+All routes share `theme/brand.css` for colors, fonts, and radii. Feedback colors, spacing,
+layout sizes, and motion live in `theme/tokens.css`. Use semantic variables rather than introducing component
 colors or spacing scales. `/dev/components` composes examples in app/development and is conditionally
-excluded from the production router. Its theme override resets on unmount; no preference or sample
-form data is persisted. Production feature modules never import the preview.
+excluded from the production router. The preview does not save sample form data. Production feature modules never import the preview.
 
 The intake feature exposes `VehicleInquiry` and `AppraisalLocations` through `index.intake.ts`.
 Routes scope each instance to its organization, origin and listing or dealership page.
@@ -51,15 +51,14 @@ boundaries and restricts cross-feature private imports. Add an owner rule for ea
 Brand, Icon, and UnavailablePage are shared presentation. Site configuration owns business name,
 header/footer logo paths, hero imagery, all home editorial groups, and footer prose. Home exports the `HomeContent`
 presentation contract; application configuration supplies its values without reversing dependencies. The local `/dev/showroom` composes
-fixtures, filters, sample details, and a temporary palette; it is excluded from the production router.
+fixtures, filters, and sample details. It is excluded from the production router.
 App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
 Home and the showroom use the full-width shell variant; other routes retain their contained layout.
 Home owns the photographic/search hero, quick-search strip, selling steps, buying guidance, and FAQ.
 Its collection, quickSearches, and moreCollections props are deliberate composition slots. Public
 search uses GET `/vehicles?q=...`; its unavailable response remains HTTP 503. The showroom searches
-locally with URL-based query/category/brand state and a separate new-vehicle collection. It demonstrates
-three palettes, including Autaris colors; all preview overrides reset on unmount. Detail URLs retain
+locally with URL-based query/category/brand state and a separate new-vehicle collection. Detail URLs retain
 query/category/brand filters. Return navigation restores card focus and visibility, or the collection
 heading when that card does not match. Resetting empty results focuses search. The public availability
 notice sits beside the search label and describes the input through `aria-describedby`.

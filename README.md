@@ -37,11 +37,14 @@ plain CSS, and CSS Modules. There is no database or ERP login in this website.
 For connected development, set the same slug when starting the server, for example
 `ORIMETRICS_ORGANIZATION_SLUG=example-motors bun run dev` with your real slug. Leave it unset for a design preview. No private keys, cookies or passwords belong here.
 
+Midnight Blue is the only theme. Edit [brand.css](src/theme/brand.css) for colors, fonts, and corner radii
+and [site.ts](src/app/config/site.ts) for business details, logos, photos, and copy.
+
 Open `/dev/showroom` for the full dealership design with clearly labelled sample listings, filters,
-vehicle details, new/used sections, brand browsing, and Forest/Midnight blue/Autaris palettes. These vehicles and prices are illustrative, never public
+vehicle details, new/used sections, and brand browsing. These vehicles and prices are illustrative, never public
 inventory. Without a slug, vehicle pages return 503. A connected site with no published vehicles shows zero results.
 
-For other local previews, open `/dev/components` to try controls and two token themes, or `/dev/states`
+For other local previews, open `/dev/components` to try the branded controls, or `/dev/states`
 to exercise loading, empty, error, refresh, accepted, and uncertain outcomes. These examples send no
 requests and are excluded from production. `/dev/error` exercises the safe error boundary.
 

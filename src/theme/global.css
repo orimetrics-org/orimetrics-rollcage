@@ -1,12 +1,5 @@
+@import "./brand.css";
 @import "./tokens.css";
-
-@font-face {
-  font-family: "Manrope";
-  src: url("/fonts/manrope-latin-variable.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-}
 
 :root {
   color-scheme: light;

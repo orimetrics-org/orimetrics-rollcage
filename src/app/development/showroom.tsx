@@ -4,7 +4,6 @@ import { SITE } from "@app/config/site";
 import { Home } from "@features/home/index.home";
 import { VehicleCard, VehicleImage } from "@features/inventory/index.inventory";
 import type { VehicleCardProps } from "@features/inventory/index.inventory";
-import { useHydrated } from "@shared/hooks/useHydrated";
 import Brand from "@shared/ui/Brand/Brand";
 import Button from "@shared/ui/Button/Button";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
@@ -74,10 +73,8 @@ const brandingPrompt =
   "Read AGENTS.md and docs/customization.md. Brand my copy for [business] in [city] using [colors], [tone] and the approved assets I supply. Ask what is missing. Edit only site copy, theme tokens and public brand images. Keep samples local, preserve routing, the SDK, consent, retries, photo recovery and accessibility. Leave domain, indexing and form switches untouched. Never invent listings or contacts or request secrets or customer data. Run the documented checks, show phone and desktop previews and explain how to undo the edits. Wait for approval before publishing.";
 
 const ShowroomRoute = (): React.JSX.Element => {
-  const hydrated = useHydrated();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const [theme, setTheme] = React.useState("neutral");
   const [copyStatus, setCopyStatus] = React.useState("");
   const [copying, setCopying] = React.useState(false);
   const copyPrompt = async () => {
@@ -117,12 +114,6 @@ const ShowroomRoute = (): React.JSX.Element => {
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
-  React.useEffect(() => {
-    document.documentElement.dataset.showroomTheme = theme;
-    return () => {
-      delete document.documentElement.dataset.showroomTheme;
-    };
-  }, [theme]);
   const detailHeading = React.useRef<HTMLHeadingElement>(null);
   const previousVehicle = React.useRef<string | null>(null);
   const focusSearchResults = React.useRef(false);
@@ -280,33 +271,16 @@ const ShowroomRoute = (): React.JSX.Element => {
         <div>
           <strong>Local showroom preview</strong>
           <p>Sample vehicles and generated images. Nothing here is for sale.</p>
-          <Link
-            to={location.pathname + location.search + "#customize"}
-            className={styles.previewHelp}
-            onClick={() => {
-              document.getElementById("customize")?.focus({ preventScroll: true });
-            }}
-          >
-            How to apply your brand <Icon name="arrow" size={18} />
-          </Link>
         </div>
-        <div>
-          <label htmlFor="showroom-theme">
-            Brand preview{" "}
-            <select
-              id="showroom-theme"
-              value={theme}
-              disabled={!hydrated}
-              aria-describedby="palette-hint"
-              onChange={(event) => setTheme(event.target.value)}
-            >
-              <option value="neutral">Forest</option>
-              <option value="blue">Midnight blue</option>
-              <option value="autaris">Autaris colors</option>
-            </select>
-          </label>
-          <p id="palette-hint">Preview only. Changes are not saved.</p>
-        </div>
+        <Link
+          to={location.pathname + location.search + "#customize"}
+          className={styles.previewHelp}
+          onClick={() => {
+            document.getElementById("customize")?.focus({ preventScroll: true });
+          }}
+        >
+          How to apply your brand <Icon name="arrow" size={18} />
+        </Link>
       </aside>
       {selected ? (
         <div className={styles.detail}>
@@ -406,10 +380,7 @@ const ShowroomRoute = (): React.JSX.Element => {
         tabIndex={-1}
       >
         <h2>One foundation. Your identity.</h2>
-        <p>
-          The palette selector is temporary. To keep your branding, change the template files with
-          your preferred coding assistant.
-        </p>
+        <p>The showroom and public site share the same brand settings.</p>
         <Brand name="Northline Motors" />
         <details className={styles.customizationGuide}>
           <summary>Apply your brand to the template</summary>
@@ -417,8 +388,7 @@ const ShowroomRoute = (): React.JSX.Element => {
             <li>Provide your business name, logo, landscape photo, colors, and approved text.</li>
             <li>
               Ask your assistant to update <code>src/app/config/site.ts</code> for content and
-              images, and <code>src/theme/tokens.css</code> for colors. For a preview palette, use
-              the matching values in <code>src/app/development/showroom.module.css</code>.
+              images, and <code>src/theme/brand.css</code> for colors, fonts, and corners.
             </li>
             <li>
               Review the public homepage and this showroom on desktop and mobile, run the project

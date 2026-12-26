@@ -54,46 +54,49 @@ test("a missing vehicle image keeps its listing usable", async ({ page }) => {
   await expect(page.getByText("Photo unavailable")).toBeVisible();
 });
 
-test("all brand palettes remain accessible and clean up on navigation", async ({
-  page,
-}, testInfo) => {
-  for (const theme of ["neutral", "blue", "autaris"]) {
-    await page.getByRole("combobox", { name: "Brand preview" }).selectOption(theme);
-    await expect(page.locator("html")).toHaveAttribute("data-showroom-theme", theme);
-    await page.locator("footer").scrollIntoViewIfNeeded();
-    await expect
-      .poll(() =>
-        page
-          .locator("img")
-          .evaluateAll((images) =>
-            images.every(
-              (image) =>
-                image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
-            ),
+test("showroom stays accessible and shares the public brand", async ({ page }, testInfo) => {
+  const readBrand = () =>
+    page.locator("html").evaluate((root) => {
+      const style = getComputedStyle(root);
+      return ["--color-accent", "--color-inverse", "--color-highlight"].map((token) =>
+        style.getPropertyValue(token).trim(),
+      );
+    });
+  const brand = await readBrand();
+  expect(brand).not.toContain("");
+  await page.locator("footer").scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      page
+        .locator("img")
+        .evaluateAll((images) =>
+          images.every(
+            (image) =>
+              image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
           ),
-      )
-      .toBe(true);
-    const result = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(result.violations).toEqual([]);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
-    ).toBe(false);
-    await page.evaluate(() => {
-      window.scrollTo(0, 0);
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-    });
-    await page.screenshot({
-      path: testInfo.outputPath("showroom-" + theme + ".png"),
-      fullPage: true,
-    });
-  }
+        ),
+    )
+    .toBe(true);
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(result.violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
+    false,
+  );
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+  await page.screenshot({
+    path: testInfo.outputPath("showroom.png"),
+    fullPage: true,
+  });
   await page.getByRole("link", { name: "Exit preview to public site", exact: true }).click();
-  await expect(page.locator("html")).not.toHaveAttribute("data-showroom-theme");
   await expect(page.getByRole("heading", { name: "Our collection is on its way" })).toBeVisible();
+  expect(await readBrand()).toEqual(brand);
   await expect(page.getByRole("article")).toHaveCount(0);
 });
 
@@ -291,16 +294,10 @@ test("showroom navigation stays local and public exits are explicit", async ({ p
   await expect(page.locator("#questions")).toBeFocused();
   await page.getByRole("link", { name: "View public selling page", exact: true }).click();
   await expect(page).toHaveURL("/sell");
-  await expect(page.locator("html")).not.toHaveAttribute("data-showroom-theme");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A new beginning for your car.");
 });
 
-test("brand preview explains temporary changes and offers keyboard-accessible guidance", async ({
-  page,
-}) => {
-  await expect(page.getByRole("combobox", { name: "Brand preview" })).toHaveAccessibleDescription(
-    "Preview only. Changes are not saved.",
-  );
+test("brand preview offers keyboard-accessible guidance", async ({ page }) => {
   await page.getByRole("link", { name: "View vehicle: Everyday SUV", exact: true }).click();
   await page.getByRole("link", { name: "How to apply your brand" }).click();
   await expect(page.locator("#customize")).toBeFocused();

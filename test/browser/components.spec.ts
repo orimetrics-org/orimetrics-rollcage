@@ -56,38 +56,32 @@ test("buttons default to non-submit actions and block pending or disabled clicks
   await expect(page.getByText("Action count: 0")).toBeVisible();
 });
 
-test("both token themes remain accessible and preserve form behavior", async ({
+test("branded controls remain accessible and preserve form behavior", async ({
   page,
 }, testInfo) => {
-  for (const theme of ["neutral", "blue"]) {
-    await page.getByRole("combobox", { name: "Preview theme" }).selectOption(theme);
-    await expect(page.locator("html")).toHaveAttribute("data-preview-theme", theme);
-    await page.getByRole("textbox", { name: "Full name" }).fill("A visitor with a longer name");
-    await page.getByRole("button", { name: "Validate example" }).click();
-    await expect(page.getByText("Example validated. Nothing was sent.")).toBeVisible();
+  await page.getByRole("textbox", { name: "Full name" }).fill("A visitor with a longer name");
+  await page.getByRole("button", { name: "Validate example" }).click();
+  await expect(page.getByText("Example validated. Nothing was sent.")).toBeVisible();
 
-    const result = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-      .analyze();
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
 
-    expect(result.violations).toEqual([]);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
-    ).toBe(false);
-    await page.evaluate(() => {
-      window.scrollTo(0, 0);
+  expect(result.violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
+    false,
+  );
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
 
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-    });
-    await page.screenshot({ path: testInfo.outputPath(`components-${theme}.png`), fullPage: true });
-  }
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+  await page.screenshot({ path: testInfo.outputPath("components.png"), fullPage: true });
 });
 
-test("theme preview cleans up when leaving the development page", async ({ page }) => {
-  await page.getByRole("combobox", { name: "Preview theme" }).selectOption("blue");
+test("component preview links back to the public site", async ({ page }) => {
   await page.getByRole("link", { name: "Visit home" }).click();
-  await expect(page.locator("html")).not.toHaveAttribute("data-preview-theme");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(SITE.home.title);
 });

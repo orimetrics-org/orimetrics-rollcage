@@ -2,8 +2,8 @@
 name: Orimetrics Rollcage
 description: A brand-neutral dealership template with an Autaris-inspired photographic hero and familiar browsing controls.
 colors:
-  accent: "#283e36"
-  accent-hover: "#192b24"
+  accent: "#244585"
+  accent-hover: "#193365"
   on-accent: "#ffffff"
   background: "#fdfdfb"
   surface: "#f2f3ef"
@@ -11,14 +11,14 @@ colors:
   muted: "#60675f"
   border: "#dce0d8"
   control-border: "#858585"
-  focus: "#283e36"
-  inverse: "#1c2721"
+  focus: "#244585"
+  inverse: "#142138"
   on-inverse: "#f8faf6"
-  inverse-muted: "#c0c9c2"
-  inverse-border: "#47534a"
-  highlight: "#d3e4bc"
-  highlight-hover: "#e4eed9"
-  on-highlight: "#1c2721"
+  inverse-muted: "#c4cede"
+  inverse-border: "#495770"
+  highlight: "#d4e1f7"
+  highlight-hover: "#e4ecfb"
+  on-highlight: "#142138"
   error: "#962b25"
   error-surface: "#fff2f0"
   success: "#245e3b"
@@ -262,9 +262,9 @@ components:
 The template gives a dealership an Autaris-inspired, image-led starting point. A full-width
 photographic hero, bold uppercase Manrope, a dark header, and clear search controls establish
 the browsing hierarchy. Warm white content regions use a compact section rhythm, fine rules,
-and familiar controls. Forest is the replaceable default palette, not a customer brand commitment.
+and familiar controls. Midnight Blue is the starting palette for each client.
 
-Keep shared visual decisions in `src/theme/tokens.css`, component rules in their colocated CSS
+Keep brand values in `src/theme/brand.css`, component rules in their colocated CSS
 Modules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.
 The public home explains that the collection and appraisal service are coming soon. Its native
 GET search and quick links lead to the honest unavailable routes. Sample vehicles, prices,
@@ -273,7 +273,7 @@ labelled local showroom.
 
 **Key Characteristics:**
 
-- Warm white and forest surfaces, with highlight actions on dark regions and independent feedback colors.
+- Warm white and navy surfaces, with highlight actions on dark regions and independent feedback colors.
 - Self-hosted Manrope, a bold uppercase hero, fluid headings, and compact supporting information.
 - A full-width photograph, a quick-search strip, numbered selling steps, and a divided buying guide.
 - Native GET search, a collapsible mobile navigation, visible focus, and honest status feedback.
@@ -282,13 +282,13 @@ labelled local showroom.
 
 ### Primary
 
-Forest `accent` and deeper `accent-hover` distinguish primary actions; `on-accent` supplies their
+Midnight Blue `accent` and deeper `accent-hover` distinguish primary actions; `on-accent` supplies their
 text. The accent also colors text selection, native checkboxes, caret, and selected showroom
 filters. `focus` resolves to the accent in the default theme.
 
 ### Secondary
 
-Pale green `highlight` and lighter `highlight-hover` make actions legible on inverse surfaces;
+Pale blue `highlight` and lighter `highlight-hover` make actions legible on inverse surfaces;
 `on-highlight` supplies their dark text. The header action, hero search, and selling action use
 this coordinated trio. The selling section also uses `highlight` for its top rule and step numbers.
 
@@ -306,14 +306,11 @@ internal dividers. These surfaces use the light foreground as their focus outlin
 Error, success, and warning each retain their existing readable text and pale-surface pair.
 These are semantic feedback roles, not secondary brand accents. Pair color with an explanation.
 
-**The Semantic Tokens Rule.** Customize shared roles in `src/theme/tokens.css`; keep action,
+**The Semantic Tokens Rule.** Customize brand roles in `src/theme/brand.css`; keep action,
 hover, text, and focus contrast readable together.
 
-The showroom offers Forest, Midnight blue, and Autaris colors on the same layout. Midnight blue
-changes the action, inverse, and highlight roles; Autaris colors pair warm cream surfaces with
-charcoal regions, dark orange actions, and bright orange highlights. These and the alternate type
-and corner treatment in the component preview are local customization demonstrations, not default
-brand tokens. Sidecar tonal ramps are generated panel swatches, not additional application tokens.
+All previews use the same brand file as the public site. Shared layout, motion, and feedback
+values live in `src/theme/tokens.css`. Sidecar tonal ramps are generated panel swatches, not additional application tokens.
 
 ## Typography
 
@@ -467,8 +464,7 @@ showroom replaces these links with local category buttons. Its detail links pres
 return navigation focuses and reveals the originating card, falling back to the collection heading.
 Empty-result reset returns focus to search. Both showroom searches preserve category and brand;
 its header/footer navigation stays in the sample journey. Explicit public-site exits leave the
-preview. The palette selector explains its temporary state, and an expandable local guide connects
-previewing a brand to changing site configuration and tokens. The guide stays out of public pages.
+preview. An expandable guide shows where to change site configuration and brand values. The guide stays out of public pages.
 Active category and brand labels with separate clear actions stay beside the results. The local
 collection omits its redundant self-link. The guide's Copy action uses the shared secondary button
 and a semantic live output for completion or manual recovery.
@@ -516,6 +512,6 @@ production. The design records do not imply a working SDK connection.
 
 ### Don't:
 
-- Don't treat Midnight blue, Autaris colors, or the alternate component preview as the default customer identity.
+- Don't add preview-only themes or hard-code brand colors in components.
 - Don't add invented stock, prices, testimonials, contact details, or business claims to public pages.
 - Don't turn preview outcomes or an unconfirmed request into a claim of a successful live operation.

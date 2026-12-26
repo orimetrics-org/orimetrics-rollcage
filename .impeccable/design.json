@@ -6,30 +6,30 @@
     "colorMeta": {
       "accent": {
         "role": "primary",
-        "displayName": "Forest action",
+        "displayName": "Midnight Blue action",
         "tonalRamp": [
-          "oklch(15.00% 0.0078 169.75)",
-          "oklch(26.43% 0.0172 169.75)",
-          "oklch(37.86% 0.0265 169.75)",
-          "oklch(49.29% 0.0312 169.75)",
-          "oklch(60.71% 0.0312 169.75)",
-          "oklch(72.14% 0.0265 169.75)",
-          "oklch(83.57% 0.0172 169.75)",
-          "oklch(95.00% 0.0047 169.75)"
+          "oklch(15.00% 0.0286 262.07)",
+          "oklch(26.43% 0.0628 262.07)",
+          "oklch(37.86% 0.0971 262.07)",
+          "oklch(49.29% 0.1142 262.07)",
+          "oklch(60.71% 0.1142 262.07)",
+          "oklch(72.14% 0.0971 262.07)",
+          "oklch(83.57% 0.0628 262.07)",
+          "oklch(95.00% 0.0171 262.07)"
         ]
       },
       "accent-hover": {
         "role": "primary",
-        "displayName": "Deep forest hover",
+        "displayName": "Navy hover",
         "tonalRamp": [
-          "oklch(15.00% 0.0068 167.92)",
-          "oklch(26.43% 0.0150 167.92)",
-          "oklch(37.86% 0.0232 167.92)",
-          "oklch(49.29% 0.0273 167.92)",
-          "oklch(60.71% 0.0273 167.92)",
-          "oklch(72.14% 0.0232 167.92)",
-          "oklch(83.57% 0.0150 167.92)",
-          "oklch(95.00% 0.0041 167.92)"
+          "oklch(15.00% 0.0235 261.96)",
+          "oklch(26.43% 0.0516 261.96)",
+          "oklch(37.86% 0.0798 261.96)",
+          "oklch(49.29% 0.0938 261.96)",
+          "oklch(60.71% 0.0938 261.96)",
+          "oklch(72.14% 0.0798 261.96)",
+          "oklch(83.57% 0.0516 261.96)",
+          "oklch(95.00% 0.0141 261.96)"
         ]
       },
       "on-accent": {
@@ -132,30 +132,30 @@
       },
       "focus": {
         "role": "primary",
-        "displayName": "Forest focus",
+        "displayName": "Midnight Blue focus",
         "tonalRamp": [
-          "oklch(15.00% 0.0078 169.75)",
-          "oklch(26.43% 0.0172 169.75)",
-          "oklch(37.86% 0.0265 169.75)",
-          "oklch(49.29% 0.0312 169.75)",
-          "oklch(60.71% 0.0312 169.75)",
-          "oklch(72.14% 0.0265 169.75)",
-          "oklch(83.57% 0.0172 169.75)",
-          "oklch(95.00% 0.0047 169.75)"
+          "oklch(15.00% 0.0286 262.07)",
+          "oklch(26.43% 0.0628 262.07)",
+          "oklch(37.86% 0.0971 262.07)",
+          "oklch(49.29% 0.1142 262.07)",
+          "oklch(60.71% 0.1142 262.07)",
+          "oklch(72.14% 0.0971 262.07)",
+          "oklch(83.57% 0.0628 262.07)",
+          "oklch(95.00% 0.0171 262.07)"
         ]
       },
       "inverse": {
         "role": "neutral",
-        "displayName": "Deep forest surface",
+        "displayName": "Navy surface",
         "tonalRamp": [
-          "oklch(15.00% 0.0048 160.87)",
-          "oklch(26.43% 0.0105 160.87)",
-          "oklch(37.86% 0.0162 160.87)",
-          "oklch(49.29% 0.0190 160.87)",
-          "oklch(60.71% 0.0190 160.87)",
-          "oklch(72.14% 0.0162 160.87)",
-          "oklch(83.57% 0.0105 160.87)",
-          "oklch(95.00% 0.0029 160.87)"
+          "oklch(15.00% 0.0119 261.18)",
+          "oklch(26.43% 0.0262 261.18)",
+          "oklch(37.86% 0.0405 261.18)",
+          "oklch(49.29% 0.0476 261.18)",
+          "oklch(60.71% 0.0476 261.18)",
+          "oklch(72.14% 0.0405 261.18)",
+          "oklch(83.57% 0.0262 261.18)",
+          "oklch(95.00% 0.0071 261.18)"
         ]
       },
       "on-inverse": {
@@ -176,28 +176,28 @@
         "role": "neutral",
         "displayName": "Muted inverse text",
         "tonalRamp": [
-          "oklch(15.00% 0.0034 152.56)",
-          "oklch(26.43% 0.0076 152.56)",
-          "oklch(37.86% 0.0117 152.56)",
-          "oklch(49.29% 0.0138 152.56)",
-          "oklch(60.71% 0.0138 152.56)",
-          "oklch(72.14% 0.0117 152.56)",
-          "oklch(83.57% 0.0076 152.56)",
-          "oklch(95.00% 0.0021 152.56)"
+          "oklch(15.00% 0.0062 259.82)",
+          "oklch(26.43% 0.0136 259.82)",
+          "oklch(37.86% 0.0211 259.82)",
+          "oklch(49.29% 0.0248 259.82)",
+          "oklch(60.71% 0.0248 259.82)",
+          "oklch(72.14% 0.0211 259.82)",
+          "oklch(83.57% 0.0136 259.82)",
+          "oklch(95.00% 0.0037 259.82)"
         ]
       },
       "inverse-border": {
         "role": "neutral",
         "displayName": "Inverse divider",
         "tonalRamp": [
-          "oklch(15.00% 0.0053 153.01)",
-          "oklch(26.43% 0.0116 153.01)",
-          "oklch(37.86% 0.0180 153.01)",
-          "oklch(49.29% 0.0211 153.01)",
-          "oklch(60.71% 0.0211 153.01)",
-          "oklch(72.14% 0.0180 153.01)",
-          "oklch(83.57% 0.0116 153.01)",
-          "oklch(95.00% 0.0032 153.01)"
+          "oklch(15.00% 0.0112 261.87)",
+          "oklch(26.43% 0.0246 261.87)",
+          "oklch(37.86% 0.0380 261.87)",
+          "oklch(49.29% 0.0447 261.87)",
+          "oklch(60.71% 0.0447 261.87)",
+          "oklch(72.14% 0.0380 261.87)",
+          "oklch(83.57% 0.0246 261.87)",
+          "oklch(95.00% 0.0067 261.87)"
         ]
       },
       "error": {
@@ -286,44 +286,44 @@
       },
       "highlight": {
         "role": "secondary",
-        "displayName": "Pale green inverse action",
+        "displayName": "Pale blue inverse action",
         "tonalRamp": [
-          "oklch(15.00% 0.0141 126.27)",
-          "oklch(26.43% 0.0310 126.27)",
-          "oklch(37.86% 0.0478 126.27)",
-          "oklch(49.29% 0.0563 126.27)",
-          "oklch(60.71% 0.0563 126.27)",
-          "oklch(72.14% 0.0478 126.27)",
-          "oklch(83.57% 0.0310 126.27)",
-          "oklch(95.00% 0.0084 126.27)"
+          "oklch(15.00% 0.0083 261.03)",
+          "oklch(26.43% 0.0183 261.03)",
+          "oklch(37.86% 0.0283 261.03)",
+          "oklch(49.29% 0.0332 261.03)",
+          "oklch(60.71% 0.0332 261.03)",
+          "oklch(72.14% 0.0283 261.03)",
+          "oklch(83.57% 0.0183 261.03)",
+          "oklch(95.00% 0.0050 261.03)"
         ]
       },
       "highlight-hover": {
         "role": "secondary",
-        "displayName": "Light green inverse hover",
+        "displayName": "Light blue inverse hover",
         "tonalRamp": [
-          "oklch(15.00% 0.0075 127.89)",
-          "oklch(26.43% 0.0164 127.89)",
-          "oklch(37.86% 0.0254 127.89)",
-          "oklch(49.29% 0.0298 127.89)",
-          "oklch(60.71% 0.0298 127.89)",
-          "oklch(72.14% 0.0254 127.89)",
-          "oklch(83.57% 0.0164 127.89)",
-          "oklch(95.00% 0.0045 127.89)"
+          "oklch(15.00% 0.0055 263.19)",
+          "oklch(26.43% 0.0121 263.19)",
+          "oklch(37.86% 0.0187 263.19)",
+          "oklch(49.29% 0.0220 263.19)",
+          "oklch(60.71% 0.0220 263.19)",
+          "oklch(72.14% 0.0187 263.19)",
+          "oklch(83.57% 0.0121 263.19)",
+          "oklch(95.00% 0.0033 263.19)"
         ]
       },
       "on-highlight": {
         "role": "secondary",
-        "displayName": "Deep forest highlight text",
+        "displayName": "Navy highlight text",
         "tonalRamp": [
-          "oklch(15.00% 0.0048 160.87)",
-          "oklch(26.43% 0.0105 160.87)",
-          "oklch(37.86% 0.0162 160.87)",
-          "oklch(49.29% 0.0190 160.87)",
-          "oklch(60.71% 0.0190 160.87)",
-          "oklch(72.14% 0.0162 160.87)",
-          "oklch(83.57% 0.0105 160.87)",
-          "oklch(95.00% 0.0029 160.87)"
+          "oklch(15.00% 0.0119 261.18)",
+          "oklch(26.43% 0.0262 261.18)",
+          "oklch(37.86% 0.0405 261.18)",
+          "oklch(49.29% 0.0476 261.18)",
+          "oklch(60.71% 0.0476 261.18)",
+          "oklch(72.14% 0.0405 261.18)",
+          "oklch(83.57% 0.0262 261.18)",
+          "oklch(95.00% 0.0071 261.18)"
         ]
       }
     },
@@ -557,9 +557,9 @@
   ],
   "narrative": {
     "northStar": "Brand neutral, lightweight, and easy to customize",
-    "overview": "The template gives a dealership an Autaris-inspired, image-led starting point. A full-width\nphotographic hero, bold uppercase Manrope, a dark header, and clear search controls establish\nthe browsing hierarchy. Warm white content regions use a compact section rhythm, fine rules,\nand familiar controls. Forest is the replaceable default palette, not a customer brand commitment.\n\nKeep shared visual decisions in `src/theme/tokens.css`, component rules in their colocated CSS\nModules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.\nThe public home explains that the collection and appraisal service are coming soon. Its native\nGET search and quick links lead to the honest unavailable routes. Sample vehicles, prices,\nworking filters, used and new collections, fictional brands, and details belong only in the\nlabelled local showroom.",
+    "overview": "The template gives a dealership an Autaris-inspired, image-led starting point. A full-width\nphotographic hero, bold uppercase Manrope, a dark header, and clear search controls establish\nthe browsing hierarchy. Warm white content regions use a compact section rhythm, fine rules,\nand familiar controls. Midnight Blue is the starting palette for each client.\n\nKeep brand values in `src/theme/brand.css`, component rules in their colocated CSS\nModules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.\nThe public home explains that the collection and appraisal service are coming soon. Its native\nGET search and quick links lead to the honest unavailable routes. Sample vehicles, prices,\nworking filters, used and new collections, fictional brands, and details belong only in the\nlabelled local showroom.",
     "keyCharacteristics": [
-      "Warm white and forest surfaces, with highlight actions on dark regions and independent feedback colors.",
+      "Warm white and navy surfaces, with highlight actions on dark regions and independent feedback colors.",
       "Self-hosted Manrope, a bold uppercase hero, fluid headings, and compact supporting information.",
       "A full-width photograph, a quick-search strip, numbered selling steps, and a divided buying guide.",
       "Native GET search, a collapsible mobile navigation, visible focus, and honest status feedback."
@@ -567,7 +567,7 @@
     "rules": [
       {
         "name": "The Semantic Tokens Rule",
-        "body": "Customize shared roles in `src/theme/tokens.css`; keep action,\nhover, text, and focus contrast readable together.",
+        "body": "Customize brand roles in `src/theme/brand.css`; keep action,\nhover, text, and focus contrast readable together.",
         "section": "colors"
       },
       {
@@ -589,7 +589,7 @@
       "Do keep illustrative imagery and local sample vehicles clearly distinguished from available inventory."
     ],
     "donts": [
-      "Don't treat Midnight blue, Autaris colors, or the alternate component preview as the default customer identity.",
+      "Don't add preview-only themes or hard-code brand colors in components.",
       "Don't add invented stock, prices, testimonials, contact details, or business claims to public pages.",
       "Don't turn preview outcomes or an unconfirmed request into a claim of a successful live operation."
     ]

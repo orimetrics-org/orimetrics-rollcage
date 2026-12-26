@@ -291,6 +291,17 @@ A clean export passed the frozen install, audit, formatting, lint, strict types,
 - **Passed locally** — With isolated routing to Engine `34cf374` and disposable PostgreSQL, a single slug loaded inventory. Matching QR links redirected, a foreign organization returned 404 and the showroom stayed hidden. Dropping the first inquiry acknowledgement and retrying left one inquiry. One no-photo appraisal reached the same dealership. Returning to preview removed the sitemap. HTTPS and Turnstile were simulated. Partial photo recovery used fixtures. Removed the generated repository and disposable test data.
 - **Blocked on hosting** — Verify real HTTPS, isolated API routing, QR scans, Turnstile, private R2 uploads and processing, dealership receipts in the staff app and visibility rollback before release. The bundled hosted client targets production. A local read override cannot isolate submissions. Never point rehearsal writes at production.
 
+## Shared Midnight Blue branding
+
+The public site and development previews now share the original Midnight Blue showroom palette.
+Removed alternate palettes and selectors. Client colors, font declarations, and radii live in
+`src/theme/brand.css`. Shared layout, feedback, and motion remain in `src/theme/tokens.css`.
+
+Formatting, lint, strict types, the production build, eight server tests, and 158 Chromium checks
+passed locally. Reviewed desktop and phone renders of the home page, showroom, and controls.
+The showroom test compares brand values across navigation without fixing them to starter colors.
+For each client, apply approved assets and values in their copy and recheck contrast and layout.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).
