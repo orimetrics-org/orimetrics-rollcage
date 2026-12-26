@@ -116,7 +116,14 @@ const listed = (title, name, askingPriceUsd, vehicleType, year, mileageKm, overr
       condition: "used",
       ...specs,
     },
-    photos: [{ slug: "front", isCover: true, altText: title, path: path + "/photos/front" }],
+    photos: [
+      {
+        slug: "front",
+        isCover: true,
+        altText: title + " from the front",
+        path: path + "/photos/front",
+      },
+    ],
   };
 };
 const catalog = [

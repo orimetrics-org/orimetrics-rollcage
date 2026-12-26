@@ -1,5 +1,6 @@
 import React from "react";
 import Icon from "@shared/ui/Icon/Icon";
+import WhatsAppLink from "@shared/ui/ContactLinks/WhatsAppLink";
 
 interface ContactLinksProps {
   phone: string | null;
@@ -31,17 +32,10 @@ const ContactLinks: React.FC<ContactLinksProps> = ({
         {email}
       </a>
     )}
-    {whatsapp && /^\+[1-9]\d{1,14}$/u.test(whatsapp) && (
-      <a
-        href={
-          "https://wa.me/" +
-          whatsapp.slice(1) +
-          (whatsappMessage ? "?text=" + encodeURIComponent(whatsappMessage) : "")
-        }
-        rel="noreferrer"
-      >
-        {icons && <Icon name="chat" size={17} />} WhatsApp
-      </a>
+    {whatsapp && (
+      <WhatsAppLink number={whatsapp} message={whatsappMessage ?? null}>
+        {icons && <Icon name="WhatsApp" size={18} />} WhatsApp
+      </WhatsAppLink>
     )}
   </>
 );

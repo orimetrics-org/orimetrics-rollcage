@@ -371,6 +371,154 @@ test("directions preserve a company address inherited by a branch in another cit
   }
 });
 
+const dealerSection = ({ body }) => body.split('id="dealership"')[1]?.split("</section>")[0] ?? "";
+const whatsAppLink = (number, text) =>
+  'href="https://wa.me/' + number + "?text=" + encodeURIComponent(text) + '"';
+
+test("a vehicle keeps the published address intact, even when inherited from another city", async () => {
+  assert.match(dealerSection(await read("/vehicles/summit")), /Quito/);
+  for (const city of ["Cuenca", "Quito"]) {
+    const address = "100 Example Boulevard, " + city;
+    intercept = (body) => {
+      if (body.dealership) {
+        body.dealership.address = address;
+      }
+      if (body.dealerships) {
+        body.dealerships.items[0].contact.address = address;
+        if (city === "Cuenca") {
+          body.contact.address = address;
+        }
+      }
+    };
+    const contact = dealerSection(await read("/vehicles/summit"));
+    assert.ok(contact.includes(address));
+    assert.ok(!contact.includes(address + ", Quito"));
+  }
+});
+
+test("the selling branch can prefill WhatsApp with the published vehicle, price and clean URL", async () => {
+  const slug = "coupé&blue";
+  const path = "/vehicles/" + encodeURIComponent(slug);
+  const title = "Coupé & Blue + Sport";
+  intercept = (body, url) => {
+    if (body.dealership) {
+      Object.assign(body, { slug, title });
+      Object.assign(body.dealership, { name: "North", slug: "north", publicPhone: null });
+    }
+    if (url.pathname.endsWith("/d/north/profile")) {
+      body.dealerships.items[0].contact.whatsappMessage =
+        "Hello! {{vehicleTitle}} at {{price}}? {{vehicleUrl}}";
+    }
+  };
+  const page = await read(path + "?utm_source=example");
+  assert.equal(page.status, 200);
+  expectPage(page);
+  const message = "Hello! " + title + " at USD 12950.50? " + site + path;
+  assert.ok(dealerSection(page).includes(whatsAppLink("593995550101", message)));
+  assert.match(page.body, /href="#dealership"/);
+  assert.doesNotMatch(dealerSection(page), /href="(?:tel|mailto):/);
+});
+
+test("a greeting without a URL uses the public title literally even on a preview", async () => {
+  process.env.SITE_URL = "";
+  const title = "R&D $& {{price}}";
+  intercept = (body) => {
+    if (body.dealership) {
+      body.title = title;
+    }
+    if (body.dealerships) {
+      body.dealerships.items[0].contact.whatsappMessage = "{{vehicleTitle}} + {{price}}";
+    }
+  };
+  const page = await read("/vehicles/summit");
+  expectPage(page);
+  assert.ok(dealerSection(page).includes(whatsAppLink("593995550101", title + " + USD 28500.00")));
+});
+
+test("unsupported WhatsApp templates and unregistered URLs keep a number-only link", async () => {
+  for (const message of ["Ask about {{unknown}}", "Ask about {{price}", "View {{vehicleUrl}}"]) {
+    intercept = (body) => {
+      if (body.dealerships) {
+        body.dealerships.items[0].contact.whatsappMessage = message;
+        if (message.includes("vehicleUrl")) {
+          body.website = { source: "fallback", origin: "https://fallback.example" };
+        }
+      }
+    };
+    const page = await read("/vehicles/summit");
+    assert.match(page.body, /href="https:\/\/wa\.me\/593995550101"/);
+    assert.doesNotMatch(page.body, /wa\.me\/[^"]+\?text=|fallback\.example/);
+  }
+});
+
+test("a vehicle cannot pick up another branch's WhatsApp or lose its listing to a profile outage", async () => {
+  for (const failure of [
+    "offline",
+    "missing",
+    "company",
+    "branch",
+    "no-number",
+    "bad-number",
+    "sold",
+  ]) {
+    let branchReads = 0;
+    intercept = (body, url) => {
+      if (body.dealership && failure === "sold") {
+        body.availability = "sold";
+      }
+      if (!url.pathname.endsWith("/d/north/profile")) {
+        return;
+      }
+      branchReads++;
+      const branch = body.dealerships.items[0];
+      if (failure === "offline" || failure === "missing") {
+        return new Response(null, { status: failure === "offline" ? 503 : 404 });
+      }
+      if (failure === "company") {
+        body.company.slug = "other";
+      }
+      if (failure === "branch") {
+        branch.slug = "south";
+      }
+      if (failure === "no-number") {
+        branch.contact.whatsappNumber = null;
+      }
+      if (failure === "bad-number") {
+        branch.contact.whatsappNumber = "555-0101";
+      }
+    };
+    const page = await read("/vehicles/summit");
+    assert.equal(page.status, 200, failure);
+    assert.match(page.body, /Northline Summit/);
+    assert.doesNotMatch(page.body, /wa\.me\//, failure);
+    if (failure === "sold") {
+      assert.equal(branchReads, 0);
+    }
+    if (failure !== "sold") {
+      assert.match(page.body, /href="tel:\+59312345"/);
+    }
+  }
+});
+
+test("Sell your car preserves company and branch greetings without exposing listing templates", async () => {
+  const greeting = "Hello! Sales & appraisals, please.";
+  intercept = (body) => {
+    Object.assign(body.contact, { whatsappNumber: "+593995550102", whatsappMessage: greeting });
+    Object.assign(body.dealerships.items[1].contact, {
+      whatsappNumber: "+593995550103",
+      whatsappMessage: "More on {{vehicleTitle}}",
+    });
+  };
+  const page = await read("/sell");
+  assert.equal(page.status, 200);
+  assert.ok(page.body.includes(whatsAppLink("593995550102", greeting)));
+  assert.ok(
+    page.body.includes(whatsAppLink("593995550101", "Hello North! Sales & service, please.")),
+  );
+  assert.match(page.body, /href="https:\/\/wa\.me\/593995550103"/);
+  assert.doesNotMatch(page.body, /vehicleTitle/);
+});
+
 test("a former dealership slug redirects to its canonical profile", async () => {
   const redirect = await read("/dealerships/old-north");
   assert.equal(redirect.status, 308);
@@ -466,6 +614,34 @@ test("empty inventory never advertises categories or a featured listing", async 
   assert.equal(home.status, 200);
   assert.match(home.body, /No vehicles to show right now/);
   assert.doesNotMatch(home.body, /<article|href="\/vehicles\?(brand|vehicleType)=/);
+});
+
+test("empty searches keep the public company name independently of registration and indexing", async () => {
+  process.env.ORIMETRICS_INDEXING_ENABLED = "false";
+  for (const scenario of ["registered", "fallback", "foreign", "offline"]) {
+    intercept = (body) => {
+      if (body.website) {
+        if (scenario === "offline") {
+          return new Response(null, { status: 503 });
+        }
+        body.company.name = "Summit Motors";
+        if (scenario === "foreign") {
+          body.company.slug = "other";
+        }
+        if (scenario === "fallback") {
+          body.website.source = "fallback";
+        }
+      }
+    };
+    const page = await read("/vehicles?q=empty");
+    assert.equal(page.status, 200, scenario);
+    expectPage(page);
+    if (scenario === "foreign" || scenario === "offline") {
+      assert.doesNotMatch(page.body, /Summit Motors/);
+    } else {
+      assert.match(page.body, /aria-label="Summit Motors home"/);
+    }
+  }
 });
 
 test("inventory forwards repeated selections, precise ranges, sorting and paging to the SDK", async () => {

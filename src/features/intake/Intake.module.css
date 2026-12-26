@@ -27,6 +27,27 @@
 .feedback:empty {
   display: none;
 }
+.photoRefresh {
+  --color-text: var(--color-accent);
+  --color-background: var(--color-card-surface);
+  --color-control-border: var(--color-card-edge);
+  --color-surface: var(--color-highlight);
+  margin-top: var(--space-3);
+}
+.photoUpdate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-inverse);
+  background: var(--color-card-surface);
+  border-radius: var(--radius-control);
+  scroll-margin-block: var(--space-8);
+}
+.photoUpdate svg {
+  flex: none;
+  color: var(--color-accent);
+}
 .form {
   color: var(--color-inverse);
   font-size: 0.9375rem;
@@ -245,6 +266,7 @@
   .group + .group {
     padding-top: var(--space-6);
   }
+  .photoRefresh button,
   .send button {
     width: 100%;
   }

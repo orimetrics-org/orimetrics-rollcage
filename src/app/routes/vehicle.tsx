@@ -58,6 +58,7 @@ const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
       description={item.description}
       specifications={vehicleSpecifications(item.specifications)}
       status={status}
+      publishedAt={item.publishedAt}
       price={price}
       images={images}
       {...(item.dealershipHref && { dealershipHref: item.dealershipHref })}

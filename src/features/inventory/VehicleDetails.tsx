@@ -1,11 +1,12 @@
 import React from "react";
 import { Link } from "react-router";
-import type { VehicleListing } from "@orimetrics/sdk";
+import type { PublicContact, VehicleListing } from "@orimetrics/sdk";
 import type { VehicleSpecification } from "@features/inventory/VehicleCard/VehicleCard";
 import VehicleGallery, {
   type VehiclePhoto,
 } from "@features/inventory/VehicleGallery/VehicleGallery";
 import ContactLinks from "@shared/ui/ContactLinks/ContactLinks";
+import WhatsAppLink from "@shared/ui/ContactLinks/WhatsAppLink";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
 import Icon from "@shared/ui/Icon/Icon";
 import styles from "@features/inventory/VehicleDetails.module.css";
@@ -14,6 +15,7 @@ interface VehicleDetailsProps {
   title: string;
   subtitle: string;
   status: string;
+  publishedAt?: string;
   price: string | null;
   description: string;
   specifications: readonly VehicleSpecification[];
@@ -21,17 +23,26 @@ interface VehicleDetailsProps {
   dealership?: Pick<
     VehicleListing["dealership"],
     "name" | "city" | "address" | "publicPhone" | "publicEmail"
-  >;
+  > &
+    Pick<PublicContact, "whatsappNumber" | "whatsappMessage">;
   inquiry?: React.ReactNode;
   dealershipHref?: string;
   returnTo?: string;
   headingRef?: React.Ref<HTMLHeadingElement>;
 }
 
+const publicationDate = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 const VehicleDetails: React.FC<VehicleDetailsProps> = ({
   title,
   subtitle,
   status,
+  publishedAt,
   price,
   description,
   specifications,
@@ -55,8 +66,11 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({
   }, [opened]);
   const highlights = specifications.filter((spec) => spec.icon);
   const details = specifications.filter((spec) => !spec.icon);
-  const address = [dealership?.address, dealership?.city].filter(Boolean).join(", ");
-  const hasContact = dealership?.publicPhone || dealership?.publicEmail;
+  const listed = publishedAt ? Date.parse(publishedAt) : NaN;
+  // The branch can inherit an address in a different city. Its city is in the subtitle.
+  const address = dealership?.address?.trim() || dealership?.city;
+  const hasContact =
+    dealership?.publicPhone || dealership?.publicEmail || dealership?.whatsappNumber;
   const specs = details.length > 0 && (
     <section className={styles.specifications}>
       <h2>Specifications</h2>
@@ -75,9 +89,16 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({
     <article className={styles.detail}>
       <div className={styles.hero}>
         <div className={styles.inner}>
-          <Link to={returnTo} className={styles.back}>
-            <Icon name="arrow" size={18} /> Back to vehicles
-          </Link>
+          <div className={styles.context}>
+            <Link to={returnTo} className={styles.back}>
+              <Icon name="arrow" size={18} /> Back to vehicles
+            </Link>
+            {Number.isFinite(listed) && (
+              <time className={styles.published} dateTime={publishedAt}>
+                Listed {publicationDate.format(listed)}
+              </time>
+            )}
+          </div>
           <div className={styles.columns}>
             <VehicleGallery images={images} status={status} />
             <div className={styles.summary}>
@@ -157,6 +178,17 @@ const VehicleDetails: React.FC<VehicleDetailsProps> = ({
                     <Icon name="mail" />
                     <ContactLinks phone={null} email={dealership.publicEmail} />
                   </div>
+                )}
+                {dealership.whatsappNumber && (
+                  <WhatsAppLink
+                    className={styles.whatsapp}
+                    number={dealership.whatsappNumber}
+                    message={dealership.whatsappMessage}
+                  >
+                    <Icon name="WhatsApp" size={22} />
+                    Chat on WhatsApp
+                    <Icon name="arrow" size={20} />
+                  </WhatsAppLink>
                 )}
                 {inquiry && (
                   <button

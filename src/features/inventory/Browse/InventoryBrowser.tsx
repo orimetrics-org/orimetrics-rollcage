@@ -91,17 +91,29 @@ const InventoryBrowser: React.FC<InventoryBrowserProps> = ({
             {total.toLocaleString("en-US")} {total === 1 ? "result" : "results"}
           </h2>
           <nav className={styles.conditions} aria-label="Vehicle condition">
-            {conditions.map(({ value, label }) => (
-              <Link
-                key={value}
-                to={browseHref(
-                  updateVehicleFilters(filters, { condition: value ? [value] : undefined }),
-                )}
-                aria-current={condition === value ? "page" : undefined}
-              >
-                {label}
-              </Link>
-            ))}
+            {conditions.map(({ value, label }) => {
+              // This facet includes the other condition and excludes zero-count options.
+              const count = facets.condition.find((option) => option.value === value)?.count ?? 0;
+              const formatted = count.toLocaleString("en-US");
+              const unit = count === 1 ? "vehicle" : "vehicles";
+              return (
+                <Link
+                  key={value}
+                  to={browseHref(
+                    updateVehicleFilters(filters, { condition: value ? [value] : undefined }),
+                  )}
+                  aria-current={condition === value ? "page" : undefined}
+                  aria-description={value ? formatted + " " + unit : undefined}
+                >
+                  {label}
+                  {value && (
+                    <span className={styles.conditionCount} aria-hidden="true">
+                      {formatted}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </nav>
         </div>
         <InventoryFilters

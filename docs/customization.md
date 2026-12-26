@@ -144,6 +144,13 @@ Check the gallery and a missing-photo listing on a phone. Review the dealership 
 with a long address and the inquiry form open. The [showroom images](assets.md#showroom-galleries)
 belong only to local samples. Published listings use the dealership’s own photos and alt text.
 
+Configure the WhatsApp number and greeting in the Orimetrics public profile. A plain
+greeting works on vehicle, dealership and appraisal pages. A vehicle-specific greeting
+can use `{{vehicleTitle}}`, `{{price}}` and `{{vehicleUrl}}`. For example, “Is
+{{vehicleTitle}} still available at {{price}}? {{vehicleUrl}}” opens as an editable draft.
+Check the number on each branch and verify the listing link on the registered domain.
+Pages without a selected vehicle omit the entire vehicle-specific greeting.
+
 The [inquiry panel](../src/features/intake/VehicleInquiry.module.css) uses the same inverse
 surface and highlight as the vehicle summary. Adapt the optional questions in
 [InquiryMessage](../src/features/intake/InquiryMessage.tsx) to the dealership’s services.

@@ -14,13 +14,26 @@
   width: min(100% - var(--page-gutter) * 2, var(--content-width));
   margin-inline: auto;
 }
+.context {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin-bottom: var(--space-4);
+  color: var(--color-inverse-muted);
+}
+.published {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 .back {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
   min-height: 2.75rem;
-  margin-bottom: var(--space-4);
-  color: var(--color-inverse-muted);
+  color: inherit;
   font-size: 0.875rem;
   text-decoration: none;
   font-weight: 550;
@@ -186,6 +199,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  padding-inline-end: var(--space-2);
   min-height: 2.75rem;
   text-decoration: none;
 }
@@ -219,6 +233,7 @@
 .dealer svg {
   flex: none;
 }
+.whatsapp,
 .inquire {
   display: flex;
   align-items: center;
@@ -227,7 +242,7 @@
   min-height: 3.5rem;
   margin-top: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
   color: var(--color-on-accent);
   background: var(--color-accent);
@@ -235,6 +250,22 @@
   line-height: 1.4;
   cursor: pointer;
   transition: background-color var(--motion-duration) var(--ease-out);
+}
+.whatsapp {
+  background: var(--color-card-surface);
+  color: var(--color-accent);
+  text-decoration: none;
+  border-color: var(--color-card-edge);
+}
+.whatsapp:hover {
+  background: var(--color-highlight);
+}
+.whatsapp + .inquire {
+  margin-top: 0;
+}
+.whatsapp svg:last-child {
+  margin-inline-start: auto;
+  transform: rotate(-45deg);
 }
 .inquire:hover {
   background: var(--color-accent-hover);
@@ -263,11 +294,30 @@
   .hero {
     padding-top: var(--space-2);
   }
-  .back {
+  .context {
     margin-bottom: var(--space-2);
   }
   .price {
     margin-top: var(--space-4);
+  }
+}
+@media (max-width: 22rem) {
+  .whatsapp,
+  .inquire {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+    font-size: 0.9375rem;
+  }
+  .context {
+    gap: var(--space-1) var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .published {
+    font-size: 0.75rem;
+  }
+  .back {
+    gap: var(--space-2);
+    font-size: 0.8125rem;
   }
 }
 @media (max-width: 45rem) {

@@ -82,7 +82,7 @@ const Hero: React.FC<HeroProps> = ({
               type="search"
               defaultValue={searchQuery}
               placeholder="Make or model"
-              maxLength={120}
+              maxLength={200}
               aria-describedby={availability ? "home-search-availability" : undefined}
             />
             <button type="submit" aria-label="Search vehicles">

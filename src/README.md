@@ -59,6 +59,12 @@ presentation contract; application configuration supplies its values without rev
 fixtures, filters, and sample details. It is excluded from the production router.
 App loaders use the official SDK through `config/inventory.server.ts` and `config/dealerships.server.ts`. Home, inventory and dealership profiles share the same vehicle card projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
+`config/profiles.server.ts` validates branch identity and projects contact details. It
+resolves WhatsApp messages on the server before `shared/ui/ContactLinks/WhatsAppLink`
+encodes them. A missing branch profile drops only the vehicle's WhatsApp link.
+`routing/publication.server.ts` separates a verified company name from a registered
+website origin so empty searches can retain the brand with indexing disabled.
+
 Home, the showroom, the sell page, the dealership routes, connected inventory and successfully loaded public vehicle details use the full-width shell.
 Other pages keep their contained layout.
 Home composes Hero, featured vehicles, brand and type links, and the selling section. The component and CSS in

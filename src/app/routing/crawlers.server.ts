@@ -1,6 +1,6 @@
 import type { SiteClient } from "@app/config/environment.server";
 
-import { validatedDealerships } from "@app/config/dealerships.server";
+import { validatedDealerships } from "@app/config/profiles.server";
 import { siteClient } from "@app/config/environment.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 import {

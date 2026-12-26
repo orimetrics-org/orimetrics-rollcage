@@ -1,4 +1,4 @@
-import type { OrganizationProfile, VehicleListing } from "@orimetrics/sdk";
+import type { OrganizationProfile, RequestOptions, VehicleListing } from "@orimetrics/sdk";
 import type { SiteClient } from "@app/config/environment.server";
 import type { LoaderFunctionArgs } from "react-router";
 
@@ -16,24 +16,30 @@ export const registeredOrigin = (api: SiteClient, profile: OrganizationProfile) 
     : null;
 };
 
+const readCompany = async (api: SiteClient, options: RequestOptions) => {
+  const profile = await api.organization.getProfile({ limit: 1, ...options });
+  const name = profile.company.name.trim();
+  if (profile.company.slug !== api.organizationSlug || !name) {
+    return null;
+  }
+  return { name, origin: registeredOrigin(api, profile) };
+};
+
 export const readRegistration = async (api: SiteClient, signal: AbortSignal) => {
   if (!api.origin) {
     return null;
   }
-  const profile = await api.organization.getProfile({ limit: 1, signal });
-  const origin = registeredOrigin(api, profile);
-  return origin ? { origin, name: profile.company.name.trim() } : null;
+  const company = await readCompany(api, { signal });
+  return company?.origin ? company : null;
 };
 
-// An unavailable profile suppresses launch privileges without hiding public inventory.
-export const optionalRegistration = async (api: SiteClient, request: Request, intake = false) => {
-  if (!api.indexingEnabled && !intake) {
-    return null;
-  }
+// The public name is useful on empty results even on an unregistered preview.
+// Only an exact registration can supply the origin used by search or intake.
+export const optionalCompany = async (api: SiteClient, options: RequestOptions) => {
   try {
-    return await readRegistration(api, request.signal);
+    return await readCompany(api, options);
   } catch (error) {
-    if (request.signal.aborted) {
+    if (options.signal?.aborted) {
       throw error;
     }
     return null;

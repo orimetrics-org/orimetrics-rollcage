@@ -75,6 +75,41 @@ test("multiple brands can be refined, removed individually and restored from his
   await expect(page.getByRole("searchbox")).toHaveValue("catalog");
 });
 
+test("condition counts follow the other filters across pages, including zero matches", async ({
+  page,
+}) => {
+  await page.goto("/vehicles?q=catalog&condition=used&limit=1&offset=1");
+  const conditions = page.getByRole("navigation", { name: "Vehicle condition" });
+  const used = conditions.getByRole("link", { name: "Used", exact: true });
+  const fresh = conditions.getByRole("link", { name: "New", exact: true });
+  await expect(titles(page)).toHaveCount(1);
+  await expect(used).toHaveAccessibleDescription("3 vehicles");
+  await expect(used.getByText("3")).toBeVisible();
+  await expect(fresh).toHaveAccessibleDescription("1 vehicle");
+  await fresh.click();
+  await expect(titles(page)).toHaveText([coast]);
+  await expect(used).toHaveAccessibleDescription("3 vehicles");
+  await expect(fresh).toHaveAttribute("aria-current", "page");
+
+  await page.goto("/vehicles?q=catalog&brand=crest&condition=new");
+  await expect(fresh).toHaveAccessibleDescription("0 vehicles");
+  await expect(fresh.getByText("0")).toBeVisible();
+  await expect(used).toHaveAccessibleDescription("1 vehicle");
+  await used.click();
+  await expect(titles(page)).toHaveText([touring]);
+});
+
+test("a full length search from the homepage reaches inventory unchanged", async ({ page }) => {
+  await page.goto("/");
+  const query = "Northline ".repeat(19) + "Summit AWD";
+  const search = page.getByRole("searchbox");
+  await search.fill(query);
+  await search.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vehicles");
+  await expect(search).toHaveAttribute("maxlength", "200");
+  await expect(search).toHaveValue(query);
+});
+
 test("every sorting option reorders the same collection", async ({ page }) => {
   await page.goto("/vehicles?q=catalog");
   const orders = {

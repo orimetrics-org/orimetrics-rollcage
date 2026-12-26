@@ -12,6 +12,9 @@ response's `total`, `facets.brand` and `facets.vehicleType` for inventory-wide c
 a second inventory request nor a full catalog download is needed.
 
 Each facet link displays the public label and encodes the option value in `/vehicles`.
+Home and inventory both accept searches up to 200 characters. On empty results, a site
+using the default name can read the public company name even with indexing off. This
+lookup checks the organization slug and never enables indexing or visitor submissions.
 
 ## Inventory filters and sorting
 
@@ -34,6 +37,8 @@ before the listing request. Filtering and sorting apply to the entire published 
 Use facet values in URLs and display their labels. Counts and ranges come from the response
 and can change with the other filters. Keep selected values removable even if they disappear
 from the next response. Range hints describe the available vehicles and allow wider searches.
+Use `facets.condition` for the Used and New counts, including zero for an omitted option.
+These counts reflect the other filters across all pages.
 
 ## Dealership directory and profiles
 
@@ -52,9 +57,26 @@ vehicles belonging to another dealership. A separate link opens the filtered inv
 Use the SDK logo helpers only for published logos. Allow six-digit hex colors for decorative
 details and HTTPS social links without credentials. Keep phone extensions readable. Use
 the published address and optional city for directions. Keep an inherited company address
-unchanged even when the branch has a different city. WhatsApp links encode a plain
-greeting when provided. A message with vehicle placeholders stays unset on these pages
-because no listing is selected. All contact actions require a visitor click.
+unchanged even when the branch has a different city. Dealership pages and Sell your car
+use plain WhatsApp greetings. A template requiring a vehicle leaves the message empty.
+
+## Listing photos and WhatsApp
+
+Use the `card` variant and the cover photo's alt text, falling back to the listing title.
+The gallery strip uses `thumbnail` and links to `gallery`. The listing date comes from
+`publishedAt` in UTC. Keep the branch city in the subtitle and use the published address
+verbatim, falling back to the city only when no street address is available.
+
+For available and reserved listings, the server reads the selling branch profile with a
+two-second timeout. Check the organization and exact branch slug. A failed lookup or a
+missing international WhatsApp number leaves other listing actions available. Sold
+vehicles skip the lookup.
+
+Resolve `{{vehicleTitle}}` and `{{price}}` from the published title and USD asking price.
+For `{{vehicleUrl}}`, use the encoded listing path on the registered origin only when it
+matches the served `SITE_URL`. Exclude query parameters. An unresolved or malformed
+template leaves a number-only link. Encode the final text once. The visitor chooses
+whether to open WhatsApp and whether to send the message.
 
 ## Before enabling visitor submissions
 
@@ -83,7 +105,7 @@ visitor text. Retain `requestId` for diagnostics without logging visitor data or
 | ----------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Company and dealerships | `organization.getProfile`, `dealerships.getProfile`, logo URL helpers | Nullable contacts/branding, paginated dealerships, safe external links, accurate fallback copy |
 | Inventory               | `vehicles.list`                                                       | URL filters, pagination, server facets/ranges, loading/empty/error/refresh states              |
-| Vehicle details         | `vehicles.get`, `vehicles.photoUrl`                                   | Gallery, unavailable photos, server availability, useful HTTP status and metadata              |
+| Vehicle details         | `vehicles.get`, `vehicles.photoUrl`, `dealerships.getProfile`         | Gallery, listing date, availability, dealership contacts and vehicle-specific WhatsApp links   |
 
 Use `parseVehicleFilters`, `serializeVehicleFilters`, and `updateVehicleFilters` for supported
 inventory filters. Parse only inventory parameters: unknown parameters throw `TypeError`, so separate
@@ -174,6 +196,12 @@ above with the selected dealership in place of the listing. After `bun run build
 `bun run test:e2e inquiry appraisal` to check both flows with synthetic data.
 
 ### Optional photos
+
+After a confirmed 422 on an appraisal with photos, offer both verification and an optional
+form refresh. A refresh resets consent and checks the selected files against current limits.
+Keep compatible fields, files and descriptions. Explain removed files and let the seller
+choose what to remove if the new count is lower. During uncertain delivery, keep the
+original request and key even if a retry returns 422.
 
 Use the form’s count, size and MIME type limits. The SDK also caps submissions at 12 photos.
 Declare file names, types and byte lengths on the original submission. Keep each original

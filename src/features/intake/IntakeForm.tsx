@@ -40,8 +40,11 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
   const feedback = React.useRef<HTMLDivElement>(null);
   const pending = result.status === "pending";
   const recovering = result.status === "unknown";
+  const reviewPhotos = result.status === "error" && result.action === "editPhotos";
   const editable =
-    result.status === "idle" || (result.status === "error" && result.action === "edit");
+    result.status === "idle" ||
+    reviewPhotos ||
+    (result.status === "error" && result.action === "edit");
   const canVerify = editable || (recovering && !result.blocked);
 
   React.useEffect(() => {
@@ -50,12 +53,17 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
     if (!appraisal && active && !active.contains(formRef.current)) {
       return;
     }
-    formRef.current?.querySelector<HTMLElement>("h2, h3")?.focus({ preventScroll: !appraisal });
+    const target =
+      formRef.current?.querySelector<HTMLElement>("#appraisal-photo-update") ??
+      formRef.current?.querySelector<HTMLElement>("h2, h3");
+    target?.focus({ preventScroll: !appraisal });
   }, [appraisal]);
 
   React.useEffect(() => {
     if (Object.keys(errors).length) {
-      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      formRef.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-over-limit]')
+        ?.focus();
     }
   }, [errors]);
   React.useEffect(() => {
@@ -147,6 +155,13 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
               ? { onRecover: () => void send(result.attempt) }
               : {})}
           />
+        )}
+        {reviewPhotos && (
+          <div className={styles.photoRefresh}>
+            <Button disabled={waiting} variant="secondary" onClick={onRefresh}>
+              <Icon name="camera" size={20} /> Refresh photo limits
+            </Button>
+          </div>
         )}
       </div>
       {result.status === "accepted" && result.photos && <PhotoProgress session={result.photos} />}

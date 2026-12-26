@@ -116,16 +116,22 @@ const AppraisalFields: React.FC<AppraisalFieldsProps> = ({ draft, errors, policy
           onChange={(value) => update("condition", value)}
         />
       </div>
-      {policy && (
+      {(policy || draft.photos.notice) && (
         <div className={styles.group}>
-          <PhotoPicker
-            policy={policy}
-            selection={draft.photos}
-            onChange={(value) => update("photos", value)}
-          />
+          {draft.photos.notice && (
+            <output id="appraisal-photo-update" tabIndex={-1} className={styles.photoUpdate}>
+              <Icon name="camera" size={22} /> {draft.photos.notice}
+            </output>
+          )}
+          {policy && (
+            <PhotoPicker
+              policy={policy}
+              selection={draft.photos}
+              onChange={(value) => update("photos", value)}
+            />
+          )}
         </div>
       )}
-      {!policy && draft.photos.notice && <output>{draft.photos.notice}</output>}
     </>
   );
 };

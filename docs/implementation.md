@@ -468,6 +468,25 @@ missing images, labelled contacts and confirmation. The local checks use synthet
 an intercepted SDK transport and a simulated challenge. Verify the registered origin,
 live challenge and staff receipt in an isolated hosted rehearsal before enabling inquiries.
 
+## Public website audit follow-up
+
+Available and reserved vehicles now offer a branch-specific WhatsApp draft when the
+selling location publishes a number. Dealership and appraisal links keep plain greetings.
+Vehicle pages display the listing date and preserve inherited addresses. Cards use the
+cover description and gallery strips request thumbnail images. Home and inventory share
+the 200-character search limit. Inventory shows condition counts and keeps the public
+company name on empty searches.
+
+Sellers can refresh photo limits after a confirmed validation rejection. Compatible photos,
+descriptions and draft fields survive the refresh. Sellers choose which files to remove
+when the count drops. Uncertain submissions retain the original request and key.
+
+Validation covers formatting, lint, strict types, Node and Vercel builds, 29 server tests
+and 234 Chromium checks. Reviewed the dealership actions at ten viewport widths from
+320px to 1920px and the filters and photo recovery on desktop and mobile. Local fixtures
+simulate registration, API responses and verification. Check the published number,
+greeting, listing URL and appraisal policy on the registered site before launch.
+
 ## Remaining v1 milestones
 
 Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

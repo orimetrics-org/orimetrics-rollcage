@@ -24,6 +24,7 @@ export type IconName =
   | "upload"
   | "copy"
   | "chat"
+  | "WhatsApp"
   | "Facebook"
   | "Instagram"
   | "YouTube"
@@ -114,6 +115,16 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   chat: <path d="M21 11a9 9 0 0 1-13 8l-5 2 1.6-5.1A9 9 0 1 1 21 11ZM8 11h.1m3.9 0h.1m3.9 0h.1" />,
+  WhatsApp: (
+    <>
+      <path d="M3.9 16.6A9.5 9.5 0 1 1 7.5 20.4L2.6 22Z" />
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M8.6 6.7c.45-.24 1-.1 1.2.4l1.1 2.4c.12.32.05.64-.17.92l-.9 1.04a8.2 8.2 0 0 0 3.66 3.2l.98-1.22c.23-.29.64-.37.98-.22l2.36 1.14c.32.16.46.5.38.87-.34 1.57-1.6 2.44-3.3 2.17-3.35-.55-7.3-4.27-7.94-7.48-.28-1.37.42-2.52 1.65-3.22Z"
+      />
+    </>
+  ),
   Facebook: (
     <path
       fill="currentColor"

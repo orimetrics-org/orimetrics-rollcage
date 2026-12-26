@@ -431,6 +431,10 @@ outline for the current photo and scroll horizontally when more than five are av
 Use a labelled fallback when a photo fails. The expanded view fits the entire photograph.
 Keep the close button, arrow keys, swipe controls and Escape available.
 
+Place the listing date opposite the back link in muted text. In the dealership card,
+pair a light WhatsApp action with the solid inquiry button when both are available.
+Use the site's accent for the WhatsApp icon and a diagonal arrow for the external link.
+
 On the right, set the vehicle name in the heading font and the price in the highlight color.
 Fine rules separate the key specifications from the price and primary action. Below 45rem,
 titles scale between 2.125rem and 2.75rem. The lower section returns to the page background
@@ -461,8 +465,9 @@ Either group can occupy the full width when the other is absent.
 On `/vehicles`, the collection title and live result count share a row with the search form.
 The form spans the available width at 64rem and below. Search accepts up to 200 characters
 and keeps the selected condition, brand and vehicle type. All, Used, and New links preserve
-other filters and reset the page. An accent underline and `aria-current` identify the active
-condition. Brand and type selections sit in their own row with individual removal links.
+other filters and reset the page. Show the Used and New counts beside their labels.
+An inverse surface and `aria-current` identify the active condition. Brand and type
+selections sit in their own row with individual removal links.
 Clear filters returns to the complete collection. Previous and Next keep the filters in the URL.
 
 Before inventory is connected, the homepage and `/vehicles` show a covered car beside the
@@ -508,7 +513,7 @@ All footer links have at least 44px of target height.
 ### Hero search and quick searches
 
 The hero contains a native GET form inside a named `search` landmark. The search control
-combines a magnifier, the `q` field (120 characters maximum), and a visible Search button.
+combines a magnifier, the `q` field (200 characters maximum), and a visible Search button.
 The field has a minimum height of 3.75rem. Without an organization, a muted availability
 notice shares the label row or wraps below it. Keep it above the input and associate it with
 the field through `aria-describedby`.

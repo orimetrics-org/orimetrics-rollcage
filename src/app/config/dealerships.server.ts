@@ -10,6 +10,11 @@ import type { PageRequest } from "@app/routing/publication.server";
 import { OrimetricsError, serializeVehicleFilters } from "@orimetrics/sdk";
 import { data, redirect } from "react-router";
 import { siteClient } from "@app/config/environment.server";
+import {
+  directContact,
+  readBranchProfile,
+  validatedDealerships,
+} from "@app/config/profiles.server";
 import { vehicleCard } from "@app/config/inventory.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 import {
@@ -21,39 +26,6 @@ import {
 import { failed, missing } from "@app/routing/responses.server";
 
 const pageSize = 6;
-
-export const validatedDealerships = (
-  api: SiteClient,
-  profile: OrganizationProfile,
-  offset: number,
-  limit: number,
-) => {
-  const { company, dealerships } = profile;
-  const { items, total, hasMore } = dealerships;
-  if (
-    company.slug !== api.organizationSlug ||
-    !company.name.trim() ||
-    dealerships.offset !== offset ||
-    dealerships.limit !== limit ||
-    !Number.isSafeInteger(total) ||
-    total < 0 ||
-    items.length !== Math.min(limit, Math.max(0, total - offset)) ||
-    hasMore !== offset + items.length < total ||
-    new Set(items.map((item) => item.slug)).size !== items.length ||
-    items.some((item) => !isDealershipSlug(item.slug) || !item.name.trim())
-  ) {
-    throw new Error("Unexpected dealership page");
-  }
-  return dealerships;
-};
-
-const directContact = ({ address, publicEmail, publicPhone, whatsappNumber }: PublicContact) => ({
-  address: address?.trim() || null,
-  publicEmail: publicEmail?.trim() || null,
-  publicPhone: publicPhone?.trim() || null,
-  whatsappNumber:
-    whatsappNumber && /^\+[1-9]\d{1,14}$/u.test(whatsappNumber) ? whatsappNumber : null,
-});
 
 const networks = [
   ["Facebook", "facebookUrl"],
@@ -71,7 +43,6 @@ const business = (
   branding: PublicBranding,
   logoUrl: () => string,
 ) => {
-  const message = contact.whatsappMessage?.trim();
   const social = networks.flatMap(([label, key]) => {
     const href = contact[key];
     if (!href || !URL.canParse(href)) {
@@ -85,8 +56,6 @@ const business = (
   return {
     name: name.trim(),
     ...directContact(contact),
-    // A profile has no vehicle context to fill listing-specific message templates.
-    whatsappMessage: message && !message.includes("{{") ? message : null,
     social,
     logo: branding.logo ? logoUrl() : null,
     primary: displayColor(branding.primaryColor),
@@ -195,12 +164,7 @@ export const readDealership = async (args: PageRequest, slug: string) => {
     return missing();
   }
   try {
-    const profile = await api.dealerships.getProfile(slug, { signal: request.signal });
-    const { items, total } = validatedDealerships(api, profile, 0, 1);
-    const item = items[0];
-    if (!item || total !== 1) {
-      throw new Error("Unexpected dealership profile");
-    }
+    const { profile, item } = await readBranchProfile(api, slug, { signal: request.signal });
     const location = branch(api, item);
     if (slug !== item.slug) {
       // The public API resolves historical slugs to the current branch.

@@ -156,14 +156,51 @@ test("published listings work without JavaScript, including QR links and public 
     await expect(page).toHaveURL("/vehicles?q=Coupe+%26+SUV");
 
     const gallery = await openGalleryListing(page);
+    await expect(page.locator("time")).toHaveAttribute("datetime", "2026-01-01T00:00:00Z");
+    await expect(page.locator("time")).toHaveText("Listed Jan 1, 2026");
     for (const [index, photo] of ["front", "rear", "cabin"].entries()) {
       const link = gallery.getByRole("link", { name: `Show photo ${index + 1}`, exact: true });
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", photoBase + photo + "?variant=gallery");
+      await expect(link.locator("img")).toHaveAttribute(
+        "src",
+        photoBase + photo + "?variant=thumbnail",
+      );
     }
   } finally {
     await page.close();
   }
+});
+
+test("cards use the cover description and vehicle pages offer a voluntary WhatsApp chat", async ({
+  page,
+}, testInfo) => {
+  await page.route(api + "/vehicles/*/photos/**", (route) =>
+    route.fulfill({ path: "public/images/hero-suv.webp", contentType: "image/webp" }),
+  );
+  await page.goto("/vehicles?q=catalog");
+  await expect(page.getByAltText("Northline Summit from the front")).toHaveAttribute(
+    "src",
+    api + "/vehicles/summit/photos/front?variant=card",
+  );
+  await page.getByRole("link", { name: "View vehicle: Northline Summit" }).click();
+  const chat = page.getByRole("link", { name: "Chat on WhatsApp" });
+  await expect(chat).toBeVisible();
+  await expect(chat).toHaveAttribute("target", "_blank");
+  await expect(chat).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(chat).toHaveAttribute(
+    "href",
+    "https://wa.me/593995550101?text=" +
+      encodeURIComponent("Hello North! Sales & service, please."),
+  );
+  await expect(page.locator("time")).toHaveText("Listed May 4, 2026");
+  await page.screenshot({ path: testInfo.outputPath("vehicle-contact.png"), fullPage: true });
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(result.violations).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 600 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test("listing gallery starts on the cover and restores focus after expanded viewing", async ({

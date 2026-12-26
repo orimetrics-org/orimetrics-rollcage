@@ -63,6 +63,7 @@ test("the hero keeps the vehicle and search actions reachable", async ({ page })
   await expect(hero.getByRole("link", { name: "Sell your car" })).toHaveAttribute("href", "/sell");
 
   const search = hero.getByRole("searchbox");
+  await expect(search).toHaveAttribute("maxlength", "200");
   const header = page.getByRole("banner");
   if (await header.getByRole("navigation").isVisible()) {
     const jump = header.getByRole("link", { name: "Search vehicles" });

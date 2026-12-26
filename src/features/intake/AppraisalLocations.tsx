@@ -11,7 +11,7 @@ import styles from "@features/intake/Locations.module.css";
 
 type Contact = Pick<
   OrganizationProfile["contact"],
-  "address" | "publicPhone" | "publicEmail" | "whatsappNumber"
+  "address" | "publicPhone" | "publicEmail" | "whatsappNumber" | "whatsappMessage"
 >;
 
 interface AppraisalLocationsProps {
@@ -113,6 +113,7 @@ const AppraisalLocations: React.FC<AppraisalLocationsProps> = ({
                         phone={location.contact.publicPhone}
                         email={location.contact.publicEmail}
                         whatsapp={location.contact.whatsappNumber}
+                        whatsappMessage={location.contact.whatsappMessage}
                       />
                     </div>
                   )}
@@ -201,6 +202,7 @@ const AppraisalLocations: React.FC<AppraisalLocationsProps> = ({
               phone={contact.publicPhone}
               email={contact.publicEmail}
               whatsapp={contact.whatsappNumber}
+              whatsappMessage={contact.whatsappMessage}
             />
           </div>
         </div>

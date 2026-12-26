@@ -40,6 +40,7 @@ interface Acceptance {
 }
 
 export interface Attempt {
+  hasPhotos?: boolean;
   // Pin the SDK destination, business payload and UUID together, even after a lost reply.
   send: (token: string) => Promise<Acceptance>;
 }
@@ -204,6 +205,7 @@ export const prepare = (
         );
       return {
         attempt: {
+          hasPhotos: files.length > 0,
           send: async (turnstileToken) => {
             const receipt = await submit(turnstileToken);
             if (!receipt.reference.trim()) {
@@ -238,7 +240,7 @@ export const prepare = (
 export type Outcome =
   | { status: "idle" | "pending" }
   | ({ status: "accepted" } & Acceptance)
-  | { status: "error"; message: string; action: "edit" | "refresh" | "closed" }
+  | { status: "error"; message: string; action: "edit" | "editPhotos" | "refresh" | "closed" }
   | { status: "unknown"; message: string; attempt: Attempt; blocked: boolean };
 
 export const failure = (error: unknown, attempt: Attempt, recovering: boolean): Outcome => {
@@ -269,6 +271,15 @@ export const failure = (error: unknown, attempt: Attempt, recovering: boolean): 
       action: "refresh",
       message:
         "The form has changed. Review the latest privacy notice before sending a new request.",
+    };
+  }
+  // Both a failed challenge and changed upload limits can produce a validation rejection.
+  if (status === 422 && attempt.hasPhotos) {
+    return {
+      status: "error",
+      action: "editPhotos",
+      message:
+        "Check your details and verify again. You can also refresh the photo limits before resending.",
     };
   }
   const message =

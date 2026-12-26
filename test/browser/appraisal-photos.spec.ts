@@ -133,6 +133,103 @@ test("dropped photos retain optional descriptions through a compatible notice ch
   expect(posts).toBe(2);
 });
 
+test("refreshing photo limits preserves the draft and lets the seller choose which photos to keep", async ({
+  page,
+}, testInfo) => {
+  const requests: { key: string | undefined; body: unknown }[] = [];
+  await page.route(north, (route) => {
+    const request = route.request();
+    requests.push({ key: request.headers()["idempotency-key"], body: request.postDataJSON() });
+    if (requests.length === 1) {
+      return reply(route, {}, 422);
+    }
+    return accepted(route, [{ slug: "rear", state: "completion_accepted", upload: null }]);
+  });
+  await open(page);
+  await picker(page).setInputFiles([
+    photo("large", Buffer.alloc(512)),
+    photo("front"),
+    { ...photo("cabin"), mimeType: "image/jpeg" },
+    photo("rear"),
+  ]);
+  await page.getByLabel("Photo 4 description").fill("Rear bumper");
+  await fill(page);
+  await send(page).click();
+  await expect(page.getByRole("alert")).toContainText("verify again");
+  await expect(send(page)).toBeDisabled();
+  await page.route(north + "/form", (route) =>
+    reply(route, {
+      ...photoForm,
+      photos: {
+        ...photoForm.photos,
+        maxPhotos: 1,
+        maxUploadBytes: 256,
+        contentTypes: ["image/png"],
+      },
+    }),
+  );
+  await button(page, "Refresh photo limits").press("Enter");
+  await expect(page.getByText(/2 photos were removed/)).toBeFocused();
+  await expect(page.getByRole("alert")).toContainText("Remove 1 photo");
+  await expect(picker(page)).toHaveCount(0);
+  const count = page.getByText("2 photos selected · Limit 1");
+  await expect(count).toBeVisible();
+  await expect(page.getByLabel("Photo 2 description")).toHaveValue("Rear bumper");
+  await expect(page.getByLabel("Make (required)")).toHaveValue("Example");
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("visitor@example.com");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(button(page, "Verify")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("updated-photo-limits.png") });
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations).toEqual([]);
+  await page.getByRole("checkbox").check();
+  await verify(page);
+  await send(page).click();
+  await expect(count).toBeFocused();
+  expect(requests).toHaveLength(1);
+  await button(page, "Remove photo 1, front.png").click();
+  await expect(page.getByText("1 of 1 photo selected")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await send(page).click();
+  await expect(progress(page)).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]?.key).not.toBe(requests[0]?.key);
+  expect(requests[1]?.body).toMatchObject({
+    photos: [{ filename: "rear.png", altText: "Rear bumper" }],
+  });
+});
+
+test("a confirmed validation rejection also allows verification without refreshing photo limits", async ({
+  page,
+}) => {
+  await page.route(north, (route) =>
+    accepted(route, [{ slug: "front", state: "completion_accepted", upload: null }]),
+  );
+  await page.route(north, (route) => reply(route, {}, 422), { times: 1 });
+  await submit(page, ["front"]);
+  await expect(button(page, "Refresh photo limits")).toBeVisible();
+  await verify(page);
+  await send(page).click();
+  await expect(progress(page)).toBeVisible();
+});
+
+test("a validation rejection during uncertain delivery cannot refresh the original draft", async ({
+  page,
+}) => {
+  await page.route(north, (route) => reply(route, {}, 422));
+  await page.route(north, (route) => reply(route, {}, 503), { times: 1 });
+  await submit(page, ["front"]);
+  await expect(page.getByText("We couldn't confirm the result")).toBeVisible();
+  await verify(page);
+  await button(page, "Retry same request").click();
+  await expect(page.getByText("We couldn't confirm the result")).toBeVisible();
+  await expect(button(page, "Refresh photo limits")).toHaveCount(0);
+  await expect(picker(page)).toHaveCount(0);
+  await expect(send(page)).toHaveCount(0);
+});
+
 test("invalid batches block submission, keyboard removal releases previews and photos stay optional", async ({
   page,
 }, testInfo) => {

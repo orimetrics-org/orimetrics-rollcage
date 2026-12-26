@@ -8,9 +8,11 @@ import { isSafeSegment } from "@app/config/environment";
 import { cardSpecifications } from "@app/config/cardSpecifications";
 import { browseFilters, discoveryLinks } from "@app/config/browse.server";
 import { siteClient } from "@app/config/environment.server";
+import { vehicleWhatsApp } from "@app/config/profiles.server";
+import { DEFAULT_NAME, SITE } from "@app/config/site";
 import {
   listingPath,
-  optionalRegistration,
+  optionalCompany,
   publication,
   dealershipPath,
   isDealershipSlug,
@@ -26,9 +28,19 @@ const photos = (api: SiteClient, item: VehicleListing, detail: boolean) => {
     : preview;
   return selected.map((photo) => ({
     src: api.vehicles.photoUrl(item.slug, photo.slug, detail ? "gallery" : "card"),
-    alt: photo.altText || item.title,
-    ...(detail && { thumbnail: api.vehicles.photoUrl(item.slug, photo.slug, "card") }),
+    alt: photo.altText?.trim() || item.title,
+    ...(detail && { thumbnail: api.vehicles.photoUrl(item.slug, photo.slug, "thumbnail") }),
   }));
+};
+
+const listingDetails = async (api: SiteClient, slug: string, signal: AbortSignal) => {
+  const item = await api.vehicles.get(slug, { signal });
+  if (item.slug !== slug) {
+    throw new Error("Unexpected vehicle");
+  }
+  const path = listingPath(api, item);
+  const whatsapp = await vehicleWhatsApp(api, item, path, signal);
+  return { item, path, whatsapp };
 };
 
 export const readVehicle = async (args: PageRequest, slug: string) => {
@@ -41,14 +53,12 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
     return missing();
   }
   try {
-    const [item, registration] = await Promise.all([
-      api.vehicles.get(slug, { signal: request.signal }),
-      optionalRegistration(api, request, Boolean(api.inquiryOrigin)),
+    const [{ item, path, whatsapp }, registration] = await Promise.all([
+      listingDetails(api, slug, request.signal),
+      api.origin && (api.indexingEnabled || api.inquiryOrigin)
+        ? optionalCompany(api, { signal: request.signal })
+        : null,
     ]);
-    if (item.slug !== slug) {
-      throw new Error("Unexpected vehicle");
-    }
-    const path = listingPath(api, item);
     const origin = item.availability === "sold" ? null : (registration?.origin ?? null);
     const inquiryOrigin = item.interestRequestsEnabled && api.inquiryOrigin ? origin : null;
     const { page, headers } = publication(
@@ -72,7 +82,16 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
           askingPriceUsd,
           availability,
           specifications,
-          dealership: { name, city, address, publicPhone, publicEmail },
+          publishedAt: item.publishedAt,
+          dealership: {
+            name,
+            city,
+            address,
+            publicPhone,
+            publicEmail,
+            whatsappNumber: whatsapp?.whatsappNumber ?? null,
+            whatsappMessage: whatsapp?.whatsappMessage ?? null,
+          },
           ...(availability !== "sold" &&
             isDealershipSlug(dealership.slug) && {
               dealershipHref: dealershipPath(dealership.slug),
@@ -91,16 +110,19 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
   }
 };
 
-export const vehicleCard = (api: SiteClient, item: VehicleListing) => ({
-  title: item.title,
-  to: listingPath(api, item),
-  subtitle: [item.dealership.name, item.dealership.city].filter(Boolean).join(" · "),
-  price: "USD " + item.askingPriceUsd,
-  label: item.availability,
-  specifications: cardSpecifications(item.specifications),
-  imageSrc: photos(api, item, false)[0]?.src ?? null,
-  imageAlt: item.title,
-});
+export const vehicleCard = (api: SiteClient, item: VehicleListing) => {
+  const cover = photos(api, item, false)[0];
+  return {
+    title: item.title,
+    to: listingPath(api, item),
+    subtitle: [item.dealership.name, item.dealership.city].filter(Boolean).join(" · "),
+    price: "USD " + item.askingPriceUsd,
+    label: item.availability,
+    specifications: cardSpecifications(item.specifications),
+    imageSrc: cover?.src ?? null,
+    imageAlt: cover?.alt ?? item.title,
+  };
+};
 
 export const readCollection = async (args: PageRequest, home = false) => {
   const { request } = args;
@@ -118,14 +140,21 @@ export const readCollection = async (args: PageRequest, home = false) => {
     return data({ state: "invalid" as const }, { status: 400, headers: DOCUMENT_HEADERS });
   }
   try {
+    const verify = api.indexingEnabled && api.origin;
     const [page, registration] = await Promise.all([
       api.vehicles.list(filters, { signal: request.signal }),
-      optionalRegistration(api, request),
+      verify ? optionalCompany(api, { signal: request.signal }) : null,
     ]);
+    let companyName = registration?.name || page.listings[0]?.company.name;
+    if (!companyName && SITE.name !== DEFAULT_NAME) {
+      companyName = SITE.name;
+    } else if (!companyName && !verify) {
+      companyName = (await optionalCompany(api, { signal: request.signal, timeoutMs: 2000 }))?.name;
+    }
     const { page: published, headers } = publication(
       api,
       args,
-      registration?.name || page.listings[0]?.company.name,
+      companyName,
       registration?.origin ?? null,
       home ? "/" : "/vehicles",
     );
