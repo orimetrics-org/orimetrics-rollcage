@@ -354,7 +354,7 @@
       },
       "title-callout": {
         "displayName": "Title callout",
-        "purpose": "Inverse selling callout heading."
+        "purpose": "Two-tone appraisal heading with a heavier first line."
       },
       "title-card": {
         "displayName": "Title card",
@@ -374,7 +374,7 @@
       },
       "section-description": {
         "displayName": "Section description",
-        "purpose": "Section and selling-callout support copy."
+        "purpose": "Collection support copy."
       },
       "label": {
         "displayName": "Label",

@@ -1,6 +1,6 @@
 # Website assets
 
-The built-in image generation tool created the coastal hero, collection cover, crossover and
+The built-in image generation tool created the coastal hero, appraisal photo, collection cover, crossover and
 showroom detail views on 2026-12-26. It created the other cover photos on 2026-12-11. The vehicles are
 generic illustrations. Only the dealership supplies photos for published listings.
 Replace the hero with an owned or licensed brand photograph before customer launch. The production
@@ -9,13 +9,14 @@ router excludes sample listings. The static image files remain public assets.
 | Saved asset                                                     | Dimensions  | Usage                           |
 | --------------------------------------------------------------- | ----------- | ------------------------------- |
 | [hero-coast.webp](../public/images/hero-coast.webp)             | 1774 × 887  | Homepage and showroom hero      |
+| [appraisal.webp](../public/images/appraisal.webp)               | 1774 × 887  | Homepage and showroom appraisal |
 | [collection-cover.webp](../public/images/collection-cover.webp) | 1774 × 887  | Unconfigured home and inventory |
 | [sample-crossover.webp](../public/images/sample-crossover.webp) | 1536 × 1024 | Local sample crossover          |
 | [hero-suv.webp](../public/images/hero-suv.webp)                 | 1536 × 1024 | Local sample SUV                |
 | [sample-hatchback.webp](../public/images/sample-hatchback.webp) | 768 × 512   | Local sample hatchback          |
 | [sample-sedan.webp](../public/images/sample-sedan.webp)         | 768 × 512   | Local sample sedan              |
 
-The tool returned PNGs. FFmpeg converted them to WebP (quality 90 for the hero, 84 for the collection cover, 86 for the crossover, 82 for the SUV, and 80 for the other two cards).
+The tool returned PNGs. FFmpeg converted them to WebP (quality 90 for the hero, 84 for the collection cover, 86 for the crossover and appraisal, 82 for the SUV, and 80 for the other two cards).
 The cover photos used text prompts. The additional gallery views reference those covers.
 
 ## Showroom galleries
@@ -39,6 +40,11 @@ These are fictional cars. Fine trim details can vary between angles.
 ### Coastal hero
 
 [Exact generation prompt and timestamp](../public/images/hero-coast.webp.json)
+
+### Appraisal photo
+
+The coastal hero served as the reference for the rear view of the silver coupe.
+[Exact generation prompt, reference and timestamp](../public/images/appraisal.webp.json)
 
 ### Covered car
 

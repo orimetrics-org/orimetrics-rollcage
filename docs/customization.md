@@ -10,13 +10,13 @@ components to replace the homepage's editorial content or footer prose. Leave `n
 to use the public business name on connected pages. A custom name controls the header and footer.
 Connected search titles use the published organization and vehicle names. See [launch settings](deployment.md#launch-in-search).
 
-| Content                                          | Configuration field                                   |
-| ------------------------------------------------ | ----------------------------------------------------- |
-| Business name and page description               | `name`, `description`                                 |
-| Hero headline, introduction, search availability | `home.title`, `home.description`, `home.availability` |
-| Main collection heading and introduction         | `home.collectionTitle`, `home.collectionDescription`  |
-| Selling section                                  | `home.sellTitle`, `home.sellDescription`              |
-| Footer introduction and closing line             | `footer.description`, `footer.closingLine`            |
+| Content                                          | Configuration field                                        |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| Business name and page description               | `name`, `description`                                      |
+| Hero headline, introduction, search availability | `home.title`, `home.description`, `home.availability`      |
+| Main collection heading and introduction         | `home.collectionTitle`, `home.collectionDescription`       |
+| Selling section                                  | `home.sellTitle`, `home.sellDescription`, `home.sellImage` |
+| Footer introduction and closing line             | `footer.description`, `footer.closingLine`                 |
 
 Keep the existing object structure and edit the quoted text.
 Use plain text, not HTML. Type checking catches missing fields, but cannot verify business claims.
@@ -49,6 +49,14 @@ legible against the photo.
 
 The supplied photograph is illustrative and does not represent inventory. Keep your actual
 business information accurate. Website configuration is public: never add passwords or private keys.
+
+## Appraisal section
+
+The final homepage panel uses `home.sellImage` in `src/app/config/site.ts`. Choose a decorative
+2:1 photograph with the focal point just left of center. The photo fades into the Midnight Blue
+background on the right and stacks above the text on phones. Keep the image free of text.
+Set `home.sellTitle` to a short headline and `home.sellDescription` to one sentence. The
+**Sell your car** link opens `/sell`. The section shares its colors and typography with the hero.
 
 ## Change the visual style
 

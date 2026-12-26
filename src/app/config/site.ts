@@ -23,8 +23,9 @@ export const SITE: SiteConfiguration = {
     heroImageAlt: "Silver coupe on a coastal road at dusk",
     collectionTitle: "Explore the collection",
     collectionDescription: "Find the details that matter to your next drive.",
-    sellTitle: "Ready for your next move?",
-    sellDescription: "Get in touch about a vehicle appraisal.",
+    sellTitle: "What’s your car worth?",
+    sellDescription: "Talk to our team about a vehicle appraisal.",
+    sellImage: "/images/appraisal.webp",
   },
   footer: {
     description: "A place to start your next journey.",

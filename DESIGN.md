@@ -64,10 +64,10 @@ typography:
     letterSpacing: -0.025em
   title-callout:
     fontFamily: '"Manrope", system-ui, sans-serif'
-    fontSize: clamp(2rem, 3.2vw, 3rem)
-    fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: -0.025em
+    fontSize: clamp(2.5rem, 4.1vw, 3.75rem)
+    fontWeight: 400
+    lineHeight: 1.06
+    letterSpacing: -0.045em
   title-card:
     fontFamily: '"Manrope", system-ui, sans-serif'
     fontSize: clamp(1.375rem, 6.4cqi, 1.75rem)
@@ -235,9 +235,8 @@ components:
     rounded: "{rounded.surface}"
     padding: clamp(1.5rem, 4vw, 4rem)
   inverse-callout:
-    backgroundColor: "{colors.inverse}"
     textColor: "{colors.on-inverse}"
-    padding: clamp(1.5rem, 4vw, 3rem)
+    rounded: "{rounded.surface}"
 ---
 
 # Design System: Orimetrics Rollcage
@@ -275,8 +274,8 @@ and caret. `focus` resolves to the accent in the default theme.
 ### Secondary
 
 `highlight` and `highlight-hover` pair with `on-highlight` for Explore vehicles and the selling
-action. The second headline line uses `highlight`, as do the selected showroom category and
-the top rule on the selling section.
+action. The hero and appraisal headings use `highlight` after the first line. The selected
+showroom category also uses this color.
 
 ### Neutral
 
@@ -314,7 +313,7 @@ text. Native controls inherit the body font. Body size follows the browser defau
   Vehicle titles scale with the card width. Fictional-brand links use `title-brand-browse`.
 - **Body and description:** paragraphs retain a maximum width of (65ch). The hero introduction
   scales from 1rem to 1.1875rem and balances lines on smaller screens. Page descriptions
-  use `description`. Section and callout support text use `section-description`.
+  use `description`. Collection support text uses `section-description`.
 - **Labels and support:** navigation, the hero field label, and quick search labels use semibold
   text. Hints, errors, and footer descriptions use `supporting`.
 - **Captions and compact labels:** `caption` covers media captions and footer legal text.
@@ -341,9 +340,8 @@ with the vehicle on the right. At (47rem) and below, the photo sits between the 
 and the actions so the vehicle remains visible. Check both crops when replacing the image.
 
 A thin rule separates the photograph from the search field and quick searches. At (64rem)
-and below, quick searches move under the field. Home sections use (4rem) gaps and vertical
-padding. The selling section pairs the appraisal message with a button that wraps below it
-on narrow screens. Footer links form a single wrapping row.
+and below, quick searches move under the field. The gap between homepage sections and
+before the footer is 4rem, shrinking to 3rem at 47rem and below. Footer links wrap as needed.
 
 Vehicle details stack at 58rem. At 56rem, the header uses a menu toggle and the footer groups stack. At (38rem), fictional-brand links stack with horizontal dividers.
 
@@ -366,8 +364,8 @@ the left of the photograph behind the text. The mobile image fades at its top an
 
 The `control` radius shapes buttons, fields, the brand mark, and media labels. Search containers
 and quick searches add `space-1` to the control radius. The softer `surface` radius shapes vehicle
-cards, detail photographs, notices, and inventory feedback.
-The hero and selling section have square edges. Static loading bars use `loading-bar`.
+cards, detail photographs, the appraisal panel, notices, and inventory feedback.
+The full-width hero has square edges. Static loading bars use `loading-bar`.
 
 Fields, secondary buttons, and section dividers use 1px borders. Textareas resize vertically.
 Selects and checkboxes retain native affordances. Shared icons are inline stroked SVG, normally
@@ -484,7 +482,10 @@ restores the text and input focus. Long query text wraps within the existing mes
 
 ### Selling section
 
-The inverse panel pairs a heading and short description with a highlighted link to `/sell`.
+The appraisal panel pairs a decorative automotive detail on the left with a two-tone heading,
+a short description and a highlighted link to `/sell` on the right. The photo fades into
+`--color-hero-shade`. At 47rem and below, the photo sits above the centered text and link.
+The first heading line uses weight 650, and the description scales from 1rem to 1.125rem.
 Keep instructions and template customization guidance in the repository documentation.
 
 ### Notices and request states

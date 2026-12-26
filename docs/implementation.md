@@ -359,6 +359,19 @@ one-, five- and twelve-photo layouts, native thumbnail links without JavaScript,
 and reserved states. Only simulated listings and requests were used. Check the dealership’s
 photo crops, alt text and published contact information before launch.
 
+## Homepage appraisal section
+
+The homepage and local showroom share a photographic appraisal section. The title, supporting
+copy and link to `/sell` sit together beside the image on wide screens and below it on phones.
+The photograph and wording are configurable in `SITE.home`. The showroom keeps its existing
+`#sell-heading` focus target.
+
+Formatting, lint, strict types, production build, eight server tests and 164 Chromium checks
+passed on a full rerun after a simulated response was disposed during the appraisal pagination
+test. Reviewed desktop and mobile renders and checked widths from 320px to 1920px, including
+a longer heading. Browser checks cover image loading, mobile positioning and keyboard navigation
+to the appraisal page. Verify the image crop and appraisal wording with each dealership before launch.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

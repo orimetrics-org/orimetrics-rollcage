@@ -8,6 +8,7 @@ import styles from "@features/home/Home/Home.module.css";
 export interface HomeContent extends HeroContent {
   sellTitle: string;
   sellDescription: string;
+  sellImage: string;
   collectionTitle: string;
   collectionDescription: string;
 }
@@ -22,6 +23,7 @@ interface HomeProps extends HomeContent, HeroOptions {
 const Home: React.FC<HomeProps> = ({
   sellTitle,
   sellDescription,
+  sellImage,
   collectionTitle,
   collectionDescription,
   collection,
@@ -65,15 +67,16 @@ const Home: React.FC<HomeProps> = ({
       </section>
       {moreCollections}
       <section className={styles.sell} aria-labelledby="sell-heading">
+        <img src={sellImage} alt="" width="1774" height="887" loading="lazy" />
         <div className={styles.sellCopy}>
           <h2 id="sell-heading" tabIndex={-1}>
             {sellTitle}
           </h2>
           <p>{sellDescription}</p>
+          <ButtonLink to="/sell">
+            Sell your car <Icon name="arrow" />
+          </ButtonLink>
         </div>
-        <ButtonLink to="/sell">
-          Sell your car <Icon name="arrow" />
-        </ButtonLink>
       </section>
     </div>
   </>

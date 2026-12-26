@@ -85,6 +85,33 @@ test("the hero keeps the vehicle and search actions reachable", async ({ page })
   await expect(search).toHaveValue("Coupe");
 });
 
+test("the appraisal section keeps the photo and the selling action together", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: SITE.home.sellTitle });
+  const photo = section.locator("img");
+  await section.scrollIntoViewIfNeeded();
+  await expect(photo).toHaveAttribute("src", SITE.home.sellImage);
+  await expect(photo).toHaveAttribute("alt", "");
+  await expect
+    .poll(() =>
+      photo.evaluate((element) => element instanceof HTMLImageElement && element.naturalWidth > 0),
+    )
+    .toBe(true);
+  await expect(section.getByText(SITE.home.sellDescription)).toBeVisible();
+  const link = section.getByRole("link", { name: "Sell your car" });
+  await expect(link).toHaveAttribute("href", "/sell");
+  if (await page.evaluate(() => window.matchMedia("(max-width: 47rem)").matches)) {
+    const image = await photo.boundingBox();
+    const title = await section.getByRole("heading").boundingBox();
+    if (!image || !title) {
+      throw new Error("Missing appraisal photo or heading.");
+    }
+    expect(title.y).toBeGreaterThanOrEqual(image.y + image.height);
+  }
+  await link.press("Enter");
+  await expect(page).toHaveURL("/sell");
+});
+
 test("development previews are absent from the production router", async ({ request }) => {
   for (const path of ["/dev/components", "/dev/states", "/dev/error", "/dev/showroom"]) {
     const response = await request.get(path);
