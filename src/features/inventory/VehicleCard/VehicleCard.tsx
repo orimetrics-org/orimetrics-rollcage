@@ -4,17 +4,25 @@ import Icon from "@shared/ui/Icon/Icon";
 import VehicleImage from "@features/inventory/VehicleImage/VehicleImage";
 import styles from "@features/inventory/VehicleCard/VehicleCard.module.css";
 
+interface CardSpecification {
+  key: string;
+  label: string;
+  value: string;
+  icon?: "calendar" | "gauge" | "transmission" | "fuel";
+}
+
 export interface VehicleCardProps {
   title: string;
   subtitle: string;
   price: string;
-  specifications: readonly string[];
+  specifications: readonly CardSpecification[];
   imageSrc: string | null;
   imageAlt: string;
   to: string;
   label?: string;
   linkId?: string;
 }
+
 const VehicleCard: React.FC<VehicleCardProps> = ({
   title,
   subtitle,
@@ -38,22 +46,35 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
       >
         <div className={styles.media}>
           <VehicleImage src={imageSrc} alt={imageAlt} />
-          {label ? <span className={styles.label}>{label}</span> : null}
+          {label && <span className={styles.label}>{label}</span>}
         </div>
         <div className={styles.body}>
-          <h3>{title}</h3>
-          <p className={styles.subtitle}>{subtitle}</p>
-          <p id={priceId} className={styles.price}>
-            {price}
-          </p>
-          <ul className={styles.specifications} aria-label="Vehicle specifications">
-            {specifications.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <span className={styles.details}>
-            View vehicle <Icon name="arrow" size={18} />
-          </span>
+          <div className={styles.identity}>
+            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+            <h3>{title}</h3>
+          </div>
+          {specifications.length > 0 && (
+            <ul className={styles.specifications} aria-label="Vehicle specifications">
+              {specifications.map(({ key, label: name, value, icon }) => (
+                <li key={key}>
+                  {icon && <Icon name={icon} size={18} />}
+                  <span>
+                    <span className={icon ? styles.visuallyHidden : styles.specLabel}>{name} </span>
+                    {value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className={styles.footer}>
+            <p id={priceId} className={styles.price}>
+              {price}
+            </p>
+            <span className={styles.details} aria-hidden="true">
+              <span>View vehicle</span>
+              <Icon name="arrow" size={22} />
+            </span>
+          </div>
         </div>
       </Link>
     </article>

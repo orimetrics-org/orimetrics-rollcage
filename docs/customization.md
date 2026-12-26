@@ -72,6 +72,21 @@ and corner radii use shared tokens, so rebranding does not require rebuilding ea
 Use `--color-highlight`, `--color-highlight-hover`, and `--color-on-highlight` for primary actions
 on dark surfaces. These roles keep those actions readable independently of the main accent.
 
+## Vehicle cards and collections
+
+The homepage, inventory and showroom use the same [collection grid](../src/features/inventory/Collection.module.css)
+and [card styles](../src/features/inventory/VehicleCard/VehicleCard.module.css). In `brand.css`,
+`--color-card-edge` sets the card outline and price divider. `--color-card-surface` sets the
+background for empty collections, missing photos and the [covered car](assets.md#covered-car).
+Both colors follow the main palette by default.
+
+Listings use each vehicle’s cover photo or first available photo. Check the crop on a phone
+and a wide screen with a single result. To change which specifications appear first, edit
+[cardSpecifications.ts](../src/app/config/cardSpecifications.ts). Keep the labels with their
+icons and verify zero mileage, long titles and missing values with the client’s font.
+
+## Preview the site
+
 Run `bun run dev` and open `/dev/showroom` to review the full design with sample vehicle cards,
 search, category/brand filters, new/used collections, and details. The preview is clearly labelled,
 sends nothing, and is excluded from production. Detail links retain the search/category/brand

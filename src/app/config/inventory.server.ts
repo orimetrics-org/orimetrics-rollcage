@@ -5,6 +5,7 @@ import type { VehicleListing, VehicleFilters, OrganizationProfile } from "@orime
 import { OrimetricsError } from "@orimetrics/sdk";
 import { data } from "react-router";
 import { isSafeSegment } from "@app/config/environment";
+import { cardSpecifications } from "@app/config/cardSpecifications";
 import { siteClient } from "@app/config/environment.server";
 import {
   listingPath,
@@ -140,10 +141,7 @@ export const readCollection = async (args: PageRequest, home = false) => {
       subtitle: [item.dealership.name, item.dealership.city].filter(Boolean).join(" · "),
       price: "USD " + item.askingPriceUsd,
       label: item.availability,
-      specifications: Object.entries(item.specifications)
-        .filter(([, value]) => value != null && value !== "")
-        .slice(0, 3)
-        .map(([key, value]) => key.replace(/([A-Z])/gu, " $1") + " " + value),
+      specifications: cardSpecifications(item.specifications),
       imageSrc: photos(api, item, false)[0]?.src ?? null,
       imageAlt: item.title,
     }));

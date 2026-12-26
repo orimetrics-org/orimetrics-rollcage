@@ -14,7 +14,8 @@ export interface HomeContent extends HeroContent {
 interface HomeProps extends HomeContent, HeroOptions {
   collection: React.ReactNode;
   collectionHref?: string;
-  showCollectionLink?: boolean;
+  collectionAction?: React.ReactNode;
+  collectionCount?: number;
   moreCollections?: React.ReactNode;
 }
 
@@ -25,27 +26,41 @@ const Home: React.FC<HomeProps> = ({
   collectionDescription,
   collection,
   collectionHref = "/vehicles",
-  showCollectionLink = true,
+  collectionCount,
+  collectionAction = (
+    <Link className={styles.textLink} to={collectionHref}>
+      View collection <Icon name="arrow" size={18} />
+    </Link>
+  ),
   moreCollections,
   ...hero
 }) => (
   <>
     <Hero {...hero} collectionHref={collectionHref} />
     <div className={styles.content}>
-      <section id="collection" className={styles.collection} aria-labelledby="collection-heading">
-        <div className={styles.sectionHeading}>
-          <div>
-            <h2 id="collection-heading" tabIndex={-1}>
-              {collectionTitle}
-            </h2>
-            <p>{collectionDescription}</p>
+      <section
+        id="collection"
+        className={styles.collection}
+        aria-labelledby={collectionTitle ? "collection-heading" : undefined}
+      >
+        {collectionTitle && (
+          <div className={styles.sectionHeading}>
+            <div>
+              <div className={styles.titleRow}>
+                <h2 id="collection-heading" tabIndex={-1}>
+                  {collectionTitle}
+                </h2>
+                {collectionCount !== undefined && (
+                  <output className={styles.count} aria-live="polite">
+                    {collectionCount} {collectionCount === 1 ? "result" : "results"}
+                  </output>
+                )}
+              </div>
+              {collectionDescription && <p>{collectionDescription}</p>}
+            </div>
+            {collectionAction}
           </div>
-          {showCollectionLink && (
-            <Link className={styles.textLink} to={collectionHref}>
-              View collection <Icon name="arrow" size={18} />
-            </Link>
-          )}
-        </div>
+        )}
         {collection}
       </section>
       {moreCollections}

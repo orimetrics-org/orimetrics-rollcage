@@ -2,16 +2,15 @@ import React from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { SITE } from "@app/config/site";
 import { Home } from "@features/home/index.home";
-import { VehicleCard, VehicleImage } from "@features/inventory/index.inventory";
+import { cardSpecifications } from "@app/config/cardSpecifications";
+import { Collection, VehicleImage } from "@features/inventory/index.inventory";
 import type { VehicleCardProps } from "@features/inventory/index.inventory";
 import Button from "@shared/ui/Button/Button";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
-import EmptyState from "@shared/ui/EmptyState/EmptyState";
 import Icon from "@shared/ui/Icon/Icon";
-import TextField from "@shared/ui/Field/TextField";
 import styles from "@app/development/showroom.module.css";
 
-interface SampleVehicle extends Omit<VehicleCardProps, "to" | "label"> {
+interface SampleVehicle extends Omit<VehicleCardProps, "to" | "label" | "subtitle"> {
   id: string;
   category: string;
   brand: string;
@@ -21,9 +20,8 @@ const vehicles: readonly SampleVehicle[] = [
   {
     id: "sample-suv",
     title: "Everyday SUV",
-    subtitle: "Room for a little more",
     price: "$28,500",
-    specifications: ["2024", "24,000 km", "Automatic"],
+    specifications: cardSpecifications({ year: 2024, mileageKm: 24000, transmission: "Automatic" }),
     imageSrc: "/images/hero-suv.webp",
     imageAlt: "Illustrative silver SUV",
     category: "SUV",
@@ -33,9 +31,8 @@ const vehicles: readonly SampleVehicle[] = [
   {
     id: "sample-hatchback",
     title: "City hatchback",
-    subtitle: "Made for the everyday",
     price: "$18,900",
-    specifications: ["2023", "32,000 km", "Manual"],
+    specifications: cardSpecifications({ year: 2023, mileageKm: 32000, transmission: "Manual" }),
     imageSrc: "/images/sample-hatchback.webp",
     imageAlt: "Illustrative blue hatchback",
     category: "Hatchback",
@@ -45,9 +42,8 @@ const vehicles: readonly SampleVehicle[] = [
   {
     id: "sample-sedan",
     title: "Touring sedan",
-    subtitle: "Take the longer way home",
     price: "$24,800",
-    specifications: ["2024", "18,500 km", "Automatic"],
+    specifications: cardSpecifications({ year: 2024, mileageKm: 18500, transmission: "Automatic" }),
     imageSrc: "/images/sample-sedan.webp",
     imageAlt: "Illustrative white sedan",
     category: "Sedan",
@@ -57,11 +53,10 @@ const vehicles: readonly SampleVehicle[] = [
   {
     id: "sample-crossover",
     title: "Compact crossover",
-    subtitle: "A fresh start",
     price: "$31,200",
-    specifications: ["2026", "0 km", "Automatic"],
-    imageSrc: "/images/hero-suv.webp",
-    imageAlt: "Illustrative silver crossover",
+    specifications: cardSpecifications({ year: 2026, mileageKm: 0, transmission: "Automatic" }),
+    imageSrc: "/images/sample-crossover.webp",
+    imageAlt: "Teal crossover at a coastal overlook",
     category: "SUV",
     brand: "Northline",
     condition: "new",
@@ -157,89 +152,72 @@ const ShowroomRoute = (): React.JSX.Element => {
       ))}
     </fieldset>
   );
-  const renderCard = (vehicle: SampleVehicle) => {
+  const toCard = (vehicle: SampleVehicle): VehicleCardProps => {
     const detailParams = new URLSearchParams(collectionParams);
     detailParams.set("vehicle", vehicle.id);
-    return (
-      <VehicleCard
-        key={vehicle.id}
-        title={vehicle.title}
-        subtitle={vehicle.subtitle}
-        price={vehicle.price}
-        specifications={vehicle.specifications}
-        imageSrc={vehicle.imageSrc}
-        imageAlt={vehicle.imageAlt}
-        to={"/dev/showroom?" + detailParams}
-        linkId={"showroom-" + vehicle.id}
-        label={vehicle.condition === "new" ? "Sample · New vehicle" : "Sample vehicle"}
-      />
-    );
+    return {
+      title: vehicle.title,
+      subtitle: vehicle.brand,
+      price: vehicle.price,
+      specifications: vehicle.specifications,
+      imageSrc: vehicle.imageSrc,
+      imageAlt: vehicle.imageAlt,
+      to: "/dev/showroom?" + detailParams,
+      linkId: "showroom-" + vehicle.id,
+      label: vehicle.condition === "new" ? "Sample · New vehicle" : "Sample vehicle",
+    };
   };
   const collectionVehicles = browsing
     ? filtered.filter((vehicle) => vehicle.condition === "used")
     : filtered;
   const collection = (
     <div>
-      <div className={styles.filters}>
-        <div className={styles.search}>
-          <TextField
-            id="showroom-search"
-            label="Search vehicles"
-            type="search"
-            value={search}
-            onChange={setSearch}
-          />
-        </div>
+      {(brand || category !== "All vehicles") && (
         <div className={styles.activeFilters}>
           {category !== "All vehicles" && (
             <p>
-              Category: {category} ·{" "}
+              Category: {category}
               <Link
                 to={clearCategoryTo}
+                aria-label="Clear category"
                 onClick={() => {
                   document.getElementById("showroom-search")?.focus({ preventScroll: true });
                 }}
               >
-                Clear category
+                <Icon name="close" size={16} />
               </Link>
             </p>
           )}
           {brand && (
             <p>
-              Brand: {brand} ·{" "}
+              Brand: {brand}
               <Link
                 to={clearBrandTo}
+                aria-label="Clear brand"
                 onClick={() => {
                   document.getElementById("showroom-search")?.focus({ preventScroll: true });
                 }}
               >
-                Clear brand
+                <Icon name="close" size={16} />
               </Link>
             </p>
           )}
         </div>
-      </div>
-      <output className={styles.count} aria-live="polite">
-        {collectionVehicles.length} {collectionVehicles.length === 1 ? "vehicle" : "vehicles"}
-      </output>
-      {collectionVehicles.length ? (
-        <div className={styles.grid}>{collectionVehicles.map(renderCard)}</div>
-      ) : (
-        <EmptyState
-          title="No vehicles match"
-          description="Try a different search or reset the filters."
-          action={
-            <Button
-              onClick={() => {
-                document.getElementById("showroom-search")?.focus({ preventScroll: true });
-                setParams({}, { preventScrollReset: true });
-              }}
-            >
-              Reset filters
-            </Button>
-          }
-        />
       )}
+      <Collection
+        cards={collectionVehicles.map(toCard)}
+        filtered
+        emptyAction={
+          <Button
+            onClick={() => {
+              document.getElementById("showroom-search")?.focus({ preventScroll: true });
+              setParams({}, { preventScrollReset: true });
+            }}
+          >
+            Reset filters
+          </Button>
+        }
+      />
     </div>
   );
   return selected ? (
@@ -256,12 +234,12 @@ const ShowroomRoute = (): React.JSX.Element => {
             {selected.title}
           </h1>
           <span className={styles.sampleLabel}>Sample vehicle · Not for sale</span>
-          <p>{selected.subtitle}</p>
+          <p>{selected.brand}</p>
           <p className={styles.detailPrice}>{selected.price}</p>
           <dl>
-            {selected.specifications.map((value, index) => (
-              <div key={value}>
-                <dt>{["Year", "Mileage", "Transmission"][index]}</dt>
+            {selected.specifications.map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
@@ -291,7 +269,21 @@ const ShowroomRoute = (): React.JSX.Element => {
       }
       sellHref={returnTo.replace("#collection", "#sell-heading")}
       collectionHref={returnTo}
-      showCollectionLink={false}
+      collectionDescription=""
+      collectionCount={collectionVehicles.length}
+      collectionAction={
+        <label className={styles.search}>
+          <Icon name="search" size={20} />
+          <input
+            id="showroom-search"
+            aria-label="Search vehicles"
+            type="search"
+            placeholder="Search vehicles"
+            value={search}
+            onChange={(event) => setSearch(event.currentTarget.value)}
+          />
+        </label>
+      }
       quickSearches={quickSearches}
       moreCollections={
         browsing ? (
@@ -300,9 +292,9 @@ const ShowroomRoute = (): React.JSX.Element => {
               <h2 className={styles.sectionHeading} id="new-vehicles-heading">
                 New vehicles
               </h2>
-              <div className={styles.grid}>
-                {vehicles.filter((vehicle) => vehicle.condition === "new").map(renderCard)}
-              </div>
+              <Collection
+                cards={vehicles.filter((vehicle) => vehicle.condition === "new").map(toCard)}
+              />
             </section>
             <section aria-labelledby="brands-heading">
               <h2 className={styles.sectionHeading} id="brands-heading">

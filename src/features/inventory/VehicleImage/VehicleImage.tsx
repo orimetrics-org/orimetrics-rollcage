@@ -31,7 +31,7 @@ const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, loading = "lazy" 
     />
   ) : (
     <div className={styles.placeholder}>
-      <Icon name="car" size={40} />
+      <Icon name="cameraOff" size={32} />
       <span>Photo unavailable</span>
     </div>
   );

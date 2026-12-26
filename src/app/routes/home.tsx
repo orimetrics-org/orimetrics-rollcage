@@ -23,7 +23,10 @@ const HomeRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   const [params] = useSearchParams();
   const setup = loaderData.state === "setup";
   const unavailable = setup ? (
-    <InventoryUnavailable />
+    <InventoryUnavailable>
+      <h2>Our collection is on its way.</h2>
+      <p>Vehicle photos, prices, and details will be available here soon.</p>
+    </InventoryUnavailable>
   ) : (
     <p>We couldn’t load the collection. Please try again later.</p>
   );
@@ -32,6 +35,8 @@ const HomeRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
       {...SITE.home}
       availability={setup ? SITE.home.availability : ""}
       searchQuery={params.get("q") ?? ""}
+      collectionAction={loaderData.state === "ready" ? undefined : null}
+      collectionTitle={setup ? "" : SITE.home.collectionTitle}
       collection={
         loaderData.state === "ready" ? <Collection cards={loaderData.cards} /> : unavailable
       }

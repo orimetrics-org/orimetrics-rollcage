@@ -1,6 +1,17 @@
 import React from "react";
 
-export type IconName = "arrow" | "search" | "car" | "close" | "menu" | "check";
+export type IconName =
+  | "arrow"
+  | "search"
+  | "car"
+  | "close"
+  | "menu"
+  | "check"
+  | "calendar"
+  | "gauge"
+  | "transmission"
+  | "fuel"
+  | "cameraOff";
 
 interface IconProps {
   name: IconName;
@@ -15,6 +26,34 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   car: <path d="m5 8 2-4h10l2 4m-16 6V9l2-1h14l2 1v5H3Zm2 0v4m14-4v4M6 11h2m8 0h2" />,
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="3" />
+      <path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2" />
+    </>
+  ),
+  gauge: (
+    <>
+      <path d="M3.5 18a10 10 0 1 1 17 0H3.5ZM12 5v2m-7 5h1.5m11 0H19m-7 3 4-6" />
+      <circle cx="12" cy="15" r="1.25" />
+    </>
+  ),
+  transmission: (
+    <>
+      <path d="M5 7v10m7-10v10m7-10v5H5" />
+      {[5, 12, 19].map((x) => (
+        <circle key={x} cx={x} cy="5" r="2" />
+      ))}
+      <circle cx="5" cy="19" r="2" />
+      <circle cx="12" cy="19" r="2" />
+    </>
+  ),
+  fuel: (
+    <path d="M3 21h12M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M5 10h9m0 3h1a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V8l-4-4m2 2v3h2" />
+  ),
+  cameraOff: (
+    <path d="m3 3 18 18M8 5l1-2h6l2 4h3a2 2 0 0 1 2 2v8M4 7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h13M9 10a4 4 0 0 0 5 6m-1-7a4 4 0 0 1 3 3" />
+  ),
   close: <path d="m6 6 12 12M6 18 18 6" />,
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   check: <path d="m5 12 4 4L19 6" />,

@@ -138,6 +138,15 @@ test("collection and unavailable pages reflow at narrow and intermediate widths"
       return tops.filter((top) => top === tops[0]).length;
     });
     expect(firstRow).toBe(columns);
+    await page.evaluate(() => document.fonts.ready);
+    for (const card of await page.locator("#collection article").all()) {
+      const specs = card.getByRole("listitem");
+      await expect(specs).toHaveCount(3);
+      const rows = await specs.evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().top),
+      );
+      expect(new Set(rows).size).toBe(1);
+    }
     await page.locator("footer").scrollIntoViewIfNeeded();
     await expect
       .poll(() =>

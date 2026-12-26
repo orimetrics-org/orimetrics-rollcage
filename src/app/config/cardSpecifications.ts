@@ -1,0 +1,50 @@
+import type { VehicleListing } from "@orimetrics/sdk";
+import type { VehicleCardProps } from "@features/inventory/index.inventory";
+
+const mileage = new Intl.NumberFormat("en-US");
+
+// Keep the comparison order stable even when the API returns fields in a different order.
+export const cardSpecifications = (
+  specs: VehicleListing["specifications"],
+): VehicleCardProps["specifications"] => {
+  const preferred = ["year", "mileageKm", "transmission", "fuelType"];
+  const keys = [...new Set([...preferred, ...Object.keys(specs)])];
+  return keys
+    .filter((key) => specs[key] != null && String(specs[key]).trim() !== "")
+    .slice(0, 3)
+    .map((key) => {
+      const raw = specs[key];
+      const value = String(raw).trim();
+      switch (key) {
+        case "year":
+          return { key, label: "Year", icon: "calendar", value };
+        case "mileageKm": {
+          const distance =
+            typeof raw === "number" && Number.isSafeInteger(raw) ? mileage.format(raw) : value;
+          return {
+            key,
+            label: "Mileage",
+            icon: "gauge",
+            value: /km$/iu.test(distance) ? distance : distance + " km",
+          };
+        }
+        case "transmission":
+          return { key, label: "Transmission", icon: "transmission", value };
+        case "fuelType":
+          return { key, label: "Fuel", icon: "fuel", value };
+        default:
+          return {
+            key,
+            label: key
+              .replace(
+                /([a-z])([A-Z])/gu,
+                (_, first: string, next: string) => first + " " + next.toLowerCase(),
+              )
+              .replace(/[_-]/gu, " ")
+              .trim()
+              .replace(/^./u, (first) => first.toUpperCase()),
+            value,
+          };
+      }
+    });
+};

@@ -327,6 +327,21 @@ and mobile renders of the homepage and showroom. New checks cover image loading,
 positioning, action destinations, and keyboard focus from the desktop search link.
 Replace the illustrative image and verify the crop and contrast for each dealership.
 
+## Vehicle cards and inventory browsing
+
+The homepage, inventory and local showroom now share a responsive collection. The cards emphasize
+photos, availability, comparable specifications and exact asking prices. A single listing fills the
+row. On the inventory page, native search and condition links keep the other filter and reset
+pagination. Missing photos, empty results and unconfigured inventory have distinct presentations.
+The [customization guide](customization.md#vehicle-cards-and-collections) covers the shared styles.
+
+Formatting, lint, strict types, production build, eight server tests and 160 Chromium checks passed
+locally. Ran the full suite on an isolated loopback network after host network changes interrupted
+earlier runs. Checked desktop and phone renders, keyboard access, search without JavaScript,
+image failures, zero mileage, filters and paging. Checked widths from 320px to 1440px with long
+titles and missing specifications. Only local fixtures were used. Verify real listing photos,
+titles and specification coverage with each dealership before launch.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

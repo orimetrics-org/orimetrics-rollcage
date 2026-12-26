@@ -42,7 +42,7 @@ serializes SDK calls, cancels pending work on unmount and manages cooldowns. The
 receipt matching, expiry and retries live in `photos/transfers.ts`. Keep these capabilities
 in memory and out of route data, analytics, traces and persistent storage.
 
-Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for VehicleCard, VehicleImage,
+Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for Collection, VehicleCard, VehicleImage,
 and InventoryUnavailable. App composition passes presentation props and collection content into
 these components. No sample data or SDK model lives in a feature. The image component handles
 missing URLs and failures, including failures before hydration. Oxlint enforces app/feature/shared
@@ -86,11 +86,17 @@ the selling section action open public pages. Production and other development r
 form; the public form still submits only `q`. `onSearchSubmit` lets the preview focus results after
 navigation. `sellHref` points to the local selling section.
 
-VehicleCard uses a concise vehicle-specific link name and a price description; its visible content
-remains available in normal reading order. Brand links provide at least a 44px target.
-Active category/brand labels and independent clear actions remain beside the sample results;
-category changes preserve other constraints. `showCollectionLink` suppresses the showroom's
-redundant collection self-link.
+The public homepage, inventory page and showroom use the same Collection and VehicleCard.
+`config/cardSpecifications.ts` maps SDK specifications to up to three labelled values and
+optional icons. Keep decimal price strings intact. Each vehicle link names the vehicle and
+describes its price. Container queries place the image beside the details on wide cards.
+The showroom passes its search field through `collectionAction` and the visible count through
+`collectionCount`. Brand and category filters have separate clear actions.
+
+On connected inventory, the native GET form keeps the condition. All, Used and New links
+keep the submitted search. Both actions drop the page offset. Previous and Next links come
+from the loader. InventoryUnavailable presents the covered-car image on the homepage and
+`/vehicles` only when the site lacks an inventory connection.
 
 ## Search visibility
 

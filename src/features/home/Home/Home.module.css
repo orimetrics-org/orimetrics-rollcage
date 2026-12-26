@@ -11,10 +11,27 @@
 .sectionHeading {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-8);
+}
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.titleRow h2 {
+  color: var(--color-inverse);
+  font-size: clamp(2rem, 3.6vw, 3.125rem);
+  letter-spacing: -0.045em;
+}
+.count {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .sectionHeading p {
   color: var(--color-muted);
@@ -50,6 +67,8 @@
 .textLink {
   display: inline-flex;
   align-items: center;
+  color: var(--color-accent);
+  border-bottom: 1px solid var(--color-card-edge);
   gap: var(--space-3);
   font-size: 0.875rem;
   font-weight: 650;

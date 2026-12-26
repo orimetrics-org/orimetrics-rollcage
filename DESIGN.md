@@ -70,9 +70,10 @@ typography:
     letterSpacing: -0.025em
   title-card:
     fontFamily: '"Manrope", system-ui, sans-serif'
-    fontSize: 1.125rem
+    fontSize: clamp(1.375rem, 6.4cqi, 1.75rem)
     fontWeight: 650
-    lineHeight: 1.15
+    lineHeight: 1.2
+    letterSpacing: -0.035em
   title-brand-browse:
     fontSize: clamp(1rem, 2.2vw, 1.5rem)
     fontWeight: 750
@@ -108,12 +109,13 @@ typography:
   badge:
     fontSize: 0.6875rem
     fontWeight: 650
-    lineHeight: 1.6
+    lineHeight: 1.4
+    letterSpacing: 0.04em
   price:
-    fontSize: 1.375rem
-    fontWeight: 650
-    lineHeight: 1.6
-    letterSpacing: -0.025em
+    fontSize: clamp(1.375rem, 6.25cqi, 1.75rem)
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: -0.035em
   detail-price:
     fontSize: 2rem
     fontWeight: 650
@@ -220,18 +222,17 @@ components:
     textColor: "{colors.text}"
     rounded: "{rounded.surface}"
   vehicle-card-body:
-    padding: 1.5rem
+    padding: clamp(1rem, 6cqi, 1.5rem)
   vehicle-badge:
-    backgroundColor: "{colors.background}"
-    textColor: "{colors.text}"
+    backgroundColor: "{colors.inverse}"
+    textColor: "{colors.on-inverse}"
     typography: "{typography.badge}"
     rounded: "{rounded.control}"
-    padding: 0.35rem 0.65rem
+    padding: 0.4rem 0.75rem
   inventory-unavailable:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
+    textColor: "{colors.inverse}"
     rounded: "{rounded.surface}"
-    padding: clamp(1.5rem, 4vw, 3rem)
+    padding: clamp(1.5rem, 4vw, 4rem)
   inverse-callout:
     backgroundColor: "{colors.inverse}"
     textColor: "{colors.on-inverse}"
@@ -279,9 +280,10 @@ the top rule on the selling section.
 ### Neutral
 
 Warm white `background` holds the page, cards, and fields. Pale green-grey `surface` distinguishes
-unavailable inventory, image fallbacks, neutral notices, and disabled fields. `text` is the main
-ink; `muted` supports descriptions and hints. `border` separates regions; the stronger
-`control-border` outlines interactive fields.
+neutral notices and disabled fields. Card edges and price dividers use `--color-card-edge`.
+Empty collections and missing photos use `--color-card-surface`. These two roles blend brand
+colors with the page background. Use `text` for main copy and `muted` for descriptions and hints.
+`border` separates regions and the stronger `control-border` outlines interactive fields.
 
 Deep `inverse` anchors the header, photographic hero, selling section, and footer. Pair it with
 `on-inverse` for prominent copy, `inverse-muted` for supporting copy, and `inverse-border` for
@@ -307,17 +309,15 @@ text. Native controls inherit the body font. Body size follows the browser defau
   Both desktop and mobile use tight tracking, balanced wrapping, and a 1.06 line height.
 - **Headline:** ordinary page headings retain the general fluid `h1` role. Unavailable pages
   use the lighter `headline-unavailable` role; local vehicle details use `headline-detail`.
-- **Title:** section headings use the fluid `title` role. The inverse callout uses its larger
-  `title-callout` role; vehicle cards and inventory feedback use `title-card`.
-  The fictional-brand links use the fluid
-  `title-brand-browse` role.
+- **Title:** section headings use the fluid `title` role. The inverse callout uses `title-callout`.
+  Vehicle titles scale with the card width. Fictional-brand links use `title-brand-browse`.
 - **Body and description:** paragraphs retain a maximum width of (65ch). The hero introduction
   scales from 1rem to 1.1875rem and balances lines on smaller screens. Page descriptions
   use `description`. Section and callout support text use `section-description`.
 - **Labels and support:** navigation, the hero field label, and quick search labels use semibold
   text. Hints, errors, and footer descriptions use `supporting`.
-- **Captions and compact labels:** `caption` covers media captions, vehicle specifications,
-  and footer legal text. `compact-label` covers the availability notice and mobile quick searches.
+- **Captions and compact labels:** `caption` covers media captions and footer legal text.
+  `compact-label` covers the availability notice and mobile quick searches.
   `badge` is reserved for the small vehicle media label.
 - **Prices:** card and local detail prices use `price` and `detail-price` with tabular numerals.
 - **Brand:** a compact bold name accompanies either a configured logo or an outlined monogram.
@@ -347,34 +347,30 @@ on narrow screens. Footer links form a single wrapping row.
 At (56rem), local vehicle detail becomes single-column, the header uses a menu toggle, and
 footer groups stack. At (38rem), fictional-brand links stack with horizontal dividers.
 
-The local showroom grid uses three columns, two at (56rem), and one at (38rem); its search fills
-the available width at the smallest breakpoint. The unfiltered showroom separates used vehicles
-from new vehicles and follows them with fictional-brand links. Search, category, or brand
-selection shows matching samples together. Shared fields retain `space-2` internal gaps, pages
-use `space-8`, and cards use `space-6` padding. The separate component demonstration switches to
-one column at (48rem); that breakpoint does not define the public shell.
+The public site and local showroom share a collection grid. It uses three columns, two at
+60rem and below, and one at 40rem and below. A single result spans the row. Two results split
+the row equally until the grid stacks. The showroom separates used and new vehicles and follows
+them with fictional-brand links. Filtering shows matching samples together.
 
 ## Elevation & Depth
 
-There are no shadows. Warm and inverse fills, image crops, thin separators, and whitespace
-establish depth. The hero fades into `--color-hero-shade`, derived from the inverse color.
-The wide layout darkens the left of the photograph behind the text. The mobile image fades
-at its top and bottom edges.
+Vehicle cards have a fine edge and a soft shadow tinted with the inverse color. Hover or keyboard
+focus deepens the shadow, scales the photo to 1.045, and turns the diagonal arrow to point right.
+The image transition takes three times the base duration. Other transitions use the base duration.
+All respect reduced motion.
 
-Buttons transition their backgrounds and action arrows shift slightly on hover. Vehicle-card
-images enlarge over twice the base duration. These transitions share `--ease-out` and respect
-reduced motion. Loading bars remain static.
+The hero fades into `--color-hero-shade`, derived from the inverse color. The wide layout darkens
+the left of the photograph behind the text. The mobile image fades at its top and bottom edges.
 
 ## Shapes
 
-The `control` radius shapes buttons, fields, the brand mark, media labels, and status labels.
-The hero search container and quick searches add `space-1` to the control radius. The softer
-`surface` radius shapes vehicle cards, detail photographs, notices, and inventory feedback.
+The `control` radius shapes buttons, fields, the brand mark, and media labels. Search containers
+and quick searches add `space-1` to the control radius. The softer `surface` radius shapes vehicle
+cards, detail photographs, notices, and inventory feedback.
 The hero and selling section have square edges. Static loading bars use `loading-bar`.
 
-Fields, secondary buttons, cards, and section dividers use (1px) borders. Card media is clipped
-within the surface shape and uses a (1.5) aspect ratio. Textareas keep native vertical resizing;
-selects and checkboxes retain native affordances. Shared icons are inline stroked SVG, normally
+Fields, secondary buttons, and section dividers use 1px borders. Textareas resize vertically.
+Selects and checkboxes retain native affordances. Shared icons are inline stroked SVG, normally
 (20px) with a (1.6) stroke, and inherit their foreground color.
 
 ## Components
@@ -396,29 +392,45 @@ links’ tinted fill and light outline. Selection uses `highlight` and `on-highl
 `aria-pressed`. The buttons form two rows on narrow phones.
 The vehicle media badge is a separate, smaller rectangular label and is not an interactive chip.
 
-### Cards / Containers
+### Vehicle cards
 
-Vehicle cards have a warm background, thin outline, clipped media, and a padded information
-area. A single link wraps the card, with a concise vehicle-specific accessible name and a price description;
-its focus outline is inset by (4px). The hover image scale
-is (1.035). Title, subtitle, price, specifications, and a divided action row create the hierarchy.
-Missing or failed images use a labelled car-icon fallback, not an empty media block. The local
-showroom demonstrates this pattern with explicitly labelled samples.
+Each card is one link named for the vehicle and described by its price. An optional dark badge
+sits over the photo. A missing or failed photo shows a crossed-out camera and “Photo unavailable”.
+The optional uppercase subtitle precedes the title. Show up to three specifications, prioritizing
+year, mileage, transmission, and fuel in that order. Keep labels accessible beside the icons.
+Show the full label whenever a specification lacks an icon.
 
-Inventory-unavailable feedback uses a quiet filled container with a car icon, clear heading,
-explanation, and a small status label. It wraps on narrow screens. Public unavailable pages use
-a centered symbol, fluid heading, explanation, and home link rather than sample listings.
+A divider separates the price and arrow from the specifications. The card width determines
+the layout, including the size of the title, price, and padding.
+
+- At 20rem and below, specification icons and gaps shrink to leave room for longer values.
+- Below 42rem, a 1.6:1 photo sits above the details.
+- From 42rem, the photo and details sit side by side. The photo starts at 1.85:1 and fills
+  the card height as text wraps.
+- From 60rem, the circular arrow expands to include “View vehicle”. It remains part of the link.
+
+### Connected inventory
+
+On `/vehicles`, the collection title and live result count share a row with the search form.
+The form spans the available width at 64rem and below. Search accepts up to 200 characters
+and keeps the selected condition. All, Used, and New links preserve the search and reset the
+page. An accent underline and `aria-current` identify the active condition. Clear filters
+returns to the complete collection. Previous and Next links keep the filters in the URL.
+
+Before inventory is connected, the homepage and `/vehicles` show a covered car beside the
+availability message on `--color-card-surface`. On phones the photo sits below the message.
 
 ### Inputs / Fields
 
 Text fields, selects, and textareas share the text-field treatment and a minimum height of
-(3rem). Textareas start at (8rem). Labels stay visible; hints and errors are connected with
-`aria-describedby`. Invalid fields use the error border; disabled fields use muted text on the
-neutral surface. Checkbox labels provide a full clickable row.
+(3rem). Textareas start at (8rem). Keep shared field labels visible and associate hints
+and errors with `aria-describedby`. The inventory toolbar names its search field “Search vehicles”.
+Invalid fields use the error border. Disabled fields use muted text on the neutral surface.
+Checkbox labels provide a full clickable row.
 
 **The Visible Focus Rule.** Keep a visible 2px outline, the skip link, and route-change focus.
-The hero field outlines its container on focus. The inset Search button adds its own
-contrasting ring when it has keyboard focus.
+Hero and inventory search fields outline their containers on focus. The inset Search button
+adds its own contrasting ring when it has keyboard focus.
 
 ### Navigation
 

@@ -1,11 +1,3 @@
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: var(--space-6);
-}
 .categories {
   border: 0;
   padding: 0;
@@ -38,28 +30,58 @@
   border-color: var(--color-highlight);
 }
 .search {
-  width: 17rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+  color: var(--color-muted);
+  border: 1px solid var(--color-control-border);
+  border-radius: calc(var(--radius-control) + var(--space-1));
+  width: min(100%, 22rem);
+}
+.search:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+.search input:focus-visible {
+  outline: none;
+}
+.search input::placeholder {
+  color: var(--color-muted);
 }
 .activeFilters {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-6);
-}
-.activeFilters a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-}
-.count {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--color-muted);
+  gap: var(--space-3);
   margin-bottom: var(--space-6);
 }
-.grid {
+.activeFilters p {
+  display: flex;
+  align-items: center;
+  background: var(--color-card-surface);
+  color: var(--color-accent);
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding-left: var(--space-4);
+}
+.activeFilters a {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
+  place-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+.activeFilters a:hover {
+  color: var(--color-accent-hover);
 }
 .back {
   display: inline-flex;
@@ -121,6 +143,9 @@
   font-size: 0.75rem;
 }
 .sectionHeading {
+  color: var(--color-inverse);
+  font-size: clamp(2rem, 3.6vw, 3.125rem);
+  letter-spacing: -0.045em;
   margin-bottom: var(--space-8);
 }
 .brandLinks {
@@ -145,9 +170,6 @@
   background: var(--color-surface);
 }
 @media (max-width: 56rem) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .detailGrid {
     grid-template-columns: 1fr;
   }
@@ -156,7 +178,6 @@
   .search {
     width: 100%;
   }
-  .grid,
   .brandLinks {
     grid-template-columns: 1fr;
   }

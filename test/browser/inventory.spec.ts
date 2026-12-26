@@ -1,6 +1,24 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { cardSpecifications } from "@app/config/cardSpecifications";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
+
+test("cards prioritize comparable specifications and keep zero mileage", () => {
+  const specs = cardSpecifications({
+    bodyStyle: "Sedan",
+    fuelType: "Electric",
+    transmission: " ",
+    mileageKm: 0,
+    color: null,
+    year: 2026,
+  });
+  expect(specs.map(({ value }) => value)).toEqual(["2026", "0 km", "Electric"]);
+  expect(cardSpecifications({ mileageKm: "12,300 km", bodyStyle: "Sedan" })).toMatchObject([
+    { label: "Mileage", value: "12,300 km" },
+    { label: "Body style", value: "Sedan" },
+  ]);
+});
 
 test("legacy links redirect only for the configured organization", async ({ request }) => {
   const correct = await request.get("/o/example-motors/vehicles/sample-listing?utm_source=qr", {
@@ -40,21 +58,74 @@ test("published listings work without JavaScript, including QR links and public 
       "tel:+59312345",
     );
     expect((await page.goto("/o/example-motors/vehicles/sample-listing"))?.status()).toBe(200);
+
+    await page.goto("/vehicles?condition=used&offset=12");
+    await page.getByRole("searchbox", { name: "Search vehicles" }).fill("Coupe & SUV");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL("/vehicles?q=Coupe+%26+SUV&condition=used");
+    await page.getByRole("link", { name: "All", exact: true }).click();
+    await expect(page).toHaveURL("/vehicles?q=Coupe+%26+SUV");
   } finally {
     await page.close();
   }
 });
+
+test("inventory presents the published card and fallback with accessible controls", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/vehicles?condition=used");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Used vehicles");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("1 result");
+  const card = page.getByRole("article");
+  await expect(
+    card.getByRole("link", { name: "View vehicle: Fixture Motors 2026" }),
+  ).toHaveAccessibleDescription("USD 12950.50");
+  await expect(card.getByRole("listitem")).toHaveText(["Year 2026", "Mileage 0 km"]);
+  await expect(card.getByText("Photo unavailable")).toBeVisible();
+  await expect(card.getByText("Reserved", { exact: false })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => window.innerWidth),
+  );
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(result.violations).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("inventory.png"), fullPage: true });
+});
+
 test("search, filters and paging distinguish empty results from outages", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("searchbox").fill("empty");
   await page.getByRole("button", { name: "Search vehicles" }).click();
   await expect(page.getByText("0 results")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No vehicles match" })).toBeVisible();
   await page.goto("/vehicles?q=multiple&condition=used");
   await page.getByRole("link", { name: "Next page" }).click();
   await expect(page).toHaveURL("/vehicles?q=multiple&condition=used&offset=12");
-  await expect(page.getByRole("link", { name: "Previous page" })).toBeVisible();
-  await page.goto("/vehicles?condition=new");
+  await expect(page.getByRole("link", { name: "Previous page" })).toHaveAttribute(
+    "href",
+    "/vehicles?q=multiple&condition=used&offset=0",
+  );
+  const conditions = page.getByRole("navigation", { name: "Vehicle condition" });
+  await expect(conditions.getByRole("link", { name: "Used" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await conditions.getByRole("link", { name: "New" }).click();
+  await expect(page).toHaveURL("/vehicles?q=multiple&condition=new");
+  await expect(conditions.getByRole("link", { name: "New" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("searchbox")).toHaveValue("multiple");
   await expect(page.getByText("0 results")).toBeVisible();
+  await page.getByRole("link", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL("/vehicles");
+  await expect(conditions.getByRole("link", { name: "All" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("searchbox")).toHaveValue("");
   expect((await page.goto("/vehicles?q=offline"))?.status()).toBe(503);
   await expect(page.getByText("We couldn’t load the collection")).toBeVisible();
   expect(await page.content()).not.toContain("sensitive backend failure");

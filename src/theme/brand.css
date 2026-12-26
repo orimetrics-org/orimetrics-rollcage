@@ -20,6 +20,8 @@
   --color-text: #202622;
   --color-muted: #60675f;
   --color-border: #dce0d8;
+  --color-card-edge: color-mix(in srgb, var(--color-inverse) 13%, var(--color-background));
+  --color-card-surface: color-mix(in srgb, var(--color-highlight) 36%, var(--color-background));
   --color-control-border: #858585;
   --color-focus: var(--color-accent);
   --color-inverse: #142138;
