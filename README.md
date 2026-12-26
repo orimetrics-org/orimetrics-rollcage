@@ -22,7 +22,7 @@ Annual Pro and Enterprise include one initial configuration. You arrange hosting
 
 The included SDK reads published inventory without an API key. The homepage features the three newest listings and lets visitors explore by brand or vehicle type. Each option shows its inventory-wide count. Visitors can [filter inventory](docs/sdk-integration.md#inventory-filters-and-sorting) by vehicle, price, year, mileage, location and availability, sort the results, share a search, view photos and contact the listed dealership. Changes to **published** inventory appear on the next request.
 
-Visitors can choose a dealership on `/sell` and request a review of their car. Photos are optional when the dealership accepts them. The [vehicle inquiry](docs/deployment.md#vehicle-inquiries) and [appraisal](docs/deployment.md#appraisal-requests) forms each require a verified website and are off by default. Search indexing is off by default.
+On `/sell`, visitors can choose a dealership, describe their vehicle, include mileage and an asking price, and choose how to be contacted. Participating locations can receive photos with descriptions. Sellers can copy the request reference and track each photo through upload and confirmation. The [vehicle inquiry](docs/deployment.md#vehicle-inquiries) and [appraisal](docs/deployment.md#appraisal-requests) forms each require a verified website and are off by default. Search indexing is off by default.
 
 ## Run locally
 

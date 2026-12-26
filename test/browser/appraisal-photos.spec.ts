@@ -55,20 +55,82 @@ const submit = async (page: Page, names: string[]) => {
 const accepted = (route: Route, photos: AppraisalPhoto[]) =>
   reply(route, { ...receipt, photos }, 202);
 
+const photoForm = {
+  ...form("north"),
+  photos: {
+    enabled: true,
+    maxPhotos: 4,
+    maxUploadBytes: 1024,
+    uploadSeconds: 300,
+    contentTypes: ["image/png", "image/jpeg"],
+  },
+};
+
 test.beforeEach(async ({ page }) => {
   await installSite(page, "fixture-appraisal");
+  await page.route(north + "/form", (route) => reply(route, photoForm));
+});
+
+test("dropped photos retain optional descriptions through a compatible notice change", async ({
+  page,
+}) => {
+  let posts = 0;
+  await page.route(north, (route) => {
+    const body = route.request().postDataJSON();
+    const metadata = { byteSize: png.length, contentType: "image/png" };
+    expect(body.photos).toEqual([
+      { ...metadata, filename: "front.png", altText: "Front bumper" },
+      { ...metadata, filename: "rear.png" },
+    ]);
+    posts++;
+    if (posts === 1) {
+      return reply(route, {}, 409);
+    }
+    expect(body.privacyVersion).toBe("updated");
+    return accepted(route, [
+      { slug: "front", state: "completion_accepted", upload: null },
+      { slug: "rear", state: "completion_accepted", upload: null },
+    ]);
+  });
+  await open(page);
+  const drop = async (type: string) => {
+    const dataTransfer = await page.evaluateHandle(
+      ({ bytes, type }) => {
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([new Uint8Array(bytes)], "front.png", { type }));
+        return transfer;
+      },
+      { bytes: Array.from(png), type },
+    );
+    await picker(page).dispatchEvent("dragover", { dataTransfer });
+    await picker(page).dispatchEvent("drop", { dataTransfer });
+    await dataTransfer.dispose();
+  };
+  await drop("text/plain");
+  await expect(page.getByRole("alert")).toContainText("supported image");
+  await drop("image/png");
+  await picker(page).setInputFiles(photo("rear"));
+  await expect(page.getByText("2 of 4 photos selected")).toBeVisible();
+  const first = page.getByLabel("Photo 1 description");
+  await expect(first).toHaveAttribute("maxlength", "500");
+  await first.fill("  Front bumper  ");
+  await page.getByLabel("Photo 2 description").fill("   ");
+  await fill(page);
+  await send(page).click();
   await page.route(north + "/form", (route) =>
     reply(route, {
-      ...form("north"),
-      photos: {
-        enabled: true,
-        maxPhotos: 4,
-        maxUploadBytes: 1024,
-        uploadSeconds: 300,
-        contentTypes: ["image/png", "image/jpeg"],
-      },
+      ...photoForm,
+      privacyNotice: { url: sell + "/notice", version: "updated" },
     }),
   );
+  await button(page, "Review updated form").click();
+  await expect(first).toHaveValue("  Front bumper  ");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await page.getByRole("checkbox").check();
+  await verify(page);
+  await send(page).click();
+  await expect(progress(page).getByRole("progressbar")).toHaveAttribute("value", "2");
+  expect(posts).toBe(2);
 });
 
 test("invalid batches block submission, keyboard removal releases previews and photos stay optional", async ({
@@ -82,6 +144,7 @@ test("invalid batches block submission, keyboard removal releases previews and p
   });
   await open(page);
   await expect(picker(page)).toHaveAttribute("accept", "image/png,image/jpeg");
+  await expect(picker(page)).toHaveAccessibleName(/Choose photos/u);
   await expect(page.getByText(/PNG, JPEG.*1,024 bytes/)).toBeVisible();
   await fill(page);
   for (const [files, error] of [
@@ -97,9 +160,11 @@ test("invalid batches block submission, keyboard removal releases previews and p
   }
   expect(posts).toBe(0);
   await picker(page).setInputFiles(photo("front"));
+  await expect(picker(page)).toHaveAccessibleName(/Add more photos/u);
   await expect(page.getByText("1 of 4 photos selected")).toBeVisible();
   const preview = page.locator('img[src^="blob:"]');
   const url = await preview.evaluate((node: HTMLImageElement) => node.src);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath("picker.png"), fullPage: true });
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -181,6 +246,7 @@ test("a mixed receipt keeps one appraisal and reconciles refreshed slots by slug
       byteSize: name === "rear" ? rear.length : png.length,
     })),
   );
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath("progress.png"), fullPage: true });
   await verify(page);
   await button(page, "Check photo instructions").click();

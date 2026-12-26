@@ -330,7 +330,7 @@ test("showroom navigation preserves filters through the selling section", async 
     .getByRole("link", { name: "Sell your car" })
     .click();
   await expect(page).toHaveURL("/sell");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A new beginning for your car.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(SITE.sell.title);
 });
 
 test("showroom and details keep branding instructions out of the shopping experience", async ({

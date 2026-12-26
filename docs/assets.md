@@ -6,16 +6,16 @@ generic illustrations. Only the dealership supplies photos for published listing
 Replace the hero with an owned or licensed brand photograph before customer launch. The production
 router excludes sample listings. The static image files remain public assets.
 
-| Saved asset                                                     | Dimensions  | Usage                           |
-| --------------------------------------------------------------- | ----------- | ------------------------------- |
-| [hero-coast.webp](../public/images/hero-coast.webp)             | 1774 × 887  | Homepage and showroom hero      |
-| [inventory.webp](../public/images/inventory.webp)               | 1774 × 887  | Connected inventory banner      |
-| [appraisal.webp](../public/images/appraisal.webp)               | 1774 × 887  | Homepage and showroom appraisal |
-| [collection-cover.webp](../public/images/collection-cover.webp) | 1774 × 887  | Unconfigured home and inventory |
-| [sample-crossover.webp](../public/images/sample-crossover.webp) | 1536 × 1024 | Local sample crossover          |
-| [hero-suv.webp](../public/images/hero-suv.webp)                 | 1536 × 1024 | Local sample SUV                |
-| [sample-hatchback.webp](../public/images/sample-hatchback.webp) | 768 × 512   | Local sample hatchback          |
-| [sample-sedan.webp](../public/images/sample-sedan.webp)         | 768 × 512   | Local sample sedan              |
+| Saved asset                                                     | Dimensions  | Usage                               |
+| --------------------------------------------------------------- | ----------- | ----------------------------------- |
+| [hero-coast.webp](../public/images/hero-coast.webp)             | 1774 × 887  | Homepage and showroom hero          |
+| [inventory.webp](../public/images/inventory.webp)               | 1774 × 887  | Connected inventory banner          |
+| [appraisal.webp](../public/images/appraisal.webp)               | 1774 × 887  | Homepage, showroom and selling page |
+| [collection-cover.webp](../public/images/collection-cover.webp) | 1774 × 887  | Unconfigured home and inventory     |
+| [sample-crossover.webp](../public/images/sample-crossover.webp) | 1536 × 1024 | Local sample crossover              |
+| [hero-suv.webp](../public/images/hero-suv.webp)                 | 1536 × 1024 | Local sample SUV                    |
+| [sample-hatchback.webp](../public/images/sample-hatchback.webp) | 768 × 512   | Local sample hatchback              |
+| [sample-sedan.webp](../public/images/sample-sedan.webp)         | 768 × 512   | Local sample sedan                  |
 
 The tool returned PNGs. FFmpeg converted them to WebP (quality 90 for the hero, 84 for the collection cover, 86 for the crossover, inventory banner and appraisal, 82 for the SUV, and 80 for the other two cards).
 The cover photos used text prompts. The additional gallery views reference those covers.
@@ -51,6 +51,9 @@ to change the banner. Keep the focal point in the right half of the frame.
 ### Appraisal photo
 
 The coastal hero served as the reference for the rear view of the silver coupe.
+`SITE.sell.image` controls the selling page banner. Its layout mirrors this rear view to
+put the vehicle on the right. Remove the horizontal flip in `sell.module.css` for branded
+photographs with text or directional markings.
 [Exact generation prompt, reference and timestamp](../public/images/appraisal.webp.json)
 
 ### Covered car

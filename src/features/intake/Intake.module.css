@@ -1,10 +1,13 @@
 .form,
-.fields {
+.fields,
+.contact,
+.group,
+.pair {
   display: grid;
   min-width: 0;
   gap: var(--space-4);
 }
-.form {
+.form[data-kind="inquiry"] {
   border-top: 1px solid var(--color-border);
   padding-top: var(--space-4);
 }
@@ -24,8 +27,179 @@
   color: var(--color-muted);
   font-size: 0.875rem;
 }
+.feedback:empty {
+  display: none;
+}
+.form[data-kind="appraisal"] {
+  color: var(--color-inverse);
+  font-size: 0.9375rem;
+  gap: var(--space-6);
+}
+.form[data-kind="appraisal"] .fields {
+  gap: var(--space-8);
+}
+.form[data-kind="appraisal"] :is(input, textarea, select) {
+  font-size: 1rem;
+  scroll-margin-block: var(--space-8);
+}
+.form[data-kind="appraisal"] :is(input, textarea, select):focus-visible {
+  outline-offset: 2px;
+}
+.form[data-kind="appraisal"] a {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.group {
+  gap: var(--space-6);
+}
+.group + .group {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-card-edge);
+}
+.form .heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: clamp(1.375rem, 3vw, 1.625rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  scroll-margin-top: var(--space-8);
+}
+.heading svg {
+  flex: none;
+  color: var(--color-accent);
+}
+.heading:focus,
+.feedback:focus {
+  outline: none;
+}
+.heading + .hint {
+  margin-top: calc(-1 * var(--space-3));
+}
 .pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+}
+.mileage {
+  display: flex;
+  min-width: 0;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  overflow: clip;
+}
+.mileage:has([aria-invalid="true"]) {
+  border-color: var(--color-error);
+}
+.mileage input,
+.mileage select {
+  min-width: 0;
+  padding-inline: var(--space-3);
+  border: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.mileage input {
+  width: 0;
+  flex: 1;
+}
+.mileage select {
+  border-left: 1px solid var(--color-card-edge);
+  background: var(--color-card-surface);
+  border-radius: 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.form[data-kind="appraisal"] .mileage :is(input, select):focus-visible {
+  outline-offset: -2px;
+}
+.labels {
+  margin-block: calc(-1 * var(--space-2));
+}
+.labels summary,
+.receipt button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.labels summary::-webkit-details-marker {
+  display: none;
+}
+.labels[open] summary svg {
+  transform: rotate(180deg);
+}
+.labels .pair {
+  padding-block: var(--space-2) var(--space-4);
+}
+.send {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-card-edge);
+}
+.send button {
+  gap: var(--space-6);
+  min-height: 3.5rem;
+  font-size: 1rem;
+}
+.receipt {
+  overflow-wrap: anywhere;
+}
+.receipt .heading {
+  margin-bottom: var(--space-4);
+}
+.receipt .heading svg {
+  box-sizing: content-box;
+  padding: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-success-surface);
+  color: var(--color-success);
+}
+.receipt p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+.receipt button {
+  display: flex;
+  margin-top: var(--space-4);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-card-surface);
+}
+.receipt button:hover {
+  background: var(--color-highlight);
+}
+.receipt output {
+  display: block;
+  color: var(--color-error);
+  margin-top: var(--space-2);
+}
+@container appraisal (max-width: 34rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .group,
+  .pair {
+    gap: var(--space-4);
+  }
+  .form[data-kind="appraisal"] .fields {
+    gap: var(--space-6);
+  }
+  .group + .group {
+    padding-top: var(--space-6);
+  }
+  .send button {
+    width: 100%;
+  }
 }

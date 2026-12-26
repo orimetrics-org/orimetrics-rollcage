@@ -206,6 +206,14 @@ test("sitemap walks every page, excludes sold, deduplicates and drops partial re
   );
 });
 
+test("appraisal retries keep the requested dealership page", async () => {
+  intercept = () => new Response(null, { status: 503 });
+  const failed = await read("/sell?offset=6");
+  assert.equal(failed.status, 503);
+  expectPage(failed);
+  assert.match(failed.body, /href="\/sell\?offset=6"[^>]*>Try again</);
+});
+
 test("outages stay private and recover on the next request", async () => {
   intercept = (body) => (body.website ? new Response(null, { status: 503 }) : undefined);
   const detail = await read("/vehicles/inquiry");

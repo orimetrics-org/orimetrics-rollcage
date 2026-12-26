@@ -6,7 +6,9 @@ import { emptyDraft, failure, prepare } from "@features/intake/submission";
 import { useCooldown } from "@features/intake/useCooldown";
 
 import Turnstile from "@features/intake/Turnstile";
+import AppraisalConfirmation from "@features/intake/AppraisalConfirmation";
 import Button from "@shared/ui/Button/Button";
+import Icon from "@shared/ui/Icon/Icon";
 import PhotoProgress from "@features/intake/photos/PhotoProgress";
 import IntakeFields from "@features/intake/IntakeFields";
 import SubmissionFeedback from "@shared/ui/RequestBoundary/SubmissionFeedback";
@@ -113,9 +115,10 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
       method="post"
       aria-label={appraisal ? "Appraisal request" : "Vehicle inquiry"}
       className={styles.form}
+      data-kind={kind}
       onSubmit={submit}
     >
-      <h3 tabIndex={-1}>{appraisal ? "Your vehicle" : "Ask about this vehicle"}</h3>
+      {!appraisal && <h3 tabIndex={-1}>Ask about this vehicle</h3>}
       {(editable || pending) && (
         <IntakeFields
           destination={destination}
@@ -125,27 +128,42 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
           update={update}
         />
       )}
-      <div ref={feedback} tabIndex={-1}>
-        <SubmissionFeedback
-          state={result}
-          recoveryPrompt={verification}
-          {...(recovering && !result.blocked && token && !waiting
-            ? { onRecover: () => void send(result.attempt) }
-            : {})}
-        />
+      <div ref={feedback} tabIndex={-1} className={styles.feedback}>
+        {appraisal && result.status === "accepted" && result.reference ? (
+          <AppraisalConfirmation reference={result.reference} message={result.message} />
+        ) : (
+          <SubmissionFeedback
+            state={result}
+            recoveryPrompt={verification}
+            {...(recovering && !result.blocked && token && !waiting
+              ? { onRecover: () => void send(result.attempt) }
+              : {})}
+          />
+        )}
       </div>
       {result.status === "accepted" && result.photos && <PhotoProgress session={result.photos} />}
       {waiting && <output>Please wait before trying again.</output>}
       {!recovering && verification}
-      {editable && destination.kind === "appraisal" && (
-        <p>
-          Send to <strong>{destination.form.dealership.name}</strong>
-        </p>
-      )}
       {editable && (
-        <Button type="submit" disabled={waiting || (draft.consent && !token)}>
-          {appraisal ? "Request appraisal" : "Send inquiry"}
-        </Button>
+        <div className={appraisal ? styles.send : styles.contact}>
+          {destination.kind === "appraisal" && (
+            <div>
+              <p>
+                Send to <strong>{destination.form.dealership.name}</strong>
+              </p>
+              <p className={styles.hint}>An appraisal request does not guarantee an offer.</p>
+            </div>
+          )}
+          <Button type="submit" disabled={waiting || (draft.consent && !token)}>
+            {appraisal ? (
+              <>
+                Request appraisal <Icon name="arrow" size={18} />
+              </>
+            ) : (
+              "Send inquiry"
+            )}
+          </Button>
+        </div>
       )}
       {result.status === "error" && result.action === "refresh" && (
         <Button disabled={waiting} onClick={onRefresh}>

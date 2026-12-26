@@ -16,6 +16,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const route = useMatches().at(-1);
   const current = route?.loaderData as { page?: Publication } | undefined;
   const hasInventory = route?.id === "routes/vehicles" && Boolean(current?.page);
+  const hasSell = route?.id === "routes/sell" && Boolean(route.loaderData);
   const hasVehicle = route?.id === "routes/vehicle" && Boolean(current?.page);
   const siteName = SITE.name === DEFAULT_NAME ? (current?.page?.name ?? DEFAULT_NAME) : SITE.name;
   const navigation = useNavigation();
@@ -66,7 +67,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         id="site-header"
         tabIndex={-1}
         className={styles.header}
-        data-hero={hasHero || hasInventory}
+        data-hero={hasHero || hasInventory || hasSell}
       >
         <div className={styles.headerInner}>
           <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
@@ -144,7 +145,9 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         ref={mainRef}
         tabIndex={-1}
         className={styles.main}
-        data-full-width={location.pathname === "/" || isShowroom || hasVehicle || hasInventory}
+        data-full-width={
+          location.pathname === "/" || isShowroom || hasVehicle || hasInventory || hasSell
+        }
         aria-busy={isNavigating}
       >
         {children}

@@ -123,7 +123,20 @@ The browser requires an explicit branch choice and checks the returned organizat
 before showing the form. Changing locations disposes of the draft and challenge. Pending,
 uncertain and accepted requests keep their original destination.
 
-The form calls `appraisals.submit` with optional photo metadata. Keep the reference in memory for
+The selected dealership's `appraisals.getForm` controls the privacy notice, verification,
+contact options, message length and photo policy. `appraisals.submit` requires the make,
+model, model year, city and condition. Blank optional fields are omitted.
+
+| Optional fields               | Public representation                                                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| VIN and license plate         | Trimmed strings, up to 100 characters each                                                                                                      |
+| Mileage                       | A whole number including zero, with `km` or `mi`. The default unit is sent only with a reading.                                                 |
+| Seller's asking price         | Positive USD decimal string with up to two decimal places. Preserve trailing cents.                                                             |
+| Contact labels and preference | Up to one phone and one email, each with an optional label. The preferred channel must have a matching contact. WhatsApp uses the phone number. |
+| Photo descriptions            | Trimmed `altText` up to 500 characters with each file declaration. Keep the description with its file during policy refresh and recovery.       |
+
+The receipt acknowledges the request. Any valuation or offer comes from the dealership.
+The copy action writes only the reference to the clipboard on explicit request. Keep the reference in memory for
 follow-up. A missing reference leaves the outcome uncertain. Apply the inquiry recovery rules
 above with the selected dealership in place of the listing. After `bun run build`, run
 `bun run test:e2e inquiry appraisal` to check both flows with synthetic data.

@@ -18,6 +18,12 @@ export type IconName =
   | "location"
   | "phone"
   | "mail"
+  | "person"
+  | "shield"
+  | "camera"
+  | "upload"
+  | "copy"
+  | "chat"
   | "cameraOff";
 
 interface IconProps {
@@ -81,6 +87,29 @@ const paths: Record<IconName, React.ReactNode> = {
       <path d="m3 6 9 7 9-7" />
     </>
   ),
+  person: (
+    <>
+      <circle cx="12" cy="7.5" r="4" />
+      <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+    </>
+  ),
+  shield: (
+    <path d="M12 2c2 1.6 5 2.7 8 3v6c0 5-3.7 9-8 11-4.3-2-8-6-8-11V5c3-.3 6-1.4 8-3Zm-3.5 9.5L11 14l4.5-5" />
+  ),
+  camera: (
+    <>
+      <path d="M8 6l2-3h4l2 3h3a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h3Z" />
+      <circle cx="12" cy="13" r="4" />
+    </>
+  ),
+  upload: <path d="M12 16V3m-5 5 5-5 5 5M3 15v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3" />,
+  copy: (
+    <>
+      <rect x="8" y="8" width="13" height="13" rx="2.5" />
+      <path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1" />
+    </>
+  ),
+  chat: <path d="M21 11a9 9 0 0 1-13 8l-5 2 1.6-5.1A9 9 0 1 1 21 11ZM8 11h.1m3.9 0h.1m3.9 0h.1" />,
   phone: (
     <path d="M7 3H4a2 2 0 0 0-2 2c.8 9.1 8 16.3 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a17 17 0 0 1-7-7l2-2-2-5Z" />
   ),

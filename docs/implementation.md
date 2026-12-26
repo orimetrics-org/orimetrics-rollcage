@@ -419,6 +419,22 @@ keyboard dismissal, history, page size and navigation with JavaScript disabled.
 Before launch, verify the inventory, pricing, odometer units and option labels with the
 dealership's published data. See the [inventory contract](sdk-integration.md#inventory-filters-and-sorting).
 
+## Sell your car and vehicle appraisals
+
+The selling page has a configurable banner, responsive dealership selection, direct contacts
+and a branch-specific form with section links. Support all public vehicle fields, labelled
+contacts and optional photos with descriptions. Keep the destination fixed during delivery,
+show a copyable receipt reference and distinguish queued photos from failed transfers.
+Preserve contact-only browsing without JavaScript and an honest disconnected state.
+
+Formatting, lint, strict types, the production build, 13 server tests and 194 Chromium
+checks passed locally. Reviewed desktop and mobile renders, single and multiple locations,
+long names and photo previews at widths from 320px through 1920px. Checked accessibility,
+data validation, exact USD amounts, zero mileage, optional field omission, changing privacy
+notices, clearing a draft, photo recovery and duplicate prevention with synthetic requests.
+The registered origin, verification, storage and staff receipt of actual submissions still
+require an isolated hosted rehearsal.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

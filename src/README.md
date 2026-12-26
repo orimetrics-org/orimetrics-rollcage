@@ -32,7 +32,12 @@ excluded from the production router. The preview does not save sample form data.
 
 The intake feature exposes `VehicleInquiry` and `AppraisalLocations` through `index.intake.ts`.
 Routes scope each instance to its organization, origin and listing or dealership page.
-The sell page requires an explicit selection and keys the form by dealership. `LoadIntake`
+The sell page requires an explicit selection and keys the form by dealership. `SITE.sell`
+supplies the banner image and copy. `AppraisalLocations` uses the profile's paginated
+locations and direct contacts. Its shortcuts link to the mounted appraisal headings.
+`AppraisalFields` owns vehicle inputs and photo eligibility. `IntakeFields` shares contact
+and consent controls with inquiries. `AppraisalConfirmation` owns the receipt and its
+user-initiated copy action. `LoadIntake`
 loads the SDK and controls on demand. `IntakePanel` owns eligibility and refresh, `IntakeForm`
 owns submission and recovery, and `Turnstile` owns the widget lifecycle.
 
@@ -54,7 +59,7 @@ presentation contract; application configuration supplies its values without rev
 fixtures, filters, and sample details. It is excluded from the production router.
 App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
-Home, the showroom, connected inventory and successfully loaded public vehicle details use the full-width shell.
+Home, the showroom, the sell page, connected inventory and successfully loaded public vehicle details use the full-width shell.
 Other pages keep their contained layout.
 Home composes Hero, featured vehicles, brand and type links, and the selling section. The component and CSS in
 `features/home/Hero/` own the photograph, headline, actions, search form, and quick searches.

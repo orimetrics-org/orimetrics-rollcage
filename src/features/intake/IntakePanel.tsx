@@ -53,7 +53,9 @@ const IntakePanel: React.FC<LoadIntakeProps> = ({
               ? refreshSelection(previous.photos, result.form.photos)
               : emptyDraft.photos,
           email: maxEmails ? previous.email : "",
+          emailLabel: maxEmails ? previous.emailLabel : "",
           phone: maxPhones ? previous.phone : "",
+          phoneLabel: maxPhones ? previous.phoneLabel : "",
           country: maxPhones ? previous.country : "",
           message: messageMaxCharacters ? previous.message : "",
           preferred: "",

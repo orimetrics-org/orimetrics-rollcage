@@ -1,0 +1,89 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  color: var(--color-on-inverse);
+  background: var(--color-hero-shade);
+}
+.banner img {
+  position: absolute;
+  right: 0;
+  z-index: -1;
+  width: min(61%, 72rem);
+  height: 100%;
+  object-fit: cover;
+  object-position: 39% 50%;
+  transform: scaleX(-1);
+  mask-image: linear-gradient(to left, transparent, black 43%);
+}
+.intro {
+  width: min(100% - 2 * var(--page-gutter), var(--content-width));
+  margin-inline: auto;
+  padding-block: clamp(var(--space-12), 4.6vw, 5rem);
+}
+.intro h1 {
+  max-width: 55%;
+  font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+.intro p {
+  max-width: min(45%, 26rem);
+  margin-top: var(--space-4);
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--color-inverse-muted);
+  text-wrap: pretty;
+}
+.banner[data-unavailable="true"] {
+  min-height: max(24rem, 52svh);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+  --color-accent: var(--color-highlight);
+  --color-accent-hover: var(--color-highlight-hover);
+  --color-on-accent: var(--color-on-highlight);
+  --color-focus: var(--color-on-inverse);
+}
+@media (min-width: 120rem) {
+  .banner img {
+    right: calc(50% - 60rem);
+    mask-image: linear-gradient(to left, transparent, black 42%, black 82%, transparent);
+  }
+}
+@media (max-width: 46rem) {
+  .banner img {
+    width: 65%;
+    mask-image: linear-gradient(to left, transparent, black 56%);
+  }
+  .intro h1 {
+    max-width: 65%;
+  }
+  .intro p {
+    max-width: 48%;
+  }
+}
+@media (max-width: 35rem) {
+  .banner img {
+    width: 100%;
+    top: 0;
+    height: clamp(10rem, 50vw, 15rem);
+    object-position: 38% 43%;
+    mask-image: linear-gradient(black 47%, transparent 100%);
+  }
+  .intro {
+    padding-block: clamp(8rem, 40vw, 12rem) var(--space-8);
+  }
+  .intro h1,
+  .intro p {
+    max-width: 100%;
+  }
+  .intro p {
+    margin-top: var(--space-3);
+  }
+}

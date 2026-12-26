@@ -1,4 +1,4 @@
-import type { InquirySubmission, InquiryContact } from "@orimetrics/sdk";
+import type { AppraisalVehicle, InquirySubmission, InquiryContact } from "@orimetrics/sdk";
 import type { PhotoSession } from "@features/intake/photos/transfers";
 import { emptySelection } from "@features/intake/photos/selection";
 import type { Destination } from "@features/intake/eligibility";
@@ -15,9 +15,16 @@ export const emptyDraft = {
   year: "",
   city: "",
   condition: "",
+  vin: "",
+  licensePlate: "",
+  odometerValue: "",
+  odometerUnit: "km",
+  expectedPriceUsd: "",
   name: "",
   email: "",
+  emailLabel: "",
   phone: "",
+  phoneLabel: "",
   country: "",
   preferred: "",
   message: "",
@@ -28,6 +35,7 @@ export type Draft = typeof emptyDraft;
 export type Errors = Partial<Record<keyof Draft, string>>;
 interface Acceptance {
   message: string;
+  reference?: string;
   photos?: PhotoSession;
 }
 
@@ -36,12 +44,14 @@ export interface Attempt {
   send: (token: string) => Promise<Acceptance>;
 }
 
-const contactValues = (draft: Draft) => {
+const contactValues = (draft: Draft, kind: Destination["kind"]) => {
   const phone = draft.phone.trim();
   return {
     displayName: draft.name.trim(),
     email: draft.email.trim(),
+    emailLabel: kind === "appraisal" ? draft.emailLabel.trim() : "",
     phone,
+    phoneLabel: kind === "appraisal" ? draft.phoneLabel.trim() : "",
     countryCode: draft.country.trim().toUpperCase(),
     local: Boolean(phone) && !phone.startsWith("+"),
     channel: draft.preferred,
@@ -50,6 +60,8 @@ const contactValues = (draft: Draft) => {
 };
 
 type ContactValues = ReturnType<typeof contactValues>;
+
+const validUnit = (unit: string) => unit === "km" || unit === "mi";
 
 const validateFields = (draft: Draft, contact: ContactValues, destination: Destination): Errors => {
   const { form } = destination;
@@ -65,6 +77,22 @@ const validateFields = (draft: Draft, contact: ContactValues, destination: Desti
     }
     if (!/^\d{4,5}$/u.test(draft.year) || Number(draft.year) < 1886 || Number(draft.year) > 32767) {
       errors.year = "Enter a valid model year, such as 2022.";
+    }
+    for (const key of ["vin", "licensePlate"] as const) {
+      if (draft[key].trim().length > 100) {
+        errors[key] = "Use at most 100 characters.";
+      }
+    }
+    const reading = draft.odometerValue.trim();
+    if (reading && (!/^\d+$/u.test(reading) || Number(reading) > 2147483647)) {
+      errors.odometerValue = "Enter a whole number from 0 to 2,147,483,647.";
+    }
+    if (reading && !validUnit(draft.odometerUnit)) {
+      errors.odometerUnit = "Choose kilometres or miles.";
+    }
+    const price = draft.expectedPriceUsd.trim();
+    if (price && (!/^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/u.test(price) || !/[1-9]/u.test(price))) {
+      errors.expectedPriceUsd = "Enter a positive amount in USD, such as 12500.50.";
     }
   }
   const { displayName, email, phone, countryCode, local, channel } = contact;
@@ -103,13 +131,19 @@ const contactPayload = (
   contact: ContactValues,
   privacyVersion: string,
 ): Omit<InquirySubmission, "turnstileToken"> => {
-  const { displayName, email, phone, countryCode, local, channel } = contact;
+  const { displayName, email, emailLabel, phone, phoneLabel, countryCode, local, channel } =
+    contact;
   const contacts: InquiryContact[] = [];
   if (email) {
-    contacts.push({ kind: "email", value: email });
+    contacts.push({ kind: "email", value: email, ...(emailLabel && { label: emailLabel }) });
   }
   if (phone) {
-    contacts.push({ kind: "phone", value: phone, ...(local ? { countryCode } : {}) });
+    contacts.push({
+      kind: "phone",
+      value: phone,
+      ...(local && { countryCode }),
+      ...(phoneLabel && { label: phoneLabel }),
+    });
   }
   return {
     customer: {
@@ -129,7 +163,7 @@ export const prepare = (
   destination: Destination,
   token: string,
 ): { errors: Errors } | { attempt: Attempt } => {
-  const contact = contactValues(draft);
+  const contact = contactValues(draft, destination.kind);
   const errors = validateFields(draft, contact, destination);
   if (Object.keys(errors).length) {
     return { errors };
@@ -139,12 +173,21 @@ export const prepare = (
   const { slug } = destination;
   try {
     if (destination.kind === "appraisal") {
-      const vehicle = {
+      const vin = draft.vin.trim();
+      const licensePlate = draft.licensePlate.trim();
+      const reading = draft.odometerValue.trim();
+      const { odometerUnit } = draft;
+      const expectedPriceUsd = draft.expectedPriceUsd.trim();
+      const vehicle: AppraisalVehicle = {
         submittedBrand: draft.brand.trim(),
         submittedModel: draft.model.trim(),
         modelYear: Number(draft.year),
         submittedCity: draft.city.trim(),
         conditionDescription: draft.condition.trim(),
+        ...(vin && { vin }),
+        ...(licensePlate && { licensePlate }),
+        ...(reading && validUnit(odometerUnit) && { odometerValue: Number(reading), odometerUnit }),
+        ...(expectedPriceUsd && { expectedPriceUsd }),
       };
       const files = draft.photos.items;
       const submission = {
@@ -167,9 +210,11 @@ export const prepare = (
               throw new Error("Missing appraisal reference");
             }
             const message = `Keep reference ${receipt.reference} for follow-up with ${destination.form.dealership.name}. The dealership will review your details before discussing a value.`;
-            return files.length
-              ? { message, photos: { files, destination, receipt, replay: submit } }
-              : { message };
+            return {
+              message,
+              reference: receipt.reference,
+              ...(files.length ? { photos: { files, destination, receipt, replay: submit } } : {}),
+            };
           },
         },
       };

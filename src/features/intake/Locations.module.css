@@ -1,59 +1,417 @@
-.section,
-.grid,
-.card,
-.selected {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-6);
+.section {
+  width: min(100% - 2 * var(--page-gutter), var(--content-width));
+  margin-inline: auto;
+  padding-block: clamp(var(--space-8), 4vw, var(--space-16))
+    clamp(var(--space-12), 7vw, var(--space-24));
+  color: var(--color-inverse);
   overflow-wrap: anywhere;
 }
+.heading,
+.identity,
+.contacts,
+.links,
+.company {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+}
+.heading {
+  flex-wrap: wrap;
+  margin-bottom: var(--space-8);
+}
+.heading h2 {
+  font-size: clamp(1.65rem, 2.4vw, 2.25rem);
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  scroll-margin-top: var(--space-6);
+}
+.heading h2:focus {
+  outline: none;
+}
+.heading p,
+.direct,
+.address,
+.company p {
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+}
+.heading p {
+  font-variant-numeric: tabular-nums;
+}
+.direct {
+  margin-top: calc(-1 * var(--space-4));
+  margin-bottom: var(--space-6);
+}
+.unavailable {
+  background: var(--color-card-surface);
+  padding: var(--space-8);
+  border-radius: var(--radius-surface);
+}
 .grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+.card,
+.intake {
+  min-width: 0;
+  border: 1px solid var(--color-card-edge);
+  border-radius: var(--radius-surface);
+  background: var(--color-background);
+  box-shadow: 0 0.5rem 1.75rem color-mix(in srgb, var(--color-inverse) 6%, transparent);
 }
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  position: relative;
   padding: var(--space-6);
-  background: var(--color-surface);
+  gap: var(--space-4);
+  transition:
+    border-color var(--motion-duration) var(--ease-out),
+    box-shadow var(--motion-duration) var(--ease-out);
+}
+.identity h3 {
+  font-size: clamp(1.375rem, 1.8vw, 1.75rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.city {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-2);
+  font-weight: 750;
+  font-size: 0.75rem;
+  letter-spacing: 0.11em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+.section svg {
+  flex: none;
+}
+.choose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.875rem;
+  height: 2.875rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--ease-out);
+}
+.choose::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   border-radius: var(--radius-surface);
 }
-.card button {
-  margin-top: auto;
+.card:has(.choose:is(:hover, :focus-visible)) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0.75rem 2rem color-mix(in srgb, var(--color-inverse) 11%, transparent);
 }
-.section h2,
-.section h3,
-.section p {
-  margin: 0;
+.choose:is(:hover, :focus-visible) {
+  background: var(--color-accent);
 }
-.section h2 {
-  font-size: 1.5rem;
+.choose svg {
+  transform: rotate(-35deg);
+  transition: transform var(--motion-duration) var(--ease-out);
 }
-.section h3 {
-  font-size: 1.25rem;
+.choose:is(:hover, :focus-visible) svg {
+  transform: rotate(0);
 }
-.selected {
-  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
-  align-items: start;
-  gap: var(--space-8);
-  max-width: 66rem;
-}
-.links {
-  display: flex;
-  align-items: center;
+.contacts {
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
+  justify-content: flex-start;
+  gap: 0 var(--space-4);
+  color: var(--color-accent);
 }
-.links a {
+.card .contacts {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-card-edge);
+  margin-bottom: calc(-1 * var(--space-3));
+}
+.contacts a,
+.links a,
+.change button {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  text-decoration: none;
+  font-weight: 650;
+  max-width: 100%;
+}
+.contacts a {
+  position: relative;
+}
+.contacts a:hover,
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.links {
+  flex-wrap: wrap;
+  margin-top: var(--space-6);
+  color: var(--color-accent);
+}
+.links a[rel="next"] {
+  margin-left: auto;
+}
+.links a[rel="prev"] svg {
+  transform: rotate(180deg);
+}
+.company {
+  flex-wrap: wrap;
+  padding: var(--space-6) var(--space-8);
+  margin-top: var(--space-12);
+  background: var(--color-card-surface);
+  border-radius: var(--radius-surface);
+}
+.company strong {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+.company .contacts {
+  gap: var(--space-1) var(--space-6);
+}
+.company a {
+  font-size: 0.9375rem;
+}
+
+.selected {
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.85fr) minmax(0, 2fr);
+  align-items: start;
+  gap: clamp(var(--space-6), 3vw, var(--space-12));
+}
+.selected .side {
+  position: sticky;
+  top: var(--space-6);
+  min-width: 0;
+  max-height: calc(100dvh - var(--space-12));
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.selected .locations {
+  padding: clamp(var(--space-6), 2.5vw, var(--space-8));
+  border-radius: var(--radius-surface);
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+  --color-focus: var(--color-on-inverse);
+}
+.selected .heading {
+  margin-bottom: var(--space-6);
+}
+.selected h2 {
+  color: var(--color-inverse-muted);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+.selected .grid {
+  display: block;
+}
+.selected .card {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.selected .city,
+.selected .contacts {
+  color: var(--color-highlight);
+}
+.selected .address,
+.change small {
+  color: var(--color-inverse-muted);
+}
+.selected .contacts {
+  border-color: var(--color-inverse-border);
+  margin-top: var(--space-2);
+  margin-bottom: 0;
+}
+.change button {
+  width: 100%;
   min-height: var(--control-height);
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--color-on-highlight);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-highlight);
+  cursor: pointer;
 }
-.section a {
-  font-weight: 700;
+.change button:hover {
+  background: var(--color-highlight-hover);
 }
-@media (max-width: 48rem) {
+.change small {
+  display: block;
+  margin-top: var(--space-3);
+  text-align: center;
+  font-size: 0.8125rem;
+}
+.intake {
+  padding: clamp(var(--space-6), 2.6vw, var(--space-8));
+  container: appraisal / inline-size;
+}
+.directory .grid:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.directory .card:only-child {
+  grid-column: 1 / -1;
+}
+.choose:has(span) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: auto;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-control);
+  font-weight: 650;
+  font-size: 0.9375rem;
+}
+@media (max-width: 34rem) {
+  .identity:has(.choose span) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .choose:has(span) {
+    justify-content: center;
+  }
+}
+.sections {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+  padding-inline: var(--space-4);
+}
+.sections a {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  color: var(--color-inverse);
+}
+.sections svg {
+  color: var(--color-accent);
+}
+.sections a:is(:hover, :focus-visible) {
+  background: var(--color-card-surface);
+}
+.selected:not(:has([id="appraisal-vehicle"])) :is(.sections, .change small),
+.selected:not(:has([id="appraisal-photos"])) [href="#appraisal-photos"] {
+  display: none;
+}
+@media (max-width: 60rem) {
+  .directory .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 50rem) {
   .selected {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .selected .side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .sections {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding-inline: 0;
+    margin-top: var(--space-4);
+  }
+  .sections a {
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) 0;
+    font-size: 0.8125rem;
+  }
+  .selected .heading {
+    margin-bottom: var(--space-2);
+  }
+  .selected .identity > div {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .selected .city {
+    margin: 0;
+  }
+  .selected .card {
+    gap: var(--space-3);
+  }
+  .selected .contacts {
+    margin-top: 0;
+  }
+  .change {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  .change button {
+    width: auto;
+    padding-inline: var(--space-4);
+  }
+  .change small {
+    margin: 0;
+    text-align: left;
+  }
+}
+@media (max-width: 40rem) {
+  .directory .grid,
+  .directory .grid:has(> :nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .heading {
+    margin-bottom: var(--space-6);
+    gap: var(--space-2);
+  }
+  .direct {
+    margin-top: calc(-1 * var(--space-2));
+  }
+  .card,
+  .selected .locations,
+  .company {
+    padding: 1.25rem;
+  }
+  .company {
+    margin-top: var(--space-8);
+    gap: var(--space-2);
+  }
+  .card {
+    gap: var(--space-3);
+  }
+  .intake {
+    padding: var(--space-6) var(--space-4);
+  }
+}
+@media (max-width: 24rem) {
+  .links {
+    gap: var(--space-2);
+  }
+}
+@media (max-height: 37rem) {
+  .selected .side {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
 }

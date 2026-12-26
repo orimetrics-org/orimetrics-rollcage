@@ -187,7 +187,7 @@ export const readLocations = async (args: PageRequest) => {
       signal: request.signal,
     });
     const { company, contact, dealerships } = profile;
-    const { items, limit, hasMore } = dealerships;
+    const { items, limit, hasMore, total } = dealerships;
     if (
       company.slug !== api.organizationSlug ||
       dealerships.offset !== offset ||
@@ -209,6 +209,7 @@ export const readLocations = async (args: PageRequest) => {
         contact: publicContact(contact),
         origin: api.appraisalOrigin ? origin : null,
         offset,
+        total,
         locations: items.map(({ slug, name, city, contact }) => ({
           slug,
           name,

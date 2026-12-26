@@ -1,11 +1,13 @@
 import React from "react";
 
 import type { PhotoPolicy, Selection } from "@features/intake/photos/selection";
-import { addPhotos } from "@features/intake/photos/selection";
+import { addPhotos, describePhoto } from "@features/intake/photos/selection";
 import { fieldDescription } from "@shared/ui/Field/description";
 
 import Button from "@shared/ui/Button/Button";
-import Field from "@shared/ui/Field/Field";
+import intake from "@features/intake/Intake.module.css";
+import Icon from "@shared/ui/Icon/Icon";
+import TextField from "@shared/ui/Field/TextField";
 import styles from "@features/intake/photos/Photos.module.css";
 
 interface PreviewProps {
@@ -28,8 +30,8 @@ const Preview: React.FC<PreviewProps> = ({ file }) => {
     <img
       alt=""
       ref={image}
-      width={64}
-      height={64}
+      width={96}
+      height={96}
       decoding="async"
       onError={(event) => {
         event.currentTarget.hidden = true;
@@ -47,6 +49,7 @@ interface PhotoPickerProps {
 const PhotoPicker: React.FC<PhotoPickerProps> = ({ policy, selection, onChange }) => {
   const id = React.useId();
   const input = React.useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = React.useState(false);
   const { items, error } = selection;
   const formats = policy.contentTypes
     .map((type) => type.replace("image/", "").toUpperCase())
@@ -54,9 +57,14 @@ const PhotoPicker: React.FC<PhotoPickerProps> = ({ policy, selection, onChange }
   const bytes = policy.maxUploadBytes.toLocaleString("en-US");
   const size =
     policy.maxUploadBytes >= 1_000_000
-      ? `${(policy.maxUploadBytes / 1_000_000).toFixed(1)} MB (${bytes} bytes)`
+      ? `${(policy.maxUploadBytes / 1_000_000).toLocaleString("en-US", { maximumFractionDigits: 6 })} MB`
       : `${bytes} bytes`;
-  const hint = `${formats}. Up to ${size} per photo. Choose only vehicle photos and avoid personal documents.`;
+  const hint = `${formats} · Up to ${size} per photo. Vehicle photos only, no personal documents.`;
+  const add = (files: File[]) => {
+    if (files.length) {
+      onChange(addPhotos(policy, items, files));
+    }
+  };
   const keep = (remaining = items) => {
     onChange({ items: remaining, error: "" });
     input.current?.focus();
@@ -64,7 +72,26 @@ const PhotoPicker: React.FC<PhotoPickerProps> = ({ policy, selection, onChange }
 
   return (
     <div className={styles.group}>
-      <Field id={id} label="Vehicle photos (optional)" hint={hint}>
+      <h3 className={intake.heading} id="appraisal-photos" tabIndex={-1}>
+        <Icon name="camera" size={24} />
+        <label htmlFor={id}>
+          Vehicle photos <span className={styles.optional}>(optional)</span>
+        </label>
+      </h3>
+      <p className={styles.note} id={id + "-hint"}>
+        {hint}
+      </p>
+      <div className={styles.drop} data-dragging={dragging}>
+        <Icon name="upload" size={24} />
+        <span>
+          <label htmlFor={id}>
+            <strong>{items.length ? "Add more photos" : "Choose photos"}</strong>
+          </label>
+          <span className={styles.dragHint} aria-hidden="true">
+            {" "}
+            or drop them here
+          </span>
+        </span>
         <input
           ref={input}
           id={id}
@@ -77,13 +104,26 @@ const PhotoPicker: React.FC<PhotoPickerProps> = ({ policy, selection, onChange }
           onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);
             event.currentTarget.value = "";
-            if (files.length) {
-              onChange(addPhotos(policy, items, files));
+            add(files);
+          }}
+          onDragOver={(event) => {
+            event.preventDefault();
+            if (event.dataTransfer.types.includes("Files")) {
+              event.dataTransfer.dropEffect = "copy";
+              setDragging(true);
+            }
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            if (!event.currentTarget.matches(":disabled")) {
+              add(Array.from(event.dataTransfer.files));
             }
           }}
         />
-      </Field>
-      <output id={id + "-count"}>
+      </div>
+      <output className={styles.count} id={id + "-count"}>
         {items.length} of {policy.maxPhotos} photos selected
       </output>
       {error && (
@@ -96,23 +136,41 @@ const PhotoPicker: React.FC<PhotoPickerProps> = ({ policy, selection, onChange }
       )}
       {items.length > 0 && (
         <ol className={styles.group}>
-          {items.map(({ file }, index) => (
+          {items.map(({ file, description }, index) => (
             <li className={styles.row} key={index}>
-              <Preview file={file} />
-              <span>{file.name}</span>
+              <div className={styles.thumbnail}>
+                <Icon name="camera" />
+                <Preview file={file} />
+              </div>
+              <strong>{file.name}</strong>
               <button
                 type="button"
                 aria-label={`Remove photo ${index + 1}, ${file.name}`}
                 onClick={() => keep(items.filter((_, i) => i !== index))}
               >
-                Remove
+                <Icon name="close" size={17} /> Remove
               </button>
+              <div className={styles.description}>
+                <TextField
+                  label={`Photo ${index + 1} description (optional)`}
+                  maxLength={500}
+                  value={description ?? ""}
+                  onChange={(value) =>
+                    onChange({
+                      ...selection,
+                      items: items.map((photo, i) =>
+                        i === index ? describePhoto(photo, value) : photo,
+                      ),
+                    })
+                  }
+                />
+              </div>
             </li>
           ))}
         </ol>
       )}
       {items.length > 0 && (
-        <p>
+        <p className={styles.note}>
           Keep this page open after sending. Leaving or reloading ends photo uploads and recovery.
         </p>
       )}
