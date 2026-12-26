@@ -1,22 +1,28 @@
 # Website assets
 
-The photographs are AI-generated illustrations created with the built-in image-generation tool on
-2026-12-11. They depict generic vehicles, not actual stock, and were not copied from Autaris Motors.
+The built-in image generation tool created the coastal hero on 2026-12-26 and the showroom
+photographs on 2026-12-11. These illustrations depict generic vehicles. They do not represent
+dealer inventory.
 Replace the hero with an owned or licensed brand photograph before customer launch. Local sample
 listing content is excluded from production; the static image files remain public assets.
 
-| Saved asset                                                     | Dimensions  | Usage                                     |
-| --------------------------------------------------------------- | ----------- | ----------------------------------------- |
-| [hero-suv.webp](../public/images/hero-suv.webp)                 | 1536 × 1024 | Decorative home hero and local sample SUV |
-| [sample-hatchback.webp](../public/images/sample-hatchback.webp) | 768 × 512   | Local sample hatchback                    |
-| [sample-sedan.webp](../public/images/sample-sedan.webp)         | 768 × 512   | Local sample sedan                        |
+| Saved asset                                                     | Dimensions  | Usage                          |
+| --------------------------------------------------------------- | ----------- | ------------------------------ |
+| [hero-coast.webp](../public/images/hero-coast.webp)             | 1774 × 887  | Homepage and showroom hero     |
+| [hero-suv.webp](../public/images/hero-suv.webp)                 | 1536 × 1024 | Local sample SUV and crossover |
+| [sample-hatchback.webp](../public/images/sample-hatchback.webp) | 768 × 512   | Local sample hatchback         |
+| [sample-sedan.webp](../public/images/sample-sedan.webp)         | 768 × 512   | Local sample sedan             |
 
-The tool returned PNGs. FFmpeg converted them to WebP (quality 82 for the hero, 80 for cards).
+The tool returned PNGs. FFmpeg converted them to WebP (quality 90 for the hero, 82 for the SUV, 80 for the other cards).
 No reference imagery or fallback API/CLI was used.
 
 ## Exact generation prompts
 
-### Hero
+### Coastal hero
+
+[Exact generation prompt and timestamp](../public/images/hero-coast.webp.json)
+
+### Showroom SUV
 
 Create a photorealistic editorial automotive photograph to be used as a neutral dealership website hero asset, not a website mockup. Wide landscape 1536 by 1024 composition. A single elegant silver-gray contemporary midsize SUV with no visible brand badges or logos, shown in front three-quarter view, parked facing slightly left on a pale warm-gray concrete courtyard. Quiet modern architecture with pale limestone planes and a deep recessed doorway behind, a single soft olive tree shadow across the background, overcast daylight with carefully controlled natural reflections. Vehicle occupies the lower middle and right two-thirds of the image, enough breathing room above and beside it for responsive cropping, all wheels entirely visible. Premium real automotive photography, restrained neutral palette, crisp detail and realistic proportions, no people, no signage, no text, no watermark, no racing graphics, no invented dealership branding. This is decorative concept imagery, not an actual inventory vehicle.
 

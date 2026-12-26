@@ -8,6 +8,21 @@
   background: var(--color-inverse);
   color: var(--color-on-inverse);
 }
+.header[data-hero="true"] {
+  background: var(--color-hero-shade);
+  border-bottom-color: color-mix(in srgb, var(--color-on-inverse) 15%, transparent);
+}
+.searchLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  text-decoration: none;
+  font-weight: 600;
+}
+.searchLink:hover {
+  color: var(--color-highlight);
+}
 .headerInner {
   width: min(100% - var(--page-gutter) * 2, var(--content-width));
   margin-inline: auto;

@@ -55,8 +55,10 @@ fixtures, filters, and sample details. It is excluded from the production router
 App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
 Home and the showroom use the full-width shell variant; other routes retain their contained layout.
-Home owns the photographic/search hero, quick-search strip, and selling section.
-Its collection, quickSearches, and moreCollections props are deliberate composition slots. Public
+Home composes Hero, the inventory sections, and the selling section. The component and CSS in
+`features/home/Hero/` own the photograph, headline, actions, search form, and quick searches.
+The desktop header links to the field by its stable `home-search` ID on pages with a hero.
+Home’s collection, quickSearches, and moreCollections props are deliberate composition slots. Public
 search uses GET `/vehicles?q=...`; its unavailable response remains HTTP 503. The showroom searches
 locally with URL-based query/category/brand state and a separate new-vehicle collection. Detail URLs retain
 query/category/brand filters. Return navigation restores card focus and visibility, or the collection

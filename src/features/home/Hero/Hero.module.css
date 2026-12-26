@@ -1,0 +1,314 @@
+.hero {
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+.heroInner,
+.finder {
+  width: min(100% - var(--page-gutter) * 2, var(--content-width));
+  margin-inline: auto;
+}
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-hero-shade);
+}
+.heroInner {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: clamp(24rem, 40vw, 45rem);
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: clamp(3rem, 5vw, 6rem);
+}
+.heroImage {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 100%;
+  max-height: 46vw;
+  width: 91%;
+  object-fit: cover;
+  object-position: right 52%;
+  /* Fade the edges into the brand backdrop, including when longer copy adds height. */
+  mask-image:
+    linear-gradient(90deg, transparent, black 43%),
+    linear-gradient(transparent, black 16%, black 88%, transparent);
+  mask-composite: intersect;
+}
+.scene::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--color-inverse), transparent 22%),
+    linear-gradient(
+      90deg,
+      var(--color-hero-shade) 6%,
+      color-mix(in srgb, var(--color-hero-shade) 90%, transparent) 32%,
+      color-mix(in srgb, var(--color-hero-shade) 64%, transparent) 45%,
+      transparent 56%
+    );
+}
+.headline,
+.actions {
+  max-width: 44%;
+}
+.hero h1 {
+  white-space: pre-line;
+  font-size: clamp(3rem, 6vw, 5.625rem);
+  line-height: 1.06;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  word-spacing: 0.055em;
+  color: var(--color-highlight);
+}
+.hero h1::first-line {
+  font-weight: 650;
+  color: var(--color-on-inverse);
+}
+.introduction {
+  margin-top: var(--space-6);
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  color: var(--color-on-inverse);
+  text-wrap: pretty;
+}
+.actions,
+.heroLink,
+.textLink {
+  display: flex;
+  align-items: center;
+}
+.actions {
+  margin-top: clamp(var(--space-8), 2.8vw, var(--space-12));
+  gap: var(--space-4) var(--space-8);
+  flex-wrap: wrap;
+}
+.heroLink,
+.textLink {
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.heroLink {
+  min-height: 3.375rem;
+  padding: var(--space-3) var(--space-6);
+  gap: var(--space-6);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  border-radius: var(--radius-control);
+  transition: background-color var(--motion-duration) var(--ease-out);
+}
+.heroLink:hover {
+  background: var(--color-highlight-hover);
+}
+.textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+.heroLink svg,
+.textLink svg {
+  transition: transform var(--motion-duration) var(--ease-out);
+}
+.heroLink:hover svg,
+.textLink:hover svg {
+  transform: translateX(0.2rem);
+}
+.hero :focus-visible {
+  outline-color: var(--color-on-inverse);
+}
+.finder {
+  --finder-height: 3.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-12);
+  padding-block: var(--space-6) var(--space-8);
+  border-top: 1px solid var(--color-inverse-border);
+}
+.searchLabel {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+.searchLabel,
+.quickLabel {
+  margin-bottom: var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.quickLabel {
+  display: block;
+}
+.availability {
+  font-weight: 400;
+  color: var(--color-inverse-muted);
+  font-size: 0.8125rem;
+}
+.searchControl {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-4) var(--space-2);
+  background: var(--color-background);
+  color: var(--color-muted);
+  border-radius: calc(var(--radius-control) + var(--space-1));
+}
+.searchControl > svg {
+  flex-shrink: 0;
+}
+.searchControl input {
+  min-width: 0;
+  width: 100%;
+  min-height: var(--finder-height);
+  scroll-margin-block: var(--space-24);
+  padding: 0;
+  border: 0;
+  color: var(--color-text);
+  background: transparent;
+}
+.searchControl input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+.searchControl button {
+  min-height: var(--control-height);
+  padding-inline: var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--ease-out);
+}
+.searchControl button:hover {
+  background: var(--color-accent-hover);
+}
+.searchControl:focus-within {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 4px;
+}
+.searchControl input:focus-visible {
+  outline: none;
+}
+.searchControl button:focus-visible {
+  outline-color: var(--color-focus);
+  outline-offset: 2px;
+}
+.quickLinks {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--space-2);
+}
+.shortcuts :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--finder-height);
+  padding: var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-inverse-muted) 40%, var(--color-inverse-border));
+  border-radius: calc(var(--radius-control) + var(--space-1));
+  color: var(--color-on-inverse);
+  background: color-mix(in srgb, var(--color-on-inverse) 5%, transparent);
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--motion-duration) var(--ease-out);
+}
+.shortcuts :is(a, button):where(:hover) {
+  background: var(--color-inverse-border);
+}
+@media (max-width: 64rem) {
+  .finder {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .shortcuts {
+    --finder-height: 2.75rem;
+  }
+  .actions {
+    gap: var(--space-4);
+  }
+  .heroLink {
+    gap: var(--space-3);
+    padding-inline: var(--space-4);
+  }
+  .heroLink,
+  .textLink {
+    font-size: 0.875rem;
+  }
+}
+@media (min-width: 47rem) and (max-width: 56rem) {
+  .heroImage {
+    width: 85%;
+    max-height: 42vw;
+  }
+}
+@media (max-width: 47rem) {
+  .heroInner {
+    justify-items: center;
+    padding-block: var(--space-8) var(--space-6);
+    min-height: 0;
+  }
+  .headline,
+  .actions {
+    max-width: 100%;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 13.2vw, 4.25rem);
+  }
+  .introduction {
+    margin-top: var(--space-4);
+    text-wrap: balance;
+  }
+  .heroImage {
+    position: static;
+    transform: none;
+    width: 100vw;
+    max-width: none;
+    height: min(71vw, 29rem);
+    max-height: none;
+    mask-image: linear-gradient(transparent, black 30%, black 78%, transparent);
+  }
+  .scene::after {
+    background: linear-gradient(0deg, var(--color-inverse), transparent 18%);
+  }
+  .actions {
+    margin-top: 0;
+    justify-content: center;
+  }
+  .finder {
+    padding-block: var(--space-6) var(--space-8);
+  }
+  .searchControl {
+    gap: var(--space-2);
+    padding-inline-start: var(--space-3);
+  }
+  .searchControl button {
+    padding-inline: var(--space-3);
+  }
+  .shortcuts :is(a, button) {
+    font-size: 0.8125rem;
+    padding-inline: var(--space-1);
+  }
+}
+@media (max-width: 22rem) {
+  .actions,
+  .heroLink,
+  .actions .textLink {
+    gap: var(--space-2);
+  }
+  .heroLink {
+    padding-inline: var(--space-3);
+  }
+}

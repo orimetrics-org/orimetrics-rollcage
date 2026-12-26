@@ -43,6 +43,48 @@ test("hydrates without errors or horizontal overflow", async ({ page }, testInfo
   await page.screenshot({ path: testInfo.outputPath("home.png"), fullPage: true });
 });
 
+test("the hero keeps the vehicle and search actions reachable", async ({ page }) => {
+  await page.goto("/?q=Coupe");
+  const hero = page.getByRole("region", { name: SITE.home.title.replace(/\s+/g, " ").trim() });
+  const image = hero.locator("img");
+  await expect(image).toHaveAttribute("src", SITE.home.heroImage);
+  await expect(image).toHaveAttribute("alt", SITE.home.heroImageAlt);
+  await expect
+    .poll(() =>
+      image.evaluate((element) => element instanceof HTMLImageElement && element.naturalWidth > 0),
+    )
+    .toBe(true);
+
+  await expect(hero.getByRole("link", { name: "Explore vehicles" })).toHaveAttribute(
+    "href",
+    "/vehicles",
+  );
+  await expect(hero.getByRole("link", { name: "Sell your car" })).toHaveAttribute("href", "/sell");
+
+  const search = hero.getByRole("searchbox");
+  const header = page.getByRole("banner");
+  if (await header.getByRole("navigation").isVisible()) {
+    const jump = header.getByRole("link", { name: "Search vehicles" });
+    await jump.focus();
+    await page.keyboard.press("Enter");
+    await expect(search).toBeFocused();
+    await expect(page).toHaveURL("/?q=Coupe#home-search");
+  }
+  if (await page.evaluate(() => window.matchMedia("(max-width: 47rem)").matches)) {
+    // The photo sits between the text and the actions on phones.
+    const heading = await hero.getByRole("heading", { level: 1 }).boundingBox();
+    const photo = await image.boundingBox();
+    const action = await hero.getByRole("link", { name: "Explore vehicles" }).boundingBox();
+    if (!heading || !photo || !action) {
+      throw new Error("Missing mobile hero content.");
+    }
+    expect(photo.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+    expect(photo.y + photo.height).toBeLessThanOrEqual(action.y);
+    expect(photo.x).toBeCloseTo(0, 0);
+  }
+  await expect(search).toHaveValue("Coupe");
+});
+
 test("development previews are absent from the production router", async ({ request }) => {
   for (const path of ["/dev/components", "/dev/states", "/dev/error", "/dev/showroom"]) {
     const response = await request.get(path);

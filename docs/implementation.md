@@ -314,6 +314,19 @@ The browser suite checks showroom navigation, the absence of branding instructio
 and three cards per row at phone, tablet, and desktop widths. Client copy and real inventory still
 depend on site configuration and a verified organization.
 
+## Photographic hero and vehicle search
+
+The homepage and showroom share a responsive Hero component. The desktop layout places the
+vehicle beside the headline and the phone layout gives the photograph its own row. Search
+and quick searches share the dark surface. The desktop header links directly to the field.
+The [customization guide](customization.md#replace-the-hero) covers the image and copy settings.
+
+Formatting, lint, strict types, production build, eight server checks, and 156 Chromium tests
+passed. Checked the layout from 320px to 2560px, including a longer title. Reviewed desktop
+and mobile renders of the homepage and showroom. New checks cover image loading, mobile
+positioning, action destinations, and keyboard focus from the desktop search link.
+Replace the illustrative image and verify the crop and contrast for each dealership.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

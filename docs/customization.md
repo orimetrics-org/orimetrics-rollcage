@@ -21,7 +21,7 @@ Connected search titles use the published organization and vehicle names. See [l
 Keep the existing object structure and edit the quoted text.
 Use plain text, not HTML. Type checking catches missing fields, but cannot verify business claims.
 
-`home.availability` appears directly below the search label and is also announced as the input's
+`home.availability` appears beside the search label or below it on narrow screens and is also announced as the input's
 accessible description. Keep it explicit that search is unavailable until real inventory is connected.
 The showroom and connected homepage omit this notice.
 
@@ -32,7 +32,21 @@ inventory, reservations, appraisals, or submissions.
 
 Set `logoSrc` to a file in `public/` (for example `/images/your-logo.svg`); `footerLogoSrc` can use
 a version made for the dark footer. Both navigation and footer now use dark surfaces. A missing logo falls back to the business name and initials.
-Set `home.heroImage` and `home.heroImageAlt` to your own landscape photograph and description.
+
+## Replace the hero
+
+In `src/app/config/site.ts`, set `home.heroImage` to your photograph and `home.heroImageAlt`
+to a short description. A wide 2:1 composition works well. Keep the vehicle in the right half,
+with space above the roof and below the wheels. The desktop headline occupies the left side.
+On phones, the image crops from the right and sits between the headline and the actions.
+Check both layouts after each photo change.
+
+Use a short headline in `home.title`. Insert `\n` for a deliberate line break. The first line
+uses the heavier weight and subsequent lines use the highlight color. Keep `home.description`
+to a single sentence. The `--color-hero-shade` variable in `src/theme/brand.css` controls the
+backdrop and derives from the brand’s dark surface. Check that both headline colors remain
+legible against the photo.
+
 The supplied photograph is illustrative and does not represent inventory. Keep your actual
 business information accurate. Website configuration is public: never add passwords or private keys.
 

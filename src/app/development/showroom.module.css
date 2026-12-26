@@ -11,8 +11,8 @@
   padding: 0;
   margin: 0;
   min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
   gap: var(--space-2);
 }
 
@@ -25,19 +25,17 @@
   white-space: nowrap;
 }
 .categories button {
-  padding: 0.6rem 1rem;
-  min-height: 2.75rem;
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 0.8125rem;
   cursor: pointer;
 }
+@media (max-width: 23rem) {
+  .categories {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 .categories button[aria-pressed="true"] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border-color: var(--color-accent);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  border-color: var(--color-highlight);
 }
 .search {
   width: 17rem;

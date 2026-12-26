@@ -16,12 +16,11 @@ export const SITE: SiteConfiguration = {
   logoSrc: null,
   footerLogoSrc: null,
   home: {
-    title: "Your next car.\nStarts here.",
-    description:
-      "From the everyday commute to the road less travelled. Find a vehicle for wherever life takes you.",
-    availability: "Vehicle search is not available yet. Our online collection is coming soon.",
-    heroImage: "/images/hero-suv.webp",
-    heroImageAlt: "Illustrative silver SUV in a quiet architectural courtyard",
+    title: "Your next car\nstarts here.",
+    description: "For the daily drive and the long way home.",
+    availability: "Vehicle search is coming soon.",
+    heroImage: "/images/hero-coast.webp",
+    heroImageAlt: "Silver coupe on a coastal road at dusk",
     collectionTitle: "Explore the collection",
     collectionDescription: "Find the details that matter to your next drive.",
     sellTitle: "Ready for your next move?",

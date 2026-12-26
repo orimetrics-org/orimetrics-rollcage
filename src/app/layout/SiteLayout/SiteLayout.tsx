@@ -18,6 +18,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const isShowroom = import.meta.env.DEV && location.pathname === "/dev/showroom";
   const homeHref = isShowroom ? "/dev/showroom" : "/";
   const collectionParams = new URLSearchParams(location.search);
+  const hasHero = location.pathname === "/" || (isShowroom && !collectionParams.has("vehicle"));
   collectionParams.delete("vehicle");
   const previewCollection = "/dev/showroom" + (collectionParams.size ? "?" + collectionParams : "");
   const vehiclesHref = isShowroom ? previewCollection + "#collection" : "/vehicles";
@@ -57,7 +58,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       <a className={styles.skipLink} href="#main-content">
         Skip to content
       </a>
-      <header className={styles.header}>
+      <header className={styles.header} data-hero={hasHero}>
         <div className={styles.headerInner}>
           <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
             <Brand name={siteName} logoSrc={SITE.logoSrc} />
@@ -102,9 +103,15 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
             )}
           </nav>
           <div className={styles.headerAction}>
-            <ButtonLink to={vehiclesHref}>
-              Explore vehicles <Icon name="arrow" size={18} />
-            </ButtonLink>
+            {hasHero ? (
+              <a className={styles.searchLink} href="#home-search">
+                <Icon name="search" size={18} /> Search vehicles
+              </a>
+            ) : (
+              <ButtonLink to={vehiclesHref}>
+                Explore vehicles <Icon name="arrow" size={18} />
+              </ButtonLink>
+            )}
           </div>
         </div>
       </header>

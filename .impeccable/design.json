@@ -330,11 +330,11 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Bold uppercase photographic-hero headline with explicit line breaks and balanced wrapping."
+        "purpose": "Hero headline with a semibold first line in on-inverse and regular continuation lines in highlight."
       },
       "display-mobile": {
         "displayName": "Display mobile",
-        "purpose": "Hero headline at a maximum viewport width of 38rem."
+        "purpose": "Centered hero headline at 47rem and below."
       },
       "headline": {
         "displayName": "Headline",
@@ -366,7 +366,7 @@
       },
       "introduction": {
         "displayName": "Introduction",
-        "purpose": "Hero introduction over photography, constrained to 47ch."
+        "purpose": "Fluid hero introduction beneath the headline."
       },
       "description": {
         "displayName": "Description",
@@ -394,7 +394,7 @@
       },
       "compact-label": {
         "displayName": "Compact label",
-        "purpose": "Local category controls."
+        "purpose": "Availability notice and mobile quick searches."
       },
       "badge": {
         "displayName": "Badge",
@@ -412,10 +412,6 @@
         "displayName": "Brand",
         "purpose": "Configured dealership name."
       },
-      "introduction-mobile": {
-        "displayName": "Introduction mobile",
-        "purpose": "Smaller hero introduction at a maximum viewport width of 38rem."
-      },
       "title-brand-browse": {
         "displayName": "Fictional-brand browsing title",
         "purpose": "Fluid bold links in the local showroom’s divided fictional-brand row."
@@ -426,18 +422,26 @@
       {
         "name": "--motion-duration",
         "value": "180ms",
-        "purpose": "Button background transitions; vehicle-image transitions use twice this value. Reduced-motion preference overrides it to 0ms."
+        "purpose": "Button backgrounds and action arrows use the base duration. Vehicle-card images take twice as long. Reduced motion sets the duration to zero."
       },
       {
         "name": "--ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Shared easing for buttons and vehicle images."
+        "purpose": "Shared easing for buttons, action arrows, and vehicle-card images."
       }
     ],
     "breakpoints": [
       {
+        "name": "showroom-two-column-filter-max",
+        "value": "23rem"
+      },
+      {
         "name": "narrow-layout-max",
         "value": "38rem"
+      },
+      {
+        "name": "stacked-hero-max",
+        "value": "47rem"
       },
       {
         "name": "component-preview-single-column-max",
@@ -446,6 +450,10 @@
       {
         "name": "mobile-navigation-and-stacked-layout-max",
         "value": "56rem"
+      },
+      {
+        "name": "stacked-quick-searches-max",
+        "value": "64rem"
       }
     ]
   },
@@ -486,9 +494,9 @@
       "name": "Hero search",
       "kind": "input",
       "refersTo": "hero-search-field",
-      "description": "Visible label and native GET search on an inverse hero region. Public search reaches unavailable inventory; the local showroom uses its own URL-backed samples.",
-      "html": "<div class=\"ds-search-region\"><search aria-label=\"Vehicle search\"><form class=\"ds-hero-search\" method=\"get\" action=\"/vehicles\"><label for=\"ds-home-search\">What are you looking for?</label><p id=\"ds-search-availability\" class=\"ds-availability\">Vehicle search is not available yet. Our online collection is coming soon.</p><div class=\"ds-search-control\"><input id=\"ds-home-search\" name=\"q\" type=\"search\" placeholder=\"Search by make or model\" maxlength=\"120\" aria-describedby=\"ds-search-availability\" /><button type=\"submit\" aria-label=\"Search vehicles\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" /><path d=\"m16 16 5 5\" /></svg><span>Search</span></button></div></form></search></div>",
-      "css": ".ds-search-region { padding: var(--space-6); background: var(--color-inverse); color: var(--color-on-inverse); font-family: var(--font-body); line-height: 1.6; } .ds-hero-search label { display: block; margin-bottom: var(--space-2); font-size: 0.875rem; font-weight: 600; } .ds-search-control { display: flex; gap: var(--space-2); } .ds-search-control input { min-width: 0; width: 100%; min-height: 3.5rem; padding: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); background: var(--color-background); color: var(--color-text); font: inherit; caret-color: var(--color-accent); } .ds-search-control input::placeholder { color: var(--color-muted); opacity: 1; } .ds-search-control button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: var(--space-6); border: 1px solid transparent; border-radius: var(--radius-control); background: var(--color-highlight); color: var(--color-on-highlight); font: inherit; font-weight: 750; cursor: pointer; transition: background-color var(--motion-duration) var(--ease-out); } .ds-search-control button:hover { background: var(--color-highlight-hover); } .ds-search-control :focus-visible { outline: 2px solid var(--color-on-inverse); outline-offset: 4px; } .ds-availability { margin: 0 0 var(--space-4); color: var(--color-on-inverse); font-size: 0.875rem; } @media (max-width: 38rem) { .ds-search-control button { padding-inline: var(--space-4); } .ds-search-control button span { display: none; } }"
+      "description": "Labelled native GET form with a search icon, an inset submit button, and an availability notice only when inventory is unconfigured.",
+      "html": "<div class=\"ds-search-region\"><search aria-label=\"Vehicle search\"><form method=\"get\" action=\"/vehicles\"><div class=\"ds-search-label\"><label for=\"ds-home-search\">What are you looking for?</label><p id=\"ds-search-availability\" class=\"ds-availability\">Vehicle search is coming soon.</p></div><div class=\"ds-search-control\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" /><path d=\"m16 16 5 5\" /></svg><input id=\"ds-home-search\" name=\"q\" type=\"search\" placeholder=\"Make or model\" maxlength=\"120\" aria-describedby=\"ds-search-availability\" /><button type=\"submit\" aria-label=\"Search vehicles\">Search</button></div></form></search></div>",
+      "css": ".ds-search-region { --finder-height: 3.75rem; padding: var(--space-6); background: var(--color-inverse); color: var(--color-on-inverse); font-family: var(--font-body); line-height: 1.6; } .ds-search-control input, .ds-search-control button { font: inherit; } .ds-availability { margin: 0; } .ds-search-control button:focus-visible { outline: 2px solid var(--color-focus); } .ds-search-label { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); } .ds-search-label { margin-bottom: var(--space-3); font-size: 0.875rem; font-weight: 600; } .ds-availability { font-weight: 400; color: var(--color-inverse-muted); font-size: 0.8125rem; } .ds-search-control { display: flex; align-items: center; gap: var(--space-3); padding-inline: var(--space-4) var(--space-2); background: var(--color-background); color: var(--color-muted); border-radius: calc(var(--radius-control) + var(--space-1)); } .ds-search-control > svg { flex-shrink: 0; } .ds-search-control input { min-width: 0; width: 100%; min-height: var(--finder-height); scroll-margin-block: var(--space-24); padding: 0; border: 0; color: var(--color-text); background: transparent; } .ds-search-control input::placeholder { color: var(--color-muted); opacity: 1; } .ds-search-control button { min-height: var(--control-height); padding-inline: var(--space-6); border: 1px solid transparent; border-radius: var(--radius-control); background: var(--color-accent); color: var(--color-on-accent); font-weight: 650; cursor: pointer; transition: background-color var(--motion-duration) var(--ease-out); } .ds-search-control button:hover { background: var(--color-accent-hover); } .ds-search-control:focus-within { outline: 2px solid var(--color-highlight); outline-offset: 4px; } .ds-search-control input:focus-visible { outline: none; } .ds-search-control button:focus-visible { outline-color: var(--color-focus); outline-offset: 2px; } @media (max-width: 47rem) { .ds-search-control { gap: var(--space-2); padding-inline-start: var(--space-3); } .ds-search-control button { padding-inline: var(--space-3); } }"
     },
     {
       "name": "Checkbox",
@@ -526,9 +534,9 @@
       "name": "Category chip",
       "kind": "chip",
       "refersTo": "filter-chip",
-      "description": "Local showroom category button with shared control corners and a labelled fieldset. Selection is exposed through aria-pressed and uses the brand accent.",
-      "html": "<fieldset class=\"ds-categories\"><legend class=\"ds-visually-hidden\">Sample vehicle category</legend><button type=\"button\" aria-pressed=\"true\">All vehicles</button><button type=\"button\" aria-pressed=\"false\">SUV</button></fieldset>",
-      "css": ".ds-categories { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); font-family: var(--font-body); line-height: 1.6; } .ds-categories button { padding: 0.6rem 1rem; min-height: 2.75rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-control); background: transparent; color: var(--color-muted); font: inherit; font-size: 0.8125rem; cursor: pointer; } .ds-categories button[aria-pressed=\"true\"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); } .ds-categories button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; } .ds-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }"
+      "description": "Showroom category buttons occupy the quick search area. The active category uses the highlight colors and aria-pressed.",
+      "html": "<fieldset class=\"ds-categories\"><legend class=\"ds-visually-hidden\">Vehicle category</legend><button type=\"button\" aria-pressed=\"true\">All vehicles</button><button type=\"button\" aria-pressed=\"false\">SUV</button><button type=\"button\" aria-pressed=\"false\">Hatchback</button><button type=\"button\" aria-pressed=\"false\">Sedan</button></fieldset>",
+      "css": ".ds-categories { border: 0; padding: var(--space-4); background: var(--color-inverse); font-family: var(--font-body); line-height: 1.6; margin: 0; min-width: 0; display: grid; grid-template-columns: repeat(4, auto); gap: var(--space-2); } .ds-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ds-categories button { font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 3.75rem; padding: var(--space-2); border: 1px solid color-mix(in srgb, var(--color-inverse-muted) 40%, var(--color-inverse-border)); border-radius: calc(var(--radius-control) + var(--space-1)); color: var(--color-on-inverse); background: color-mix(in srgb, var(--color-on-inverse) 5%, transparent); text-align: center; font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: background-color var(--motion-duration) var(--ease-out); } .ds-categories button:where(:hover) { background: var(--color-inverse-border); } .ds-categories button[aria-pressed=\"true\"] { background: var(--color-highlight); color: var(--color-on-highlight); border-color: var(--color-highlight); } .ds-categories button:focus-visible { outline: 2px solid var(--color-on-inverse); outline-offset: 4px; } @media (max-width: 64rem) { .ds-categories button { min-height: 2.75rem; } } @media (max-width: 47rem) { .ds-categories button { font-size: 0.8125rem; padding-inline: var(--space-1); } } @media (max-width: 23rem) { .ds-categories { grid-template-columns: repeat(2, 1fr); } }"
     },
     {
       "name": "Vehicle card",
@@ -541,11 +549,11 @@
   ],
   "narrative": {
     "northStar": "Brand neutral, lightweight, and easy to customize",
-    "overview": "The template gives a dealership an Autaris-inspired, image-led starting point. A full-width\nphotographic hero, bold uppercase Manrope, a dark header, and clear search controls establish\nthe browsing hierarchy. Warm white content regions use a compact section rhythm, fine rules,\nand familiar controls. Midnight Blue is the starting palette for each client.\n\nKeep brand values in `src/theme/brand.css`, component rules in their colocated CSS\nModules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.\nThe public home explains that the collection and appraisal service are coming soon. Its native\nGET search and quick links lead to the honest unavailable routes. Sample vehicles, prices,\nworking filters, used and new collections, fictional brands, and details belong only in the\nlabelled local showroom.",
+    "overview": "The template gives a dealership an Autaris-inspired, image-led starting point. A full-width\nphotographic hero, two weights of Manrope, a dark header, and clear search controls establish\nthe browsing hierarchy. Warm white content regions use a compact section rhythm, fine rules,\nand familiar controls. Midnight Blue is the starting palette for each client.\n\nKeep brand values in `src/theme/brand.css`, component rules in their colocated CSS\nModules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.\nThe public home uses published listings when connected. Without an organization, a short\nnotice explains that search is unavailable. Sample vehicles, prices, and fictional brands\nbelong only in the local showroom.",
     "keyCharacteristics": [
       "Warm white and navy surfaces, with highlight actions on dark regions and independent feedback colors.",
-      "Self-hosted Manrope, a bold uppercase hero, fluid headings, and compact supporting information.",
-      "A full-width photograph, a quick-search strip, inventory, and a short selling section.",
+      "Self-hosted Manrope, a two-tone headline, fluid headings, and compact supporting information.",
+      "A full-width photograph, a search field alongside quick searches, inventory, and a short selling section.",
       "Native GET search, a collapsible mobile navigation, visible focus, and honest status feedback."
     ],
     "rules": [
@@ -556,7 +564,7 @@
       },
       {
         "name": "The Visible Focus Rule",
-        "body": "Interactive elements retain the shared (2px) focus outline with a\n(4px) offset; preserve the skip link and route-change focus behavior.",
+        "body": "Keep a visible 2px outline, the skip link, and route-change focus.\nThe hero field outlines its container on focus. The inset Search button adds its own\ncontrasting ring when it has keyboard focus.",
         "section": "components"
       },
       {

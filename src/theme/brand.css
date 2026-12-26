@@ -23,6 +23,7 @@
   --color-control-border: #858585;
   --color-focus: var(--color-accent);
   --color-inverse: #142138;
+  --color-hero-shade: color-mix(in srgb, var(--color-inverse) 58%, black);
   --color-on-inverse: #f8faf6;
   --color-inverse-muted: #c4cede;
   --color-inverse-border: #495770;
