@@ -12,10 +12,28 @@ response's `total`, `facets.brand` and `facets.vehicleType` for inventory-wide c
 a second inventory request nor a full catalog download is needed.
 
 Each facet link displays the public label and encodes the option value in `/vehicles`.
-Rollcage accepts one `brand` and one `vehicleType` together with `q`, `condition` and `offset`.
-The server translates `q` into `search` and validates the supported fields with the SDK.
-Keep selections in the URL when a search removes them from the response facets. The clear
-action for each selection must remain available even when no listings match.
+
+## Inventory filters and sorting
+
+A single `vehicles.list` call supplies the current page, total, option counts and numeric
+ranges. The server maps `q` to `search`, omits blank search and range inputs, and passes
+only inventory parameters to `parseVehicleFilters`. Invalid combinations return HTTP 400
+before the listing request. Filtering and sorting apply to the entire published collection.
+
+| Storefront parameters                                                             | Behavior                                                                                                        |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `q`                                                                               | Search title, brand and model                                                                                   |
+| `condition`, `availability`                                                       | New or used, available or reserved                                                                              |
+| `brand`, `model`, `vehicleType`, `fuelType`, `transmission`, `city`, `dealership` | Repeat option values for alternatives in one group. Different groups narrow the results together.               |
+| `priceMin`, `priceMax`                                                            | Inclusive USD decimal strings                                                                                   |
+| `yearMin`, `yearMax`                                                              | Inclusive model years                                                                                           |
+| `mileageMinKm`, `mileageMaxKm`                                                    | Inclusive distances in kilometres, including zero. The API normalizes odometer readings for filtering.          |
+| `sort`                                                                            | `newest` (publication order), `price_asc`, `price_desc`, `year_asc`, `year_desc`, `mileage_asc`, `mileage_desc` |
+| `limit`, `offset`                                                                 | 12 per page by default. Changing the selection, search, sort or page size restarts at the first result.         |
+
+Use facet values in URLs and display their labels. Counts and ranges come from the response
+and can change with the other filters. Keep selected values removable even if they disappear
+from the next response. Range hints describe the available vehicles and allow wider searches.
 
 ## Before enabling visitor submissions
 

@@ -34,17 +34,151 @@ const contact = {
   whatsappNumber: null,
   whatsappMessage: null,
 };
+const branchCity = (name) => (name === "South" ? "Cuenca" : "Quito");
 const branches = ["North", "Central", "West", "East", "Valley", "Market", "South"].map((name) => ({
   slug: name.toLowerCase(),
   name,
-  city: "Quito",
+  city: branchCity(name),
   path: "/d/" + name.toLowerCase(),
   branding,
   contact: { ...contact, publicPhone: null, publicEmail: name.toLowerCase() + "@example.com" },
 }));
-const range = { min: null, max: null };
-const brand = { value: "r&d motors", label: "R&D Motors" };
-const vehicleType = { value: "coupé", label: "Coupé" };
+
+// Four distinct listings for ?q=catalog, ordered by publication date.
+const listed = (title, name, askingPriceUsd, vehicleType, year, mileageKm, overrides = {}) => {
+  const [brand, model] = title.split(" ");
+  const slug = model.toLowerCase();
+  const path = "/vehicles/" + slug;
+  const { availability = "available", ...specs } = overrides;
+  return {
+    ...vehicle,
+    title,
+    slug,
+    path,
+    availability,
+    askingPriceUsd,
+    dealership: { ...vehicle.dealership, slug: name.toLowerCase(), name, city: branchCity(name) },
+    specifications: {
+      brand,
+      model,
+      year,
+      mileageKm,
+      vehicleType,
+      transmission: "Automatic",
+      fuelType: "Gasoline",
+      condition: "used",
+      ...specs,
+    },
+    photos: [{ slug: "front", isCover: true, altText: title, path: path + "/photos/front" }],
+  };
+};
+const catalog = [
+  listed("Northline Summit", "North", "28500.00", "SUV", 2024, 24000),
+  listed("Daybreak City", "Central", "18900.50", "Hatchback", 2023, 32000, {
+    transmission: "Manual",
+    availability: "reserved",
+  }),
+  listed("Crest Touring", "South", "24800.00", "Sedan", 2025, 18500, { fuelType: "Hybrid" }),
+  listed("Northline Coast", "South", "31200.00", "SUV", 2026, 0, {
+    condition: "new",
+    fuelType: "Electric",
+  }),
+].map((row, i) => ({ ...row, publishedAt: "2026-05-0" + (4 - i) + "T00:00:00Z" }));
+
+const facetsFor = ({ dealership, availability, specifications }) => ({
+  dealership: dealership.name,
+  city: dealership.city,
+  brand: specifications.brand ?? "R&D Motors",
+  model: specifications.model ?? "Sprint",
+  condition: specifications.condition ?? "used",
+  fuelType: specifications.fuelType ?? "Gasoline",
+  transmission: specifications.transmission ?? "Automatic",
+  vehicleType: specifications.vehicleType ?? "Coupé",
+  availability,
+});
+const rangesFor = ({ askingPriceUsd, specifications }) => ({
+  priceUsd: askingPriceUsd,
+  year: specifications.year,
+  mileageKm: specifications.mileageKm,
+});
+const bounds = {
+  priceUsd: ["priceMin", "priceMax"],
+  year: ["yearMin", "yearMax"],
+  mileageKm: ["mileageMinKm", "mileageMaxKm"],
+};
+
+const collection = (params) => {
+  const search = params.get("search");
+  const rows = search === "catalog" ? catalog : [vehicle];
+  const weight = search === "multiple" ? 13 : 1;
+  const keys = Object.keys(facetsFor(vehicle));
+  const matches = (skip) =>
+    rows.filter((row) => {
+      if (search === "empty") {
+        return false;
+      }
+      const labels = facetsFor(row);
+      const values = rangesFor(row);
+      return (
+        keys.every(
+          (key) =>
+            key === skip ||
+            !params.has(key) ||
+            params.getAll(key).some((value) => value.toLowerCase() === labels[key].toLowerCase()),
+        ) &&
+        Object.entries(bounds).every(
+          ([key, [min, max]]) =>
+            key === skip ||
+            ((!params.has(min) || Number(values[key]) >= Number(params.get(min))) &&
+              (!params.has(max) || Number(values[key]) <= Number(params.get(max)))),
+        )
+      );
+    });
+  // As in the public API, each group ignores its own selections when counting or finding bounds.
+  const facets = Object.fromEntries(
+    keys.map((key) => {
+      const groups = Map.groupBy(matches(key), (row) => facetsFor(row)[key]);
+      const options = Array.from(groups, ([label, items]) => ({
+        value: label.toLowerCase(),
+        label,
+        count: items.length * weight,
+      }));
+      return [key, options.sort((a, b) => a.value.localeCompare(b.value))];
+    }),
+  );
+  const ranges = Object.fromEntries(
+    Object.keys(bounds).map((key) => {
+      const values = matches(key)
+        .map((row) => rangesFor(row)[key])
+        .sort((a, b) => Number(a) - Number(b));
+      return [key, { min: values[0] ?? null, max: values.at(-1) ?? null }];
+    }),
+  );
+  const sort = params.get("sort") ?? "newest";
+  const [field, order] = sort.split("_");
+  const results = matches();
+  if (field !== "newest") {
+    const key = { price: "priceUsd", year: "year", mileage: "mileageKm" }[field];
+    results.sort(
+      (a, b) =>
+        (Number(rangesFor(a)[key]) - Number(rangesFor(b)[key])) * (order === "asc" ? 1 : -1),
+    );
+  }
+  const limit = Number(params.get("limit") ?? 25);
+  const offset = Number(params.get("offset"));
+  const total = results.length * weight;
+  return {
+    listings: rows === catalog ? results.slice(offset, offset + limit) : results,
+    limit,
+    offset,
+    total,
+    sort,
+    hasMore: offset + limit < total,
+    facets,
+    ranges,
+  };
+};
+
 const path = "/public/o/example-motors/vehicles";
 export const inventory = (url, headers) => {
   const { pathname, searchParams } = new URL(url, "http://localhost");
@@ -74,6 +208,10 @@ export const inventory = (url, headers) => {
   }
   if (pathname === path + "/sample-listing") {
     return send(200, vehicle);
+  }
+  const listing = catalog.find((row) => pathname === path + "/" + row.slug);
+  if (listing) {
+    return send(200, listing);
   }
   if (pathname === path + "/gallery") {
     return send(200, {
@@ -126,35 +264,7 @@ export const inventory = (url, headers) => {
   if (search === "offline") {
     return send(503, { message: "sensitive backend failure" });
   }
-  const limit = Number(searchParams.get("limit"));
-  const offset = Number(searchParams.get("offset"));
-  const empty =
-    search === "empty" ||
-    searchParams.get("condition") === "new" ||
-    (searchParams.has("brand") && searchParams.get("brand") !== brand.value) ||
-    (searchParams.has("vehicleType") && searchParams.get("vehicleType") !== vehicleType.value);
-  const many = search === "multiple";
-  const total = empty ? 0 : Number(many) * 12 + 1;
-  return send(200, {
-    listings: empty ? [] : [vehicle],
-    limit,
-    offset,
-    sort: "newest",
-    hasMore: many && !empty && offset === 0,
-    total,
-    facets: {
-      dealership: [],
-      city: [],
-      brand: empty ? [] : [{ ...brand, count: total }],
-      model: [],
-      condition: [],
-      fuelType: [],
-      transmission: [],
-      vehicleType: empty ? [] : [{ ...vehicleType, count: total }],
-      availability: [],
-    },
-    ranges: { priceUsd: range, year: range, mileageKm: range },
-  });
+  return send(200, collection(searchParams));
 };
 
 if (import.meta.main) {

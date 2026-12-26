@@ -3,6 +3,9 @@ import React from "react";
 export type IconName =
   | "arrow"
   | "search"
+  | "sliders"
+  | "chevron"
+  | "sort"
   | "car"
   | "close"
   | "menu"
@@ -23,6 +26,16 @@ interface IconProps {
 }
 const paths: Record<IconName, React.ReactNode> = {
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
+  sliders: (
+    <>
+      <path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9" />
+      <circle cx="8" cy="6" r="2" />
+      <circle cx="16" cy="12" r="2" />
+      <circle cx="10" cy="18" r="2" />
+    </>
+  ),
+  chevron: <path d="m6 9 6 6 6-6" />,
+  sort: <path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4" />,
   search: (
     <>
       <circle cx="10.5" cy="10.5" r="6.5" />

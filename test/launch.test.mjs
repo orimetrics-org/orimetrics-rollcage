@@ -271,6 +271,71 @@ test("empty inventory never advertises categories or a featured listing", async 
   assert.doesNotMatch(home.body, /<article|href="\/vehicles\?(brand|vehicleType)=/);
 });
 
+test("inventory forwards repeated selections, precise ranges, sorting and paging to the SDK", async () => {
+  const reads = [];
+  intercept = (body, url) => {
+    if (body.listings) {
+      reads.push([...url.searchParams].sort());
+    }
+  };
+  const filters = new URLSearchParams({
+    dealership: "central",
+    city: "quito",
+    brand: "r&d motors",
+    model: "sprint",
+    condition: "used",
+    fuelType: "gasoline",
+    transmission: "automatic",
+    vehicleType: "coupé",
+    availability: "reserved",
+    priceMin: "0.00",
+    priceMax: "12950.50",
+    yearMin: "2020",
+    yearMax: "2026",
+    mileageMinKm: "0",
+    mileageMaxKm: "1609.344",
+    sort: "mileage_asc",
+    limit: "24",
+    offset: "24",
+  });
+  filters.append("brand", "northline");
+  filters.append("model", "summit");
+  const page = await read("/vehicles?q=R%26D+Sprint&utm_source=preview&" + filters);
+  assert.equal(page.status, 200);
+  expectPage(page);
+  filters.set("search", "R&D Sprint");
+  assert.deepEqual(reads, [[...filters].sort()]);
+});
+
+test("invalid inventory filters return 400 before reading listings", async () => {
+  let reads = 0;
+  intercept = (body) => {
+    if (body.listings) {
+      reads++;
+    }
+  };
+  for (const query of [
+    "sort=unknown",
+    "sort=newest&sort=year_asc",
+    "availability=sold",
+    "condition=invalid",
+    Array.from({ length: 21 }, (_, index) => "model=" + index).join("&"),
+    "priceMin=100.001",
+    "priceMin=20.01&priceMax=20.00",
+    "yearMin=0",
+    "yearMin=2026&yearMax=2025",
+    "mileageMinKm=-1",
+    "mileageMinKm=1&mileageMaxKm=0",
+    "limit=101",
+    "offset=100001",
+  ]) {
+    const page = await read("/vehicles?" + query);
+    assert.equal(page.status, 400, query);
+    expectPage(page);
+  }
+  assert.equal(reads, 0);
+});
+
 test("router data endpoints and duplicate query variants are never search results", async () => {
   for (const path of ["/_root.data", "/sell.data", "/vehicles.data", "/vehicles/inquiry.data"]) {
     const response = await read(path);

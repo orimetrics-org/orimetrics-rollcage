@@ -22,6 +22,7 @@ export interface VehicleCardProps {
   to: string;
   label?: string;
   linkId?: string;
+  inventoryHref?: string;
 }
 
 const VehicleCard: React.FC<VehicleCardProps> = ({
@@ -34,6 +35,7 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
   to,
   label,
   linkId,
+  inventoryHref,
 }) => {
   const priceId = React.useId();
   return (
@@ -42,6 +44,7 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
         id={linkId}
         className={styles.link}
         to={to}
+        state={inventoryHref ? { inventoryHref } : undefined}
         aria-label={"View vehicle: " + title}
         aria-describedby={priceId}
       >

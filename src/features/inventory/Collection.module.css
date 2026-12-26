@@ -26,6 +26,11 @@
 .empty > svg {
   color: var(--color-accent);
 }
+@container inventory (max-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 60rem) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

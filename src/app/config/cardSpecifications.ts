@@ -7,16 +7,29 @@ const mileage = new Intl.NumberFormat("en-US");
 export const vehicleSpecifications = (
   specs: VehicleListing["specifications"],
 ): VehicleSpecification[] => {
-  const preferred = ["year", "mileageKm", "transmission", "fuelType"];
+  const preferred = ["modelYear", "year", "odometerValue", "mileageKm", "transmission", "fuelType"];
   const keys = [...new Set([...preferred, ...Object.keys(specs)])];
   return keys
-    .filter((key) => specs[key] != null && String(specs[key]).trim() !== "")
+    .filter(
+      (key) => key !== "odometerUnit" && specs[key] != null && String(specs[key]).trim() !== "",
+    )
     .map((key) => {
       const raw = specs[key];
       const value = String(raw).trim();
       switch (key) {
+        case "modelYear":
         case "year":
           return { key, label: "Year", icon: "calendar", value };
+        case "odometerValue": {
+          const unit = String(specs.odometerUnit ?? "").trim();
+          return {
+            key,
+            label: "Mileage",
+            icon: "gauge",
+            value: /^\d{1,10}$/u.test(value) ? mileage.format(Number(value)) : value,
+            ...(unit && { unit }),
+          };
+        }
         case "mileageKm": {
           const distance =
             typeof raw === "number" && Number.isSafeInteger(raw) ? mileage.format(raw) : value;

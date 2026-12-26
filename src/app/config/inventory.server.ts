@@ -6,7 +6,7 @@ import { OrimetricsError } from "@orimetrics/sdk";
 import { data } from "react-router";
 import { isSafeSegment } from "@app/config/environment";
 import { cardSpecifications } from "@app/config/cardSpecifications";
-import { browseFilters, browseNavigation, discoveryLinks } from "@app/config/browse.server";
+import { browseFilters, discoveryLinks } from "@app/config/browse.server";
 import { siteClient } from "@app/config/environment.server";
 import {
   listingPath,
@@ -144,7 +144,17 @@ export const readCollection = async (args: PageRequest, home = false) => {
         cards,
         total: page.total,
         discovery: home && cards.length ? discoveryLinks(page.facets) : null,
-        navigation: home ? null : browseNavigation(page, filters),
+        inventory: home
+          ? null
+          : {
+              filters,
+              facets: page.facets,
+              ranges: page.ranges,
+              limit: page.limit,
+              offset: page.offset,
+              hasMore: page.hasMore,
+              sort: page.sort,
+            },
       },
       { headers },
     );

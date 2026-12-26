@@ -1,6 +1,7 @@
 import React from "react";
 
 import type { Route } from "./+types/vehicle";
+import { useLocation } from "react-router";
 import { vehicleSpecifications } from "@app/config/cardSpecifications";
 import { readVehicle } from "@app/config/inventory.server";
 import { VehicleInquiry } from "@features/intake/index.intake";
@@ -26,12 +27,15 @@ export const meta: Route.MetaFunction = ({ loaderData: data }) =>
       );
 
 const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
+  const state = useLocation().state as { inventoryHref?: unknown } | null;
+  const href = state?.inventoryHref;
+  const returnTo = typeof href === "string" && href.startsWith("/vehicles?") ? href : "/vehicles";
   if (loaderData.state !== "ready") {
     return (
       <UnavailablePage
         title="Vehicle information is unavailable"
         description="Please try again later to see this vehicle's details."
-        returnTo="/vehicles"
+        returnTo={returnTo}
         returnLabel="Back to vehicles"
       />
     );
@@ -43,6 +47,7 @@ const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   return (
     <VehicleDetails
       key={slug}
+      returnTo={returnTo}
       title={item.title}
       subtitle={[dealership.name, dealership.city].filter(Boolean).join(" · ")}
       description={item.description}

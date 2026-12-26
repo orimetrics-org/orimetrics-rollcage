@@ -25,6 +25,18 @@ test("cards prioritize comparable specifications and keep zero mileage", () => {
     year: 2026,
   });
   expect(specs.map(({ value }) => value)).toEqual(["2026", "0 km", "Electric"]);
+  expect(
+    cardSpecifications({
+      brand: "Northline",
+      modelYear: 2025,
+      odometerValue: "12300",
+      odometerUnit: "mi",
+      transmission: "Manual",
+    }).map(({ value }) => value),
+  ).toEqual(["2025", "12,300 mi", "Manual"]);
+  expect(cardSpecifications({ odometerValue: 0, odometerUnit: null })).toMatchObject([
+    { label: "Mileage", value: "0" },
+  ]);
   expect(cardSpecifications({ mileageKm: "12,300 km", bodyStyle: "Sedan" })).toMatchObject([
     { label: "Mileage", value: "12,300 km" },
     { label: "Body style", value: "Sedan" },

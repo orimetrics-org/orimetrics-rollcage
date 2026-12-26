@@ -402,6 +402,23 @@ expanded choices, encoded links, keyboard focus, accessibility and browsing with
 Before launch, verify published names, counts, type illustrations and listing order against
 the dealership’s inventory.
 
+## Inventory filters and sorting
+
+The connected inventory page uses one SDK request for results, option counts and available
+ranges. The reusable filter form works in a desktop sidebar and a mobile sheet, with an inline
+fallback when scripts are disabled. Search, condition links, all nine categories, three
+inclusive ranges, seven sort orders and pagination share a URL. Show active selections even
+when a search has no matches. The vehicle detail return link restores the results through
+router state. The banner is configured separately from published vehicle photos.
+
+Formatting, lint, strict types, the production build, 12 server tests and 184 Chromium
+checks passed locally. Reviewed desktop and mobile layouts from 320px through 1920px with simulated inventory,
+including long option lists, large amounts and accessibility checks. Tested SDK query
+forwarding, invalid bounds, precise amounts, zero mileage, multi-selection, removal,
+keyboard dismissal, history, page size and navigation with JavaScript disabled.
+Before launch, verify the inventory, pricing, odometer units and option labels with the
+dealership's published data. See the [inventory contract](sdk-integration.md#inventory-filters-and-sorting).
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

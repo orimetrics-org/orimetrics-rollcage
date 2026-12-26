@@ -15,6 +15,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const location = useLocation();
   const route = useMatches().at(-1);
   const current = route?.loaderData as { page?: Publication } | undefined;
+  const hasInventory = route?.id === "routes/vehicles" && Boolean(current?.page);
   const hasVehicle = route?.id === "routes/vehicle" && Boolean(current?.page);
   const siteName = SITE.name === DEFAULT_NAME ? (current?.page?.name ?? DEFAULT_NAME) : SITE.name;
   const navigation = useNavigation();
@@ -61,7 +62,12 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       <a className={styles.skipLink} href="#main-content">
         Skip to content
       </a>
-      <header id="site-header" tabIndex={-1} className={styles.header} data-hero={hasHero}>
+      <header
+        id="site-header"
+        tabIndex={-1}
+        className={styles.header}
+        data-hero={hasHero || hasInventory}
+      >
         <div className={styles.headerInner}>
           <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
             <Brand name={siteName} logoSrc={SITE.logoSrc} />
@@ -115,8 +121,11 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
             )}
           </nav>
           <div className={styles.headerAction}>
-            {hasHero ? (
-              <a className={styles.searchLink} href="#home-search">
+            {hasHero || hasInventory ? (
+              <a
+                className={styles.searchLink}
+                href={hasInventory ? "#inventory-search" : "#home-search"}
+              >
                 <Icon name="search" size={18} /> Search vehicles
               </a>
             ) : (
@@ -135,7 +144,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         ref={mainRef}
         tabIndex={-1}
         className={styles.main}
-        data-full-width={location.pathname === "/" || isShowroom || hasVehicle}
+        data-full-width={location.pathname === "/" || isShowroom || hasVehicle || hasInventory}
         aria-busy={isNavigating}
       >
         {children}

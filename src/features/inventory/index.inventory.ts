@@ -8,3 +8,5 @@ export type {
 export { default as VehicleImage } from "@features/inventory/VehicleImage/VehicleImage";
 export { default as Collection } from "@features/inventory/Collection";
 export { default as VehicleDetails } from "@features/inventory/VehicleDetails";
+export { default as InventoryBrowser } from "@features/inventory/Browse/InventoryBrowser";
+export { bounds, facetKeys, pageSize } from "@features/inventory/Browse/filters";

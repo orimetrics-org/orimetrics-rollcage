@@ -5,6 +5,7 @@ interface SiteConfiguration {
   description: string;
   logoSrc: string | null;
   footerLogoSrc: string | null;
+  inventoryImage: string;
   home: HomeContent;
   footer: { description: string; closingLine: string };
 }
@@ -15,6 +16,7 @@ export const SITE: SiteConfiguration = {
   description: "Explore vehicles and find your next car.",
   logoSrc: null,
   footerLogoSrc: null,
+  inventoryImage: "/images/inventory.webp",
   home: {
     title: "Your next car\nstarts here.",
     description: "For the daily drive and the long way home.",

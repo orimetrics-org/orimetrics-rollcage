@@ -42,7 +42,7 @@ serializes SDK calls, cancels pending work on unmount and manages cooldowns. The
 receipt matching, expiry and retries live in `photos/transfers.ts`. Keep these capabilities
 in memory and out of route data, analytics, traces and persistent storage.
 
-Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for Collection, VehicleCard, VehicleDetails, VehicleImage,
+Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for InventoryBrowser, Collection, VehicleCard, VehicleDetails, VehicleImage,
 and InventoryUnavailable. App composition passes presentation props and collection content into
 these components. No sample data or SDK model lives in a feature. The image component handles
 missing URLs and failures, including failures before hydration. Oxlint enforces app/feature/shared
@@ -54,7 +54,7 @@ presentation contract; application configuration supplies its values without rev
 fixtures, filters, and sample details. It is excluded from the production router.
 App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
-Home, the showroom and successfully loaded public vehicle details use the full-width shell.
+Home, the showroom, connected inventory and successfully loaded public vehicle details use the full-width shell.
 Other pages keep their contained layout.
 Home composes Hero, featured vehicles, brand and type links, and the selling section. The component and CSS in
 `features/home/Hero/` own the photograph, headline, actions, search form, and quick searches.
@@ -103,10 +103,16 @@ listings, the total, and the brand and vehicle type facets. `config/browse.serve
 the facets into links for `features/home/Discovery`. The showroom builds the same link props
 from its samples and routes them back to its local filters.
 
-On connected inventory, the native GET form keeps the condition, brand and vehicle type.
-All, Used and New links retain the other filters. Changes drop the offset. The loader
-supplies the condition, removal and pagination links. InventoryUnavailable presents the
-covered-car image on the homepage and `/vehicles` only when the site lacks an inventory connection.
+On connected inventory, `features/inventory/Browse/InventoryBrowser` composes search,
+condition links, the filter panel, sorting, active selections, cards and pagination. The
+same `InventoryFilters` GET form appears in a desktop sidebar and a mobile dialog. Without
+JavaScript a fragment link reveals the inline mobile form. `Browse/filters.ts` defines
+the controls and builds URLs with the SDK. The loader validates the supported fields
+and supplies the current page's facets, ranges and paging information. Keep transient
+panel edits local until submission. The vehicle link passes the results URL in router
+state so the detail page can restore it without changing the public vehicle URL.
+InventoryUnavailable presents the covered-car image on the homepage and `/vehicles`
+only when the site lacks an inventory connection.
 
 ## Vehicle details
 
