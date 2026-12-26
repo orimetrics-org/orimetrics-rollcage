@@ -4,10 +4,11 @@ import Icon from "@shared/ui/Icon/Icon";
 import VehicleImage from "@features/inventory/VehicleImage/VehicleImage";
 import styles from "@features/inventory/VehicleCard/VehicleCard.module.css";
 
-interface CardSpecification {
+export interface VehicleSpecification {
   key: string;
   label: string;
   value: string;
+  unit?: string;
   icon?: "calendar" | "gauge" | "transmission" | "fuel";
 }
 
@@ -15,7 +16,7 @@ export interface VehicleCardProps {
   title: string;
   subtitle: string;
   price: string;
-  specifications: readonly CardSpecification[];
+  specifications: readonly VehicleSpecification[];
   imageSrc: string | null;
   imageAlt: string;
   to: string;

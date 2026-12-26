@@ -1,6 +1,7 @@
 import React from "react";
 
 import type { Route } from "./+types/vehicle";
+import { vehicleSpecifications } from "@app/config/cardSpecifications";
 import { readVehicle } from "@app/config/inventory.server";
 import { VehicleInquiry } from "@features/intake/index.intake";
 import { VehicleDetails } from "@features/inventory/index.inventory";
@@ -24,33 +25,45 @@ export const meta: Route.MetaFunction = ({ loaderData: data }) =>
         "Vehicle information is temporarily unavailable.",
       );
 
-const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) =>
-  loaderData.state === "ready" ? (
+const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
+  if (loaderData.state !== "ready") {
+    return (
+      <UnavailablePage
+        title="Vehicle information is unavailable"
+        description="Please try again later to see this vehicle's details."
+        returnTo="/vehicles"
+        returnLabel="Back to vehicles"
+      />
+    );
+  }
+
+  const { item, slug, organization, inquiryOrigin, images } = loaderData;
+  const { dealership, availability } = item;
+  const sold = availability === "sold";
+  return (
     <VehicleDetails
-      item={loaderData.item}
-      images={loaderData.images}
+      key={slug}
+      title={item.title}
+      subtitle={[dealership.name, dealership.city].filter(Boolean).join(" · ")}
+      description={item.description}
+      specifications={vehicleSpecifications(item.specifications)}
+      status={availability.charAt(0).toUpperCase() + availability.slice(1)}
+      price={sold ? null : "USD " + item.askingPriceUsd}
+      images={images}
+      dealership={sold ? { ...dealership, publicPhone: null, publicEmail: null } : dealership}
       inquiry={
-        loaderData.inquiryOrigin && (
+        !sold &&
+        inquiryOrigin && (
           <VehicleInquiry
-            key={JSON.stringify([
-              loaderData.organization,
-              loaderData.slug,
-              loaderData.inquiryOrigin,
-            ])}
-            organization={loaderData.organization}
-            listing={loaderData.slug}
-            origin={loaderData.inquiryOrigin}
+            key={JSON.stringify([organization, slug, inquiryOrigin])}
+            organization={organization}
+            listing={slug}
+            origin={inquiryOrigin}
           />
         )
       }
     />
-  ) : (
-    <UnavailablePage
-      title="Vehicle information is unavailable"
-      description="Please try again later to see this vehicle's details."
-      returnTo="/vehicles"
-      returnLabel="Back to vehicles"
-    />
   );
+};
 
 export default VehicleRoute;

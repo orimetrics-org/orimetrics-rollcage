@@ -2,16 +2,21 @@ import React from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { SITE } from "@app/config/site";
 import { Home } from "@features/home/index.home";
-import { cardSpecifications } from "@app/config/cardSpecifications";
-import { Collection, VehicleImage } from "@features/inventory/index.inventory";
+import { cardSpecifications, vehicleSpecifications } from "@app/config/cardSpecifications";
+import { Collection, VehicleDetails } from "@features/inventory/index.inventory";
 import type { VehicleCardProps } from "@features/inventory/index.inventory";
 import Button from "@shared/ui/Button/Button";
-import ButtonLink from "@shared/ui/Button/ButtonLink";
 import Icon from "@shared/ui/Icon/Icon";
 import styles from "@app/development/showroom.module.css";
 
-interface SampleVehicle extends Omit<VehicleCardProps, "to" | "label" | "subtitle"> {
-  id: string;
+interface SampleVehicle {
+  title: string;
+  price: string;
+  description: string;
+  specifications: Record<string, string | number>;
+  imageSrc: string;
+  imageAlt: string;
+  id: `sample-${string}`;
   category: string;
   brand: string;
   condition: "used" | "new";
@@ -21,7 +26,18 @@ const vehicles: readonly SampleVehicle[] = [
     id: "sample-suv",
     title: "Everyday SUV",
     price: "$28,500",
-    specifications: cardSpecifications({ year: 2024, mileageKm: 24000, transmission: "Automatic" }),
+    description:
+      "A high driving position and wide windows give the Everyday SUV a clear view of the road. The split rear bench folds down for bulky cargo while leaving room for a passenger.",
+    specifications: {
+      year: 2024,
+      mileageKm: 24000,
+      transmission: "Automatic",
+      fuelType: "Gasoline",
+      bodyStyle: "SUV",
+      exteriorColor: "Graphite silver",
+      drivetrain: "All-wheel drive",
+      seats: 5,
+    },
     imageSrc: "/images/hero-suv.webp",
     imageAlt: "Illustrative silver SUV",
     category: "SUV",
@@ -32,7 +48,18 @@ const vehicles: readonly SampleVehicle[] = [
     id: "sample-hatchback",
     title: "City hatchback",
     price: "$18,900",
-    specifications: cardSpecifications({ year: 2023, mileageKm: 32000, transmission: "Manual" }),
+    description:
+      "The City pairs a short wheelbase with a manual gearbox. Its five-door layout keeps the rear seats easy to reach, and the wide hatch opens onto a folding rear bench.",
+    specifications: {
+      year: 2023,
+      mileageKm: 32000,
+      transmission: "Manual",
+      fuelType: "Gasoline",
+      bodyStyle: "Hatchback",
+      exteriorColor: "Slate blue",
+      drivetrain: "Front-wheel drive",
+      seats: 5,
+    },
     imageSrc: "/images/sample-hatchback.webp",
     imageAlt: "Illustrative blue hatchback",
     category: "Hatchback",
@@ -43,7 +70,18 @@ const vehicles: readonly SampleVehicle[] = [
     id: "sample-sedan",
     title: "Touring sedan",
     price: "$24,800",
-    specifications: cardSpecifications({ year: 2024, mileageKm: 18500, transmission: "Automatic" }),
+    description:
+      "The Touring combines a low roofline with a roomy five-seat cabin. A hybrid powertrain and automatic transmission keep the drive quiet through city streets.",
+    specifications: {
+      year: 2024,
+      mileageKm: 18500,
+      transmission: "Automatic",
+      fuelType: "Hybrid",
+      bodyStyle: "Sedan",
+      exteriorColor: "Pearl white",
+      drivetrain: "Front-wheel drive",
+      seats: 5,
+    },
     imageSrc: "/images/sample-sedan.webp",
     imageAlt: "Illustrative white sedan",
     category: "Sedan",
@@ -54,7 +92,18 @@ const vehicles: readonly SampleVehicle[] = [
     id: "sample-crossover",
     title: "Compact crossover",
     price: "$31,200",
-    specifications: cardSpecifications({ year: 2026, mileageKm: 0, transmission: "Automatic" }),
+    description:
+      "An upright cabin and short overhangs give the Compact crossover a small footprint and a broad view of the road. The rear seats fold flat to extend the cargo floor.",
+    specifications: {
+      year: 2026,
+      mileageKm: 0,
+      transmission: "Automatic",
+      fuelType: "Hybrid",
+      bodyStyle: "Crossover",
+      exteriorColor: "Ocean teal",
+      drivetrain: "All-wheel drive",
+      seats: 5,
+    },
     imageSrc: "/images/sample-crossover.webp",
     imageAlt: "Teal crossover at a coastal overlook",
     category: "SUV",
@@ -62,6 +111,13 @@ const vehicles: readonly SampleVehicle[] = [
     condition: "new",
   },
 ];
+const galleryViews = [
+  ["rear", "Rear three-quarter view"],
+  ["cockpit", "Dashboard and steering wheel"],
+  ["wheel", "Wheel detail"],
+  ["seats", "Front seats"],
+] as const;
+
 const categories = ["All vehicles", "SUV", "Hatchback", "Sedan"] as const;
 
 const ShowroomRoute = (): React.JSX.Element => {
@@ -159,7 +215,7 @@ const ShowroomRoute = (): React.JSX.Element => {
       title: vehicle.title,
       subtitle: vehicle.brand,
       price: vehicle.price,
-      specifications: vehicle.specifications,
+      specifications: cardSpecifications(vehicle.specifications),
       imageSrc: vehicle.imageSrc,
       imageAlt: vehicle.imageAlt,
       to: "/dev/showroom?" + detailParams,
@@ -206,7 +262,7 @@ const ShowroomRoute = (): React.JSX.Element => {
       )}
       <Collection
         cards={collectionVehicles.map(toCard)}
-        filtered
+        filtered={!browsing}
         emptyAction={
           <Button
             onClick={() => {
@@ -221,35 +277,24 @@ const ShowroomRoute = (): React.JSX.Element => {
     </div>
   );
   return selected ? (
-    <div className={styles.detail}>
-      <Link className={styles.back} to={returnTo}>
-        Back to vehicles
-      </Link>
-      <div className={styles.detailGrid}>
-        <div className={styles.detailPhoto}>
-          <VehicleImage src={selected.imageSrc} alt={selected.imageAlt} loading="eager" />
-        </div>
-        <div className={styles.detailCopy}>
-          <h1 ref={detailHeading} tabIndex={-1}>
-            {selected.title}
-          </h1>
-          <span className={styles.sampleLabel}>Sample vehicle · Not for sale</span>
-          <p>{selected.brand}</p>
-          <p className={styles.detailPrice}>{selected.price}</p>
-          <dl>
-            {selected.specifications.map(({ label, value }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <ButtonLink to={returnTo} variant="secondary">
-            View all results <Icon name="arrow" />
-          </ButtonLink>
-        </div>
-      </div>
-    </div>
+    <VehicleDetails
+      key={selected.id}
+      title={selected.title}
+      headingRef={detailHeading}
+      returnTo={returnTo}
+      subtitle={selected.brand + " · " + selected.condition}
+      status="Sample vehicle · Not for sale"
+      description={selected.description}
+      price={selected.price}
+      specifications={vehicleSpecifications(selected.specifications)}
+      images={[
+        { src: selected.imageSrc, alt: selected.imageAlt },
+        ...galleryViews.map(([view, alt]) => ({
+          src: "/images/showroom/" + selected.id.slice("sample-".length) + "-" + view + ".webp",
+          alt: selected.title + " — " + alt,
+        })),
+      ]}
+    />
   ) : (
     <Home
       {...SITE.home}

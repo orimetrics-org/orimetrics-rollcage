@@ -12,7 +12,9 @@ interface SiteLayoutProps {
 }
 const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
   const location = useLocation();
-  const current = useMatches().at(-1)?.loaderData as { page?: Publication } | undefined;
+  const route = useMatches().at(-1);
+  const current = route?.loaderData as { page?: Publication } | undefined;
+  const hasVehicle = route?.id === "routes/vehicle" && Boolean(current?.page);
   const siteName = SITE.name === DEFAULT_NAME ? (current?.page?.name ?? DEFAULT_NAME) : SITE.name;
   const navigation = useNavigation();
   const isShowroom = import.meta.env.DEV && location.pathname === "/dev/showroom";
@@ -80,11 +82,20 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
             className={styles.navigation}
             data-open={menuOpen}
           >
-            <NavLink to={homeHref} end onClick={() => setMenuOpen(false)}>
+            <NavLink
+              to={homeHref}
+              end
+              aria-current={hasHero ? "page" : false}
+              onClick={() => setMenuOpen(false)}
+            >
               Home
             </NavLink>
             {isShowroom ? (
-              <Link to={vehiclesHref} onClick={() => setMenuOpen(false)}>
+              <Link
+                to={vehiclesHref}
+                aria-current={hasHero ? undefined : "page"}
+                onClick={() => setMenuOpen(false)}
+              >
                 Vehicles
               </Link>
             ) : (
@@ -123,7 +134,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         ref={mainRef}
         tabIndex={-1}
         className={styles.main}
-        data-full-width={location.pathname === "/" || isShowroom}
+        data-full-width={location.pathname === "/" || isShowroom || hasVehicle}
         aria-busy={isNavigating}
       >
         {children}

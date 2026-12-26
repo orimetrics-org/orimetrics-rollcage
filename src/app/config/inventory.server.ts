@@ -18,10 +18,13 @@ import { DOCUMENT_HEADERS } from "@app/routing/headers";
 const photos = (api: SiteClient, item: VehicleListing, detail: boolean) => {
   const cover = item.photos.find((photo) => photo.isCover) ?? item.photos[0];
   const preview = cover ? [cover] : [];
-  const selected = detail ? item.photos : preview;
+  const selected = detail
+    ? [...preview, ...item.photos.filter((photo) => photo !== cover)]
+    : preview;
   return selected.map((photo) => ({
     src: api.vehicles.photoUrl(item.slug, photo.slug, detail ? "gallery" : "card"),
     alt: photo.altText || item.title,
+    ...(detail && { thumbnail: api.vehicles.photoUrl(item.slug, photo.slug, "card") }),
   }));
 };
 

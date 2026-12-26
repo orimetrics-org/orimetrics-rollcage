@@ -42,7 +42,7 @@ serializes SDK calls, cancels pending work on unmount and manages cooldowns. The
 receipt matching, expiry and retries live in `photos/transfers.ts`. Keep these capabilities
 in memory and out of route data, analytics, traces and persistent storage.
 
-Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for Collection, VehicleCard, VehicleImage,
+Home exposes `index.home.ts`; inventory exposes `index.inventory.ts` for Collection, VehicleCard, VehicleDetails, VehicleImage,
 and InventoryUnavailable. App composition passes presentation props and collection content into
 these components. No sample data or SDK model lives in a feature. The image component handles
 missing URLs and failures, including failures before hydration. Oxlint enforces app/feature/shared
@@ -54,7 +54,8 @@ presentation contract; application configuration supplies its values without rev
 fixtures, filters, and sample details. It is excluded from the production router.
 App loaders use the official SDK through `config/inventory.server.ts`. Home and browse share the same listing projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
-Home and the showroom use the full-width shell variant; other routes retain their contained layout.
+Home, the showroom and successfully loaded public vehicle details use the full-width shell.
+Other pages keep their contained layout.
 Home composes Hero, the inventory sections, and the selling section. The component and CSS in
 `features/home/Hero/` own the photograph, headline, actions, search form, and quick searches.
 The desktop header links to the field by its stable `home-search` ID on pages with a hero.
@@ -97,6 +98,22 @@ On connected inventory, the native GET form keeps the condition. All, Used and N
 keep the submitted search. Both actions drop the page offset. Previous and Next links come
 from the loader. InventoryUnavailable presents the covered-car image on the homepage and
 `/vehicles` only when the site lacks an inventory connection.
+
+## Vehicle details
+
+The public vehicle route and the showroom use `features/inventory/VehicleDetails.tsx`. The public
+route supplies a decimal-string price, dealership contacts and the existing keyed inquiry component.
+Sold vehicles omit the asking price, contact links and inquiry. The showroom supplies its own
+status label, return URL and heading ref. Keep its sample data in `app/development/showroom.tsx`.
+
+`config/cardSpecifications.ts` formats every available value for details and selects three
+for browsing. In details the fields with icons appear in the summary and other fields in the
+specifications list. Missing values drop out. Zero mileage stays visible.
+
+`config/inventory.server.ts` puts the cover first and obtains gallery and thumbnail URLs from
+the SDK. The gallery uses native thumbnail links with a full image destination. Hydration adds
+selection, swipe, keyboard controls and a modal dialog. The current slide belongs to the
+gallery instance, keyed by listing through VehicleDetails. Gallery changes leave form state intact.
 
 ## Search visibility
 

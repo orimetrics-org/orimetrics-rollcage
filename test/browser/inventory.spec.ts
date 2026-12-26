@@ -1,8 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { cardSpecifications } from "@app/config/cardSpecifications";
+import { api } from "./intake";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
+
+const photoBase = api + "/vehicles/gallery/photos/";
+const openGalleryListing = async (page: Page) => {
+  await page.route(photoBase + "**", (route) =>
+    route.fulfill({ path: "public/images/hero-suv.webp", contentType: "image/webp" }),
+  );
+  await page.goto("/vehicles/gallery");
+  return page.getByRole("region", { name: "Vehicle photos" });
+};
 
 test("cards prioritize comparable specifications and keep zero mileage", () => {
   const specs = cardSpecifications({
@@ -65,9 +75,65 @@ test("published listings work without JavaScript, including QR links and public 
     await expect(page).toHaveURL("/vehicles?q=Coupe+%26+SUV&condition=used");
     await page.getByRole("link", { name: "All", exact: true }).click();
     await expect(page).toHaveURL("/vehicles?q=Coupe+%26+SUV");
+
+    const gallery = await openGalleryListing(page);
+    for (const [index, photo] of ["front", "rear", "cabin"].entries()) {
+      const link = gallery.getByRole("link", { name: `Show photo ${index + 1}`, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", photoBase + photo + "?variant=gallery");
+    }
   } finally {
     await page.close();
   }
+});
+
+test("listing gallery starts on the cover and restores focus after expanded viewing", async ({
+  page,
+}, testInfo) => {
+  const gallery = await openGalleryListing(page);
+  const expand = gallery.getByRole("button", { name: "Expand photo" });
+  await expect(expand).toBeVisible();
+  await expect(gallery.getByAltText("Front view")).toBeVisible();
+  await expect(page.getByRole("link", { name: "sales@example.com" })).toHaveAttribute(
+    "href",
+    "mailto:sales@example.com",
+  );
+  await page.screenshot({ path: testInfo.outputPath("listing.png"), fullPage: true });
+
+  await gallery.getByRole("button", { name: "Next photo" }).click();
+  await expect(gallery.getByAltText("Rear view")).toBeVisible();
+  await gallery.getByRole("button", { name: "Previous photo" }).click();
+  await expect(gallery.getByAltText("Front view")).toBeVisible();
+  await gallery.getByRole("link", { name: "Show photo 3" }).click();
+  await expand.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Vehicle photos" });
+  await expect(dialog.getByRole("button", { name: "Close gallery" })).toBeVisible();
+  await expect(dialog.getByAltText("Cabin view")).toBeVisible();
+  await expect(dialog.getByAltText("Cabin view")).toHaveAttribute(
+    "src",
+    photoBase + "cabin?variant=gallery",
+  );
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(result.violations).toEqual([]);
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog.getByAltText("Rear view")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByAltText("Cabin view")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(expand).toBeFocused();
+
+  await page.setViewportSize({ width: 320, height: 840 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Northline Grand Touring SUV AWD Limited Edition",
+  );
+  await expect(page.getByText("Midnight blue leather with contrast stitching")).toBeVisible();
+  await expect(page.getByText("Color", { exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Contact dealership" }).click();
+  await expect(page.locator("#dealership")).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test("inventory presents the published card and fallback with accessible controls", async ({
@@ -136,7 +202,11 @@ test("search, filters and paging distinguish empty results from outages", async 
 test("a sold detail stays readable and foreign data fails closed", async ({ page }) => {
   expect((await page.goto("/vehicles/sold"))?.status()).toBe(200);
   await expect(page.getByText("Sold", { exact: true })).toBeVisible();
-  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+  await expect(page.getByText("Photo unavailable")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Previous|Next|Expand) photo/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^Show photo/ })).toHaveCount(0);
+  await expect(page.getByText(/12,?950\.50/u)).toHaveCount(0);
+  await expect(page.locator('a[href^="tel:"], a[href^="mailto:"]')).toHaveCount(0);
   expect((await page.goto("/vehicles/wrong"))?.status()).toBe(503);
   expect(await page.content()).not.toContain("Foreign dealership");
 });

@@ -52,10 +52,10 @@ typography:
     letterSpacing: -0.025em
   headline-detail:
     fontFamily: '"Manrope", system-ui, sans-serif'
-    fontSize: clamp(2rem, 4vw, 3rem)
-    fontWeight: 650
-    lineHeight: 1.15
-    letterSpacing: -0.025em
+    fontSize: clamp(2.5rem, 4.1vw, 3.75rem)
+    fontWeight: 600
+    lineHeight: 1.06
+    letterSpacing: -0.045em
   title:
     fontFamily: '"Manrope", system-ui, sans-serif'
     fontSize: clamp(1.75rem, 1.35rem + 1vw, 2.5rem)
@@ -117,9 +117,10 @@ typography:
     lineHeight: 1.2
     letterSpacing: -0.035em
   detail-price:
-    fontSize: 2rem
-    fontWeight: 650
-    lineHeight: 1.6
+    fontSize: clamp(1.75rem, 2.4vw, 2.25rem)
+    fontWeight: 550
+    lineHeight: 1.2
+    letterSpacing: -0.03em
   brand:
     fontFamily: '"Manrope", system-ui, sans-serif'
     fontSize: 1.05rem
@@ -308,7 +309,7 @@ text. Native controls inherit the body font. Body size follows the browser defau
   uses weight 650 and `on-inverse`. Subsequent lines use weight 400 and `highlight`.
   Both desktop and mobile use tight tracking, balanced wrapping, and a 1.06 line height.
 - **Headline:** ordinary page headings retain the general fluid `h1` role. Unavailable pages
-  use the lighter `headline-unavailable` role; local vehicle details use `headline-detail`.
+  use the lighter `headline-unavailable` role. Vehicle details use `headline-detail`.
 - **Title:** section headings use the fluid `title` role. The inverse callout uses `title-callout`.
   Vehicle titles scale with the card width. Fictional-brand links use `title-brand-browse`.
 - **Body and description:** paragraphs retain a maximum width of (65ch). The hero introduction
@@ -319,7 +320,7 @@ text. Native controls inherit the body font. Body size follows the browser defau
 - **Captions and compact labels:** `caption` covers media captions and footer legal text.
   `compact-label` covers the availability notice and mobile quick searches.
   `badge` is reserved for the small vehicle media label.
-- **Prices:** card and local detail prices use `price` and `detail-price` with tabular numerals.
+- **Prices:** card and detail prices use `price` and `detail-price` with tabular numerals.
 - **Brand:** a compact bold name accompanies either a configured logo or an outlined monogram.
 
 Headings balance lines, including the deliberately line-broken hero. Headings and paragraphs wrap
@@ -344,8 +345,7 @@ and below, quick searches move under the field. Home sections use (4rem) gaps an
 padding. The selling section pairs the appraisal message with a button that wraps below it
 on narrow screens. Footer links form a single wrapping row.
 
-At (56rem), local vehicle detail becomes single-column, the header uses a menu toggle, and
-footer groups stack. At (38rem), fictional-brand links stack with horizontal dividers.
+Vehicle details stack at 58rem. At 56rem, the header uses a menu toggle and the footer groups stack. At (38rem), fictional-brand links stack with horizontal dividers.
 
 The public site and local showroom share a collection grid. It uses three columns, two at
 60rem and below, and one at 40rem and below. A single result spans the row. Two results split
@@ -408,6 +408,21 @@ the layout, including the size of the title, price, and padding.
 - From 42rem, the photo and details sit side by side. The photo starts at 1.85:1 and fills
   the card height as text wraps.
 - From 60rem, the circular arrow expands to include “View vehicle”. It remains part of the link.
+
+### Vehicle detail
+
+The full-width inverse surface extends the header behind a gallery and a summary. Place
+a 3:2 cover photo on the left, with the listing status at the top left, expand action
+at the top right and navigation centered near the bottom. Thumbnail links use a light
+outline for the current photo and scroll horizontally when more than five are available.
+Use a labelled fallback when a photo fails. The expanded view fits the entire photograph.
+Keep the close button, arrow keys, swipe controls and Escape available.
+
+On the right, set the vehicle name in the heading font and the price in the highlight color.
+Fine rules separate the key specifications from the price and primary action. Below 45rem,
+titles scale between 2.125rem and 2.75rem. The lower section returns to the page background
+for the overview, additional specifications and dealership contacts. The inquiry form expands
+within the dealership section. Only the local showroom uses generated gallery views.
 
 ### Connected inventory
 

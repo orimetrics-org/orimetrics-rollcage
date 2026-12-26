@@ -346,7 +346,7 @@
       },
       "headline-detail": {
         "displayName": "Headline detail",
-        "purpose": "Local showroom vehicle-detail h1."
+        "purpose": "Vehicle title on the inverse gallery background."
       },
       "title": {
         "displayName": "Title",
@@ -406,7 +406,7 @@
       },
       "detail-price": {
         "displayName": "Detail price",
-        "purpose": "Local vehicle-detail price, with tabular numerals."
+        "purpose": "Vehicle detail price in the highlight color with tabular numerals."
       },
       "brand": {
         "displayName": "Brand",
@@ -465,6 +465,10 @@
       {
         "name": "mobile-navigation-and-stacked-layout-max",
         "value": "56rem"
+      },
+      {
+        "name": "vehicle-detail-single-column-max",
+        "value": "58rem"
       },
       {
         "name": "inventory-two-column-max",

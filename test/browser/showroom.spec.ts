@@ -34,6 +34,11 @@ test("vehicle details identify illustrative data and allow returning to the coll
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await expect(page.getByText("Sample vehicle · Not for sale", { exact: false })).toBeVisible();
   await expect(page.locator("dt").filter({ hasText: "Mileage" })).toHaveCount(1);
+  const gallery = page.getByRole("region", { name: "Vehicle photos" });
+  await expect(gallery.getByRole("link", { name: /^Show photo/ })).toHaveCount(5);
+  await gallery.getByRole("link", { name: "Show photo 5" }).press("ArrowRight");
+  await expect(gallery.getByRole("link", { name: "Show photo 1" })).toBeFocused();
+  await expect(gallery.getByAltText("Illustrative blue hatchback")).toBeVisible();
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
@@ -52,6 +57,11 @@ test("a missing vehicle image keeps its listing usable", async ({ page }) => {
   await card.getByRole("link").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("City hatchback");
   await expect(page.getByText("Photo unavailable")).toBeVisible();
+  const gallery = page.getByRole("region", { name: "Vehicle photos" });
+  await expect(gallery.getByRole("button", { name: "Expand photo" })).toHaveCount(0);
+  await gallery.getByRole("button", { name: "Next photo" }).click();
+  await expect(gallery.getByAltText(/Rear three-quarter view/)).toBeVisible();
+  await expect(gallery.getByRole("button", { name: "Expand photo" })).toBeVisible();
 });
 
 test("showroom stays accessible and shares the public brand", async ({ page }, testInfo) => {

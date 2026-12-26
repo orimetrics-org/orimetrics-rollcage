@@ -11,6 +11,10 @@ export type IconName =
   | "gauge"
   | "transmission"
   | "fuel"
+  | "expand"
+  | "location"
+  | "phone"
+  | "mail"
   | "cameraOff";
 
 interface IconProps {
@@ -50,6 +54,22 @@ const paths: Record<IconName, React.ReactNode> = {
   ),
   fuel: (
     <path d="M3 21h12M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M5 10h9m0 3h1a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V8l-4-4m2 2v3h2" />
+  ),
+  expand: <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />,
+  location: (
+    <>
+      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="2.8" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="2" y="4" width="20" height="16" rx="3" />
+      <path d="m3 6 9 7 9-7" />
+    </>
+  ),
+  phone: (
+    <path d="M7 3H4a2 2 0 0 0-2 2c.8 9.1 8 16.3 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a17 17 0 0 1-7-7l2-2-2-5Z" />
   ),
   cameraOff: (
     <path d="m3 3 18 18M8 5l1-2h6l2 4h3a2 2 0 0 1 2 2v8M4 7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h13M9 10a4 4 0 0 0 5 6m-1-7a4 4 0 0 1 3 3" />

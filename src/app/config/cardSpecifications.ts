@@ -1,17 +1,16 @@
 import type { VehicleListing } from "@orimetrics/sdk";
-import type { VehicleCardProps } from "@features/inventory/index.inventory";
+import type { VehicleSpecification } from "@features/inventory/index.inventory";
 
 const mileage = new Intl.NumberFormat("en-US");
 
 // Keep the comparison order stable even when the API returns fields in a different order.
-export const cardSpecifications = (
+export const vehicleSpecifications = (
   specs: VehicleListing["specifications"],
-): VehicleCardProps["specifications"] => {
+): VehicleSpecification[] => {
   const preferred = ["year", "mileageKm", "transmission", "fuelType"];
   const keys = [...new Set([...preferred, ...Object.keys(specs)])];
   return keys
     .filter((key) => specs[key] != null && String(specs[key]).trim() !== "")
-    .slice(0, 3)
     .map((key) => {
       const raw = specs[key];
       const value = String(raw).trim();
@@ -25,7 +24,8 @@ export const cardSpecifications = (
             key,
             label: "Mileage",
             icon: "gauge",
-            value: /km$/iu.test(distance) ? distance : distance + " km",
+            value: distance.replace(/\s*km$/iu, ""),
+            unit: "km",
           };
         }
         case "transmission":
@@ -48,3 +48,10 @@ export const cardSpecifications = (
       }
     });
 };
+
+export const cardSpecifications = (
+  specs: VehicleListing["specifications"],
+): VehicleSpecification[] =>
+  vehicleSpecifications(specs)
+    .slice(0, 3)
+    .map(({ unit, ...spec }) => (unit ? { ...spec, value: spec.value + " " + unit } : spec));

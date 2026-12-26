@@ -85,6 +85,18 @@ and a wide screen with a single result. To change which specifications appear fi
 [cardSpecifications.ts](../src/app/config/cardSpecifications.ts). Keep the labels with their
 icons and verify zero mileage, long titles and missing values with the client’s font.
 
+## Vehicle details
+
+The public vehicle page and showroom share [detail styles](../src/features/inventory/VehicleDetails.module.css)
+and [gallery styles](../src/features/inventory/VehicleGallery/VehicleGallery.module.css).
+The backdrop, prices, buttons and selected thumbnail use the inverse and highlight colors
+in `brand.css`. Test the cover photo, labels and focus rings with the client’s palette.
+The main image crops to 3:2. The expanded gallery shows the complete image.
+
+Check the gallery and a missing-photo listing on a phone. Review the dealership contact area
+with a long address and the inquiry form open. The [showroom images](assets.md#showroom-galleries)
+belong only to local samples. Published listings use the dealership’s own photos and alt text.
+
 ## Preview the site
 
 Run `bun run dev` and open `/dev/showroom` to review the full design with sample vehicle cards,

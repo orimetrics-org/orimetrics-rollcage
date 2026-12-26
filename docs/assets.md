@@ -1,7 +1,7 @@
 # Website assets
 
-The built-in image generation tool created the coastal hero, collection cover, and crossover
-on 2026-12-26. It created the other showroom illustrations on 2026-12-11. The vehicles are
+The built-in image generation tool created the coastal hero, collection cover, crossover and
+showroom detail views on 2026-12-26. It created the other cover photos on 2026-12-11. The vehicles are
 generic illustrations. Only the dealership supplies photos for published listings.
 Replace the hero with an owned or licensed brand photograph before customer launch. The production
 router excludes sample listings. The static image files remain public assets.
@@ -16,7 +16,23 @@ router excludes sample listings. The static image files remain public assets.
 | [sample-sedan.webp](../public/images/sample-sedan.webp)         | 768 × 512   | Local sample sedan              |
 
 The tool returned PNGs. FFmpeg converted them to WebP (quality 90 for the hero, 84 for the collection cover, 86 for the crossover, 82 for the SUV, and 80 for the other two cards).
-No reference imagery or fallback API/CLI was used.
+The cover photos used text prompts. The additional gallery views reference those covers.
+
+## Showroom galleries
+
+Each local gallery opens on the same image as its card. The [gallery files](../public/images/showroom)
+include four additional views per vehicle. Each generated contact sheet uses its vehicle’s cover
+as a reference. FFmpeg extracted the four 762 × 508 views and encoded them as WebP at quality 85.
+These are fictional cars. Fine trim details can vary between angles.
+
+[Exact prompts, source references, timestamps and file names](../public/images/showroom/prompts.json)
+
+| Vehicle           | Rear                                                  | Cockpit                                                     | Wheel                                                   | Seats                                                   |
+| ----------------- | ----------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- |
+| Everyday SUV      | [rear](../public/images/showroom/suv-rear.webp)       | [cockpit](../public/images/showroom/suv-cockpit.webp)       | [wheel](../public/images/showroom/suv-wheel.webp)       | [seats](../public/images/showroom/suv-seats.webp)       |
+| City hatchback    | [rear](../public/images/showroom/hatchback-rear.webp) | [cockpit](../public/images/showroom/hatchback-cockpit.webp) | [wheel](../public/images/showroom/hatchback-wheel.webp) | [seats](../public/images/showroom/hatchback-seats.webp) |
+| Touring sedan     | [rear](../public/images/showroom/sedan-rear.webp)     | [cockpit](../public/images/showroom/sedan-cockpit.webp)     | [wheel](../public/images/showroom/sedan-wheel.webp)     | [seats](../public/images/showroom/sedan-seats.webp)     |
+| Compact crossover | [rear](../public/images/showroom/crossover-rear.webp) | [cockpit](../public/images/showroom/crossover-cockpit.webp) | [wheel](../public/images/showroom/crossover-wheel.webp) | [seats](../public/images/showroom/crossover-seats.webp) |
 
 ## Exact generation prompts
 

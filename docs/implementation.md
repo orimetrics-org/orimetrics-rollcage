@@ -342,6 +342,23 @@ image failures, zero mileage, filters and paging. Checked widths from 320px to 1
 titles and missing specifications. Only local fixtures were used. Verify real listing photos,
 titles and specification coverage with each dealership before launch.
 
+## Vehicle detail and photo gallery
+
+The public detail route and local showroom share a full-width Midnight Blue summary, lead
+photograph, thumbnails and expanded gallery. Keep the cover first, preserve each nonempty
+specification and show the exact asking price unless the vehicle is sold. The lower section
+presents the description, additional specifications and public dealership contacts. Eligible
+inquiries retain their existing controls. The [additional gallery views](assets.md#showroom-galleries)
+are exclusive to the local sample listings.
+
+Formatting, lint, strict types, production build, eight server tests and 162 Chromium checks
+passed locally. Checked all four showroom vehicles at ten widths from 320px to 1920px, including
+touch navigation, keyboard wraparound and focus recovery. Reviewed desktop and mobile renders
+for public test listings and the expanded inquiry form. Verified no-photo, broken-photo and
+one-, five- and twelve-photo layouts, native thumbnail links without JavaScript, and sold
+and reserved states. Only simulated listings and requests were used. Check the dealership’s
+photo crops, alt text and published contact information before launch.
+
 ## Remaining v1 milestones
 
 Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

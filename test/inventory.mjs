@@ -73,6 +73,26 @@ export const inventory = (url, headers) => {
   if (pathname === path + "/sample-listing") {
     return send(200, vehicle);
   }
+  if (pathname === path + "/gallery") {
+    return send(200, {
+      ...vehicle,
+      slug: "gallery",
+      path: "/vehicles/gallery",
+      title: "Northline Grand Touring SUV AWD Limited Edition",
+      availability: "available",
+      dealership: { ...vehicle.dealership, publicEmail: "sales@example.com" },
+      specifications: {
+        ...vehicle.specifications,
+        transmission: "Automatic",
+        interiorFinish: "Midnight blue leather with contrast stitching",
+      },
+      photos: [
+        { slug: "rear", altText: "Rear view", isCover: false },
+        { slug: "front", altText: "Front view", isCover: true },
+        { slug: "cabin", altText: "Cabin view", isCover: false },
+      ].map((photo) => ({ ...photo, path: "/vehicles/gallery/photos/" + photo.slug })),
+    });
+  }
   if (pathname === path + "/inquiry" || pathname === path + "/coup%C3%A9%26blue") {
     return send(200, {
       ...vehicle,
@@ -92,6 +112,7 @@ export const inventory = (url, headers) => {
     return send(200, {
       ...vehicle,
       slug: "sold",
+      dealership: { ...vehicle.dealership, publicEmail: "sales@example.com" },
       availability: "sold",
       interestRequestsEnabled: true,
     });

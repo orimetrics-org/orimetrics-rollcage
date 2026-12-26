@@ -83,65 +83,6 @@
 .activeFilters a:hover {
   color: var(--color-accent-hover);
 }
-.back {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  font-size: 0.875rem;
-  margin-bottom: var(--space-6);
-}
-.detail {
-  width: min(100% - var(--page-gutter) * 2, var(--content-width));
-  margin: var(--space-12) auto;
-}
-.detailGrid {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: var(--space-12);
-}
-.detailPhoto {
-  aspect-ratio: 1.5;
-  overflow: hidden;
-  width: 100%;
-  border-radius: var(--radius-surface);
-}
-.detailCopy h1 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  margin-top: var(--space-4);
-}
-.detailCopy > p {
-  color: var(--color-muted);
-  margin-block: var(--space-3);
-}
-.detailCopy .detailPrice {
-  color: var(--color-text);
-  font-size: 2rem;
-  font-weight: 650;
-  margin-top: var(--space-8);
-  font-variant-numeric: tabular-nums;
-}
-.detailCopy dl {
-  margin-block: var(--space-6);
-  border-block: 1px solid var(--color-border);
-  padding-block: var(--space-4);
-}
-.detailCopy dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-2);
-  font-size: 0.875rem;
-}
-.detailCopy dt {
-  color: var(--color-muted);
-}
-.detailCopy dd {
-  margin: 0;
-}
-.sampleLabel {
-  color: var(--color-muted);
-  font-size: 0.75rem;
-}
 .sectionHeading {
   color: var(--color-inverse);
   font-size: clamp(2rem, 3.6vw, 3.125rem);
@@ -168,11 +109,6 @@
 }
 .brandLinks a:hover {
   background: var(--color-surface);
-}
-@media (max-width: 56rem) {
-  .detailGrid {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 38rem) {
   .search {
