@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, NavLink, useLocation, useMatches, useNavigation } from "react-router";
 import type { Publication } from "@app/routing/metadata";
+import type { SiteBrand } from "@theme/branding";
 import { DEFAULT_NAME, SITE } from "@app/config/site";
 import SiteFooter from "@app/layout/SiteFooter/SiteFooter";
 import Brand from "@shared/ui/Brand/Brand";
@@ -10,8 +11,9 @@ import styles from "@app/layout/SiteLayout/SiteLayout.module.css";
 
 interface SiteLayoutProps {
   children: React.ReactNode;
+  brand: SiteBrand | null;
 }
-const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
+const SiteLayout: React.FC<SiteLayoutProps> = ({ children, brand }) => {
   const location = useLocation();
   const route = useMatches().at(-1);
   const current = route?.loaderData as { page?: Publication } | undefined;
@@ -22,7 +24,8 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       route?.id === "routes/dealership") &&
     Boolean(route.loaderData);
   const hasVehicle = route?.id === "routes/vehicle" && Boolean(current?.page);
-  const siteName = SITE.name === DEFAULT_NAME ? (current?.page?.name ?? DEFAULT_NAME) : SITE.name;
+  const siteName =
+    SITE.name === DEFAULT_NAME ? (brand?.name ?? current?.page?.name ?? DEFAULT_NAME) : SITE.name;
   const navigation = useNavigation();
   const isShowroom = import.meta.env.DEV && location.pathname === "/dev/showroom";
   const homeHref = isShowroom ? "/dev/showroom" : "/";
@@ -75,7 +78,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       >
         <div className={styles.headerInner}>
           <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
-            <Brand name={siteName} logoSrc={SITE.logoSrc} />
+            <Brand name={siteName} logoSrc={SITE.logoSrc} publicLogoSrc={brand?.logo ?? null} />
           </Link>
           <button
             ref={menuButton}
@@ -161,6 +164,7 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       </main>
       <SiteFooter
         siteName={siteName}
+        publicLogoSrc={brand?.logo ?? null}
         homeHref={homeHref}
         vehiclesHref={vehiclesHref}
         sellHref={sellHref}

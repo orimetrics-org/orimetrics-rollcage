@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const vehicle = site + "/vehicles/inquiry";
+const isApiRead = (url: string) => url.startsWith(api) && url !== api + "/branding/logo";
 const endpoint = api + "/vehicles/inquiry/interest-requests";
 const profile: OrganizationProfile = {
   company: { name: "Example Motors", slug: "example-motors" },
@@ -95,7 +96,7 @@ test("reserved listing uses an on-demand form, validates contacts and sends once
   await page.goto(vehicle);
   const trigger = page.getByRole("button", { name: "Ask about this vehicle" });
   await expect(trigger).toBeVisible();
-  expect(requests.some((url) => url.startsWith(api))).toBe(false);
+  expect(requests.some(isApiRead)).toBe(false);
   await trigger.press("Enter");
   await expect(page.getByRole("heading", { name: "Ask about this vehicle" })).toBeFocused();
   await expect(page.getByRole("checkbox")).not.toBeChecked();
@@ -305,7 +306,7 @@ test("wrong origins, sold or disabled listings and unregistered sites cannot sta
 }) => {
   let reads = 0;
   page.on("request", (r) => {
-    if (r.url().startsWith(api)) {
+    if (isApiRead(r.url())) {
       reads++;
     }
   });

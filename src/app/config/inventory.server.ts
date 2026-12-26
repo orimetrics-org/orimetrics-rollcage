@@ -3,19 +3,18 @@ import type { PageRequest } from "@app/routing/publication.server";
 
 import { OrimetricsError } from "@orimetrics/sdk";
 import { data } from "react-router";
-import { isSafeSegment } from "@app/config/environment";
+import { isDealershipSlug, isSafeSegment } from "@app/config/environment";
 import { photos, vehicleCard } from "@app/config/vehicleCard.server";
 import { relatedVehicles } from "@app/config/relatedVehicles.server";
 import { browseFilters, discoveryLinks } from "@app/config/browse.server";
 import { siteClient } from "@app/config/environment.server";
-import { vehicleWhatsApp } from "@app/config/profiles.server";
+import { optionalBranch, vehicleBranch } from "@app/config/profiles.server";
 import { DEFAULT_NAME, SITE } from "@app/config/site";
 import {
   listingPath,
   optionalCompany,
   publication,
   dealershipPath,
-  isDealershipSlug,
 } from "@app/routing/publication.server";
 import { failed, missing } from "@app/routing/responses.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
@@ -26,11 +25,11 @@ const listingDetails = async (api: SiteClient, slug: string, signal: AbortSignal
     throw new Error("Unexpected vehicle");
   }
   const path = listingPath(api, item);
-  const [whatsapp, related] = await Promise.all([
-    vehicleWhatsApp(api, item, path, signal),
+  const [branch, related] = await Promise.all([
+    vehicleBranch(api, item, path, signal),
     relatedVehicles(api, item, signal),
   ]);
-  return { item, path, whatsapp, related };
+  return { item, path, branch, related };
 };
 
 export const readVehicle = async (args: PageRequest, slug: string) => {
@@ -40,14 +39,17 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
     return data({ state: "setup" as const }, { status: 503, headers: DOCUMENT_HEADERS });
   }
   if (!isSafeSegment(slug)) {
-    return missing();
+    return missing(request);
   }
+  const company = optionalCompany(
+    api,
+    request.signal,
+    api.indexingEnabled || Boolean(api.inquiryOrigin),
+  );
   try {
-    const [{ item, path, whatsapp, related }, registration] = await Promise.all([
+    const [{ item, path, branch, related }, registration] = await Promise.all([
       listingDetails(api, slug, request.signal),
-      api.origin && (api.indexingEnabled || api.inquiryOrigin)
-        ? optionalCompany(api, { signal: request.signal })
-        : null,
+      company,
     ]);
     const origin = item.availability === "sold" ? null : (registration?.origin ?? null);
     const inquiryOrigin = item.interestRequestsEnabled && api.inquiryOrigin ? origin : null;
@@ -64,6 +66,7 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
       {
         state: "ready" as const,
         page,
+        brand: branch?.brand ?? registration?.brand ?? null,
         organization: api.organizationSlug,
         slug,
         item: {
@@ -79,8 +82,8 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
             address,
             publicPhone,
             publicEmail,
-            whatsappNumber: whatsapp?.whatsappNumber ?? null,
-            whatsappMessage: whatsapp?.whatsappMessage ?? null,
+            whatsappNumber: branch?.whatsappNumber ?? null,
+            whatsappMessage: branch?.whatsappMessage ?? null,
           },
           ...(availability !== "sold" &&
             isDealershipSlug(dealership.slug) && {
@@ -94,10 +97,11 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
       { headers },
     );
   } catch (error) {
+    const brand = (await company)?.brand ?? null;
     if (error instanceof OrimetricsError && error.status === 404) {
-      return missing();
+      return missing(request, brand);
     }
-    return failed(error, request);
+    return failed(error, request, brand);
   }
 };
 
@@ -113,21 +117,25 @@ export const readCollection = async (args: PageRequest, home = false) => {
   const filters = home
     ? { limit: 3, sort: "newest" as const }
     : browseFilters(new URL(request.url).searchParams);
+  const company = optionalCompany(api, request.signal, api.indexingEnabled);
   if (!filters) {
-    return data({ state: "invalid" as const }, { status: 400, headers: DOCUMENT_HEADERS });
+    return data(
+      { state: "invalid" as const, brand: (await company)?.brand ?? null },
+      { status: 400, headers: DOCUMENT_HEADERS },
+    );
   }
   try {
-    const verify = api.indexingEnabled && api.origin;
-    const [page, registration] = await Promise.all([
+    const slug = filters.dealership?.length === 1 ? filters.dealership[0] : null;
+    const [page, registration, branch] = await Promise.all([
       api.vehicles.list(filters, { signal: request.signal }),
-      verify ? optionalCompany(api, { signal: request.signal }) : null,
+      company,
+      slug ? optionalBranch(api, slug, request.signal) : null,
     ]);
-    let companyName = registration?.name || page.listings[0]?.company.name;
-    if (!companyName && SITE.name !== DEFAULT_NAME) {
-      companyName = SITE.name;
-    } else if (!companyName && !verify) {
-      companyName = (await optionalCompany(api, { signal: request.signal, timeoutMs: 2000 }))?.name;
-    }
+    const brand = branch?.brand ?? registration?.brand ?? null;
+    const companyName =
+      brand?.name ||
+      page.listings[0]?.company.name ||
+      (SITE.name !== DEFAULT_NAME ? SITE.name : undefined);
     const { page: published, headers } = publication(
       api,
       args,
@@ -140,6 +148,7 @@ export const readCollection = async (args: PageRequest, home = false) => {
       {
         state: "ready" as const,
         page: published,
+        brand,
         cards,
         total: page.total,
         discovery: home && cards.length ? discoveryLinks(page.facets) : null,
@@ -158,6 +167,6 @@ export const readCollection = async (args: PageRequest, home = false) => {
       { headers },
     );
   } catch (error) {
-    return failed(error, request);
+    return failed(error, request, (await company)?.brand ?? null);
   }
 };

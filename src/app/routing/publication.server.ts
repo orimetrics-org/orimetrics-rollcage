@@ -4,7 +4,8 @@ import type { LoaderFunctionArgs } from "react-router";
 
 import { DOCUMENT_HEADERS, LIVE } from "@app/routing/headers";
 
-import { isSafeSegment } from "@app/config/environment";
+import { isDealershipSlug, isSafeSegment } from "@app/config/environment";
+import { siteBrand } from "@app/config/branding.server";
 
 export const registeredOrigin = (api: SiteClient, profile: OrganizationProfile) => {
   const { company, website } = profile;
@@ -22,7 +23,7 @@ const readCompany = async (api: SiteClient, options: RequestOptions) => {
   if (profile.company.slug !== api.organizationSlug || !name) {
     return null;
   }
-  return { name, origin: registeredOrigin(api, profile) };
+  return { name, origin: registeredOrigin(api, profile), brand: siteBrand(api, profile) };
 };
 
 export const readRegistration = async (api: SiteClient, signal: AbortSignal) => {
@@ -33,13 +34,21 @@ export const readRegistration = async (api: SiteClient, signal: AbortSignal) => 
   return company?.origin ? company : null;
 };
 
-// The public name is useful on empty results even on an unregistered preview.
+// Branding is public, including on a preview with no registered website.
 // Only an exact registration can supply the origin used by search or intake.
-export const optionalCompany = async (api: SiteClient, options: RequestOptions) => {
+export const optionalCompany = async (
+  api: SiteClient,
+  signal: AbortSignal,
+  verifyRegistration = false,
+) => {
   try {
-    return await readCompany(api, options);
+    // Preserve the SDK timeout for launch checks, bound optional branding reads.
+    return await readCompany(
+      api,
+      api.origin && verifyRegistration ? { signal } : { signal, timeoutMs: 2000 },
+    );
   } catch (error) {
-    if (options.signal?.aborted) {
+    if (signal.aborted) {
       throw error;
     }
     return null;
@@ -54,8 +63,6 @@ export const listingPath = (api: SiteClient, item: VehicleListing) => {
 };
 
 export type PageRequest = Pick<LoaderFunctionArgs, "request" | "url">;
-
-export const isDealershipSlug = (slug: string) => isSafeSegment(slug) && slug.length <= 200;
 
 export const dealershipPath = (slug: string) => {
   if (!isDealershipSlug(slug)) {

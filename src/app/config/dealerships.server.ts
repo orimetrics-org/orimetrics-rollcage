@@ -10,6 +10,8 @@ import type { PageRequest } from "@app/routing/publication.server";
 import { OrimetricsError, serializeVehicleFilters } from "@orimetrics/sdk";
 import { data, redirect } from "react-router";
 import { siteClient } from "@app/config/environment.server";
+import { isDealershipSlug } from "@app/config/environment";
+import { publicBranding, siteBrand } from "@app/config/branding.server";
 import {
   directContact,
   readBranchProfile,
@@ -17,13 +19,8 @@ import {
 } from "@app/config/profiles.server";
 import { vehicleCard } from "@app/config/vehicleCard.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
-import {
-  dealershipPath,
-  isDealershipSlug,
-  publication,
-  registeredOrigin,
-} from "@app/routing/publication.server";
-import { failed, missing } from "@app/routing/responses.server";
+import { dealershipPath, publication, registeredOrigin } from "@app/routing/publication.server";
+import { errorBrand, failed, missing } from "@app/routing/responses.server";
 
 const pageSize = 6;
 
@@ -33,9 +30,6 @@ const networks = [
   ["TikTok", "tiktokUrl"],
   ["YouTube", "youtubeUrl"],
 ] as const;
-
-const displayColor = (color: string | null) =>
-  color && /^#[0-9a-f]{6}$/iu.test(color) ? color : null;
 
 const business = (
   name: string,
@@ -57,9 +51,7 @@ const business = (
     name: name.trim(),
     ...directContact(contact),
     social,
-    logo: branding.logo ? logoUrl() : null,
-    primary: displayColor(branding.primaryColor),
-    accent: displayColor(branding.accentColor),
+    ...publicBranding(branding, logoUrl),
   };
 };
 
@@ -83,7 +75,7 @@ const directoryPage = async <T extends object>(
   const offsets = new URL(request.url).searchParams.getAll("offset");
   const offset = Number(offsets[0] ?? 0);
   if (offsets.length > 1 || !Number.isInteger(offset) || offset < 0 || offset > 100000) {
-    return missing();
+    return missing(request);
   }
   try {
     const profile = await api.organization.getProfile({
@@ -98,6 +90,7 @@ const directoryPage = async <T extends object>(
       {
         state: "ready" as const,
         page,
+        brand: siteBrand(api, profile),
         ...project(api, profile, origin),
         offset,
         total,
@@ -112,15 +105,16 @@ const directoryPage = async <T extends object>(
 };
 
 export const readLocations = (args: PageRequest) =>
-  directoryPage(args, "/sell", (api, { company, contact, dealerships }, origin) => ({
-    company: { name: company.name, slug: company.slug },
-    contact: directContact(contact),
+  directoryPage(args, "/sell", (api, profile, origin) => ({
+    company: { name: profile.company.name, slug: profile.company.slug },
+    contact: directContact(profile.contact),
     origin: api.appraisalOrigin ? origin : null,
-    locations: dealerships.items.map(({ slug, name, city, contact }) => ({
-      slug,
-      name,
-      city,
-      contact: directContact(contact),
+    locations: profile.dealerships.items.map((item) => ({
+      slug: item.slug,
+      name: item.name,
+      city: item.city,
+      brand: siteBrand(api, profile, item),
+      contact: directContact(item.contact),
     })),
   }));
 
@@ -161,7 +155,7 @@ export const readDealership = async (args: PageRequest, slug: string) => {
     return data({ state: "setup" as const }, { status: 503, headers: DOCUMENT_HEADERS });
   }
   if (!isDealershipSlug(slug)) {
-    return missing();
+    return missing(request);
   }
   try {
     const { profile, item } = await readBranchProfile(api, slug, { signal: request.signal });
@@ -181,6 +175,7 @@ export const readDealership = async (args: PageRequest, slug: string) => {
         state: "ready" as const,
         page,
         location,
+        brand: siteBrand(api, profile, item),
         company: business(
           profile.company.name,
           profile.contact,
@@ -193,8 +188,8 @@ export const readDealership = async (args: PageRequest, slug: string) => {
     );
   } catch (error) {
     if (error instanceof OrimetricsError && error.status === 404) {
-      return missing();
+      return missing(request);
     }
-    return failed(error, request);
+    return failed(error, request, await errorBrand(request));
   }
 };

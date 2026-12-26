@@ -9,6 +9,7 @@ import { pageMetadata } from "@app/routing/metadata";
 import { AppraisalLocations } from "@features/intake/index.intake";
 
 import { SITE } from "@app/config/site";
+import { AppraisalBrand } from "@app/layout/AppraisalBrand";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
 import Icon from "@shared/ui/Icon/Icon";
 import styles from "@app/routes/sell.module.css";
@@ -26,6 +27,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) =>
 
 const SellRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   const { search } = useLocation();
+  const onSelectionChange = React.useContext(AppraisalBrand);
   const { sell } = SITE;
   const ready = loaderData.state === "ready";
   let description = sell.description;
@@ -57,6 +59,7 @@ const SellRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
         <AppraisalLocations
           key={JSON.stringify([loaderData.company.slug, loaderData.origin, loaderData.offset])}
           company={loaderData.company}
+          onSelectionChange={onSelectionChange}
           contact={loaderData.contact}
           locations={loaderData.locations}
           origin={loaderData.origin}

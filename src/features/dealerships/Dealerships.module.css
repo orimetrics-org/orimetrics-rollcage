@@ -177,6 +177,10 @@
     var(--accent, var(--color-highlight)) 70%
   );
 }
+.mark:has(img) {
+  background: var(--color-logo-surface);
+  color: transparent;
+}
 .mark img {
   position: absolute;
   inset: 0;
@@ -184,7 +188,7 @@
   height: 100%;
   object-fit: contain;
   padding: var(--space-2);
-  background: var(--color-on-accent);
+  filter: var(--logo-shadow);
 }
 .banner .mark {
   width: clamp(3.75rem, 6vw, 5.5rem);

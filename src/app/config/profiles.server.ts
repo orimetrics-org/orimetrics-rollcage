@@ -5,7 +5,9 @@ import type {
   VehicleListing,
 } from "@orimetrics/sdk";
 import type { SiteClient } from "@app/config/environment.server";
-import { isDealershipSlug, registeredOrigin } from "@app/routing/publication.server";
+import { siteBrand } from "@app/config/branding.server";
+import { isDealershipSlug } from "@app/config/environment";
+import { registeredOrigin } from "@app/routing/publication.server";
 
 export const validatedDealerships = (
   api: SiteClient,
@@ -83,14 +85,8 @@ export const directContact = (contact: PublicContact) => ({
   ...whatsApp(contact),
 });
 
-export const vehicleWhatsApp = async (
-  api: SiteClient,
-  listing: VehicleListing,
-  path: string,
-  signal: AbortSignal,
-) => {
-  const slug = listing.dealership.slug;
-  if (listing.availability === "sold" || !isDealershipSlug(slug)) {
+export const optionalBranch = async (api: SiteClient, slug: string, signal: AbortSignal) => {
+  if (!isDealershipSlug(slug)) {
     return null;
   }
   try {
@@ -98,17 +94,36 @@ export const vehicleWhatsApp = async (
     if (item.slug !== slug) {
       return null;
     }
-    const origin = registeredOrigin(api, profile);
-    return whatsApp(item.contact, {
-      vehicleTitle: listing.title,
-      price: "USD " + listing.askingPriceUsd,
-      vehicleUrl: origin ? origin + path : null,
-    });
+    return { profile, item, brand: siteBrand(api, profile, item) };
   } catch (error) {
     if (signal.aborted) {
       throw error;
     }
-    // A missing or unavailable branch cannot take the published listing offline.
+    // A missing branch cannot take published inventory offline.
     return null;
   }
+};
+
+export const vehicleBranch = async (
+  api: SiteClient,
+  listing: VehicleListing,
+  path: string,
+  signal: AbortSignal,
+) => {
+  if (listing.availability === "sold") {
+    return null;
+  }
+  const branch = await optionalBranch(api, listing.dealership.slug, signal);
+  if (!branch) {
+    return null;
+  }
+  const origin = registeredOrigin(api, branch.profile);
+  return {
+    brand: branch.brand,
+    ...whatsApp(branch.item.contact, {
+      vehicleTitle: listing.title,
+      price: "USD " + listing.askingPriceUsd,
+      vehicleUrl: origin ? origin + path : null,
+    }),
+  };
 };

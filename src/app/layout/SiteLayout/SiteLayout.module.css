@@ -60,6 +60,7 @@
 .navigation a[aria-current="page"] {
   color: var(--color-on-inverse);
   text-decoration: underline;
+  text-decoration-color: var(--color-underline, currentColor);
   text-underline-offset: 0.6em;
 }
 .header :focus-visible {

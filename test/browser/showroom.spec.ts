@@ -316,9 +316,10 @@ test("browser history restores collection focus and direct details have a safe r
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await page.goto("/dev/showroom?vehicle=sample-hatchback");
   await page.getByRole("link", { name: "Back to vehicles", exact: true }).click();
+  await expect(page).toHaveURL("/dev/showroom#collection");
   await expect(page.getByRole("article")).toHaveCount(4);
   await expect(
-    page.getByRole("article").filter({ hasText: "City hatchback" }).getByRole("link"),
+    page.getByRole("link", { name: "View vehicle: City hatchback", exact: true }),
   ).toBeFocused();
   // A shared detail URL can contain filters that exclude its vehicle. Fall back to the collection.
   await page.goto("/dev/showroom?q=no-match&vehicle=sample-suv");

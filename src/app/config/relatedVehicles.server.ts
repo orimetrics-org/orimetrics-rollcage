@@ -1,9 +1,8 @@
 import type { VehicleListing } from "@orimetrics/sdk";
 import type { SiteClient } from "@app/config/environment.server";
 import { serializeVehicleFilters } from "@orimetrics/sdk";
-import { isSafeSegment } from "@app/config/environment";
+import { isDealershipSlug, isSafeSegment } from "@app/config/environment";
 import { vehicleCard } from "@app/config/vehicleCard.server";
-import { isDealershipSlug } from "@app/routing/publication.server";
 
 const cardLimit = 3;
 type Match = { key: "vehicleType" | "brand" | "dealership"; value: string; label: string };

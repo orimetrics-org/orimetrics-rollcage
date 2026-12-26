@@ -262,8 +262,8 @@ photographic hero, two weights of Manrope, a dark header, and clear search contr
 the browsing hierarchy. Warm white content regions use a compact section rhythm, fine rules,
 and familiar controls. Midnight Blue is the starting palette for each client.
 
-Keep brand values in `src/theme/brand.css`, component rules in their colocated CSS
-Modules, and the dealership name, logos, copy, and hero imagery in `src/app/config/site.ts`.
+Keep default brand values in `src/theme/brand.css`, component rules in their colocated CSS
+Modules, and local name and logo overrides, copy and hero imagery in `src/app/config/site.ts`.
 The public home uses published listings when connected. Without an organization, a short
 notice explains that search is unavailable. Sample vehicles, prices, and fictional brands
 belong only in the local showroom.
@@ -276,6 +276,11 @@ belong only in the local showroom.
 - Native GET search, a collapsible mobile navigation, visible focus, and honest status feedback.
 
 ## Colors
+
+The values above describe Midnight Blue. With public branding enabled, `src/theme/branding.ts`
+derives a dark surface from the primary color and action and highlight tones from the accent.
+It adjusts lightness for contrast, retaining published colors that already fit their role.
+Components continue to use semantic tokens. Feedback colors stay independent of the palette.
 
 ### Primary
 
@@ -332,8 +337,9 @@ text. Native controls inherit the body font. Body size follows the browser defau
   the availability notice, mobile quick searches and footer copyright.
   `badge` is reserved for the small vehicle media label.
 - **Prices:** card and detail prices use `price` and `detail-price` with tabular numerals.
-- **Brand:** the logo fallback pairs the business name with uppercase initials. Use `brand`
-  with an outlined mark in the header and `footer-brand` with a filled mark in the footer.
+- **Brand:** compact public logos sit on a lightly tinted tile beside the business name.
+  Wide wordmarks stand alone. The fallback pairs the name with uppercase initials, outlined
+  in the header and filled in the footer.
 
 Headings balance lines, including the deliberately line-broken hero. Headings and paragraphs wrap
 long content. Keep interface copy English-only.
@@ -555,7 +561,7 @@ The directory and profiles share a coastal showroom banner. On phones the image 
 above the title. Cards place city and name beside the logo or initials. Public brand
 colors accent the mark. The footer of each card separates the profile link from the
 inventory shortcut. A single dealership spans the row. The company contact panel
-uses a pale blue background to distinguish it from the location cards.
+uses a pale brand tint to distinguish it from the location cards.
 
 Profiles group directions, direct contact links and social accounts above the newest
 vehicle cards. Omit unavailable details. A failed inventory request keeps contacts visible.

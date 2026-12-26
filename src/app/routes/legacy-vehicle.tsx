@@ -7,8 +7,9 @@ import { redirect } from "react-router";
 import { isSafeSegment } from "@app/config/environment";
 import { getEnvironment } from "@app/config/environment.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
+import { missing } from "@app/routing/responses.server";
 
-export const loader = ({ params, url }: LoaderFunctionArgs) => {
+export const loader = ({ params, url, request }: LoaderFunctionArgs) => {
   const { organizationSlug } = getEnvironment();
   const listingSlug = params.listingSlug;
 
@@ -18,7 +19,7 @@ export const loader = ({ params, url }: LoaderFunctionArgs) => {
     !listingSlug ||
     !isSafeSegment(listingSlug)
   ) {
-    throw new Response(null, { status: 404, headers: DOCUMENT_HEADERS });
+    return missing(request);
   }
 
   return redirect(`/vehicles/${encodeURIComponent(listingSlug)}${url.search}`, {

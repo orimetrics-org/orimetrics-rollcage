@@ -500,6 +500,22 @@ a single match, long labels, independent touch scrolling, keyboard controls and 
 open inquiry draft. Verify matching and branch inventory on the registered website
 before launch.
 
+## Public website branding
+
+The shared header, footer and page colors now follow the published company identity.
+Dealership profiles, inventory filtered to one location, active vehicle pages and the
+selected appraisal use the branch's resolved branding. Missing images fall back to
+initials. The theme derives readable action, highlight and background tones from
+validated colors and retains Midnight Blue without a palette. Local settings can
+override the name and logos or keep the site's own colors.
+
+Validation covers formatting, lint, strict types, Node and Vercel builds, 36 server
+tests and 250 Chromium checks. Reviewed desktop and mobile fixtures from 320px to
+1920px, including light and dark logos, wide wordmarks, long names, extreme colors,
+navigation, failed reads and the default palette. A separate local build with custom
+logos, name and colors passed all 36 server tests and eight branding checks. Verify
+the real company and branch artwork and colors on the hosted site before launch.
+
 ## Remaining v1 milestones
 
 Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

@@ -32,4 +32,19 @@
   --color-highlight: #d4e1f7;
   --color-highlight-hover: #e4ecfb;
   --color-on-highlight: var(--color-inverse);
+  --color-logo-surface: color-mix(in srgb, var(--color-inverse) 12%, var(--color-background));
+  --logo-shadow: drop-shadow(0 0.5px 0.8px rgb(0 0 0 / 46%));
+}
+
+/* The document supplies contrast-checked base tones only for published palettes. */
+:root[data-branded] {
+  --color-underline: color-mix(
+    in srgb,
+    var(--brand-accent, var(--color-highlight)) 30%,
+    var(--color-highlight)
+  );
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 80%, black);
+  --color-inverse-muted: color-mix(in srgb, var(--color-inverse) 21%, white);
+  --color-inverse-border: color-mix(in srgb, var(--color-inverse) 80%, white);
+  --color-highlight-hover: color-mix(in srgb, var(--color-highlight) 60%, white);
 }

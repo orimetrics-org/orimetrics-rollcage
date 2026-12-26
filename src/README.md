@@ -53,17 +53,23 @@ these components. No sample data or SDK model lives in a feature. The image comp
 missing URLs and failures, including failures before hydration. Oxlint enforces app/feature/shared
 boundaries and restricts cross-feature private imports. Add an owner rule for each new feature.
 
-Brand, Icon, and UnavailablePage are shared presentation. Site configuration owns business name,
-header/footer logo paths, hero imagery, all home editorial groups, and footer prose. Home exports the `HomeContent`
+Brand, Icon, and UnavailablePage are shared presentation. Site configuration owns name and logo
+overrides, the public color switch, hero imagery, all home editorial groups, and footer prose. Home exports the `HomeContent`
 presentation contract; application configuration supplies its values without reversing dependencies. The local `/dev/showroom` composes
 fixtures, filters, and sample details. It is excluded from the production router.
 App loaders use the official SDK through `config/inventory.server.ts` and `config/dealerships.server.ts`. Home, inventory and dealership profiles share the same vehicle card projection. No configured organization means no remote requests. The sell route renders paginated public locations and contacts even when online appraisals are off.
 
 `config/profiles.server.ts` validates branch identity and projects contact details. It
 resolves WhatsApp messages on the server before `shared/ui/ContactLinks/WhatsAppLink`
-encodes them. A missing branch profile drops only the vehicle's WhatsApp link.
-`routing/publication.server.ts` separates a verified company name from a registered
-website origin so empty searches can retain the brand with indexing disabled.
+encodes them. A missing branch profile drops the vehicle's WhatsApp link and falls back
+to the company brand. `routing/publication.server.ts` separates public identity from the
+registered website origin.
+
+`config/branding.server.ts` projects the SDK's company and branch branding into a
+`SiteBrand` for the current route. `root.tsx` applies the selected logo and the tones
+from `theme/branding.ts` to the server-rendered document and on navigation. The sell
+route reports the chosen slug through `AppraisalBrand` so the layout can reuse its
+loaded locations. No separate browser profile request or saved preference is needed.
 
 Home, the showroom, the sell page, the dealership routes, connected inventory and successfully loaded public vehicle details use the full-width shell.
 Other pages keep their contained layout.

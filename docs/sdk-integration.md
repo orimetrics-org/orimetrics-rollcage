@@ -12,9 +12,8 @@ response's `total`, `facets.brand` and `facets.vehicleType` for inventory-wide c
 a second inventory request nor a full catalog download is needed.
 
 Each facet link displays the public label and encodes the option value in `/vehicles`.
-Home and inventory both accept searches up to 200 characters. On empty results, a site
-using the default name can read the public company name even with indexing off. This
-lookup checks the organization slug and never enables indexing or visitor submissions.
+Home and inventory both accept searches up to 200 characters. The company profile supplies
+the public name and branding even on empty results and read-only previews.
 
 ## Inventory filters and sorting
 
@@ -54,11 +53,25 @@ inconsistent read returns 503. Request the three newest vehicles with the branch
 the `dealership` filter. Suppress the preview if the listing request fails or returns
 vehicles belonging to another dealership. A separate link opens the filtered inventory.
 
-Use the SDK logo helpers only for published logos. Allow six-digit hex colors for decorative
-details and HTTPS social links without credentials. Keep phone extensions readable. Use
+Allow HTTPS social links without credentials. Keep phone extensions readable. Use
 the published address and optional city for directions. Keep an inherited company address
 unchanged even when the branch has a different city. Dealership pages and Sell your car
 use plain WhatsApp greetings. A template requiring a vehicle leaves the message empty.
+
+## Public branding
+
+Read `organization.getProfile({ limit: 1 })` alongside inventory and listing requests.
+Validate the company slug and name independently of website registration. Only a matching
+registration and the existing launch switches can enable indexing or visitor submissions.
+Use the directory and sell page's existing profile reads for their branding. A single
+dealership filter can use `dealerships.getProfile` for local overrides. Vehicle pages
+share the WhatsApp profile read. Optional branding reads have a two-second timeout.
+
+Publish only the name, SDK logo URL and validated six-digit hex colors to the layout.
+Use `organization.logoUrl()` or `dealerships.logoUrl(slug)` when a logo is present.
+Never use the raw logo path as a browser URL. Resolve each field separately. Only a
+company response with one active dealership can fill company defaults from a branch.
+See [public branding](customization.md#public-branding) for page scope and local overrides.
 
 ## Listing photos and WhatsApp
 

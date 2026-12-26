@@ -7,7 +7,7 @@ A lightweight, brand-neutral React website template for Orimetrics dealerships.
 Follow the guide in [English](https://www.orimetrics.com/docs/) or [Spanish](https://www.orimetrics.com/es/documentacion/). The starter website is in English.
 
 1. [Create an Orimetrics account](https://app.orimetrics.com/auth/register). [Prepare your public contacts and inventory](docs/deployment.md#prepare-orimetrics) and copy your organization slug.
-2. [Create a private GitHub copy](https://github.com/orimetrics-org/orimetrics-rollcage/generate) in your own account. Give your coding assistant the request below, your logo and an approved photo. Check the result on a phone and computer.
+2. [Create a private GitHub copy](https://github.com/orimetrics-org/orimetrics-rollcage/generate) in your own account. Review your public logo and colors in Orimetrics. Give your coding assistant the request below and an approved photo. Check the result on a phone and computer.
 3. [Import your copy into a Node 24 host](docs/deployment.md). Set only `ORIMETRICS_ORGANIZATION_SLUG` to your slug and redeploy. Search for your published vehicle in a private window. Check the price, photos, location and contact links.
 4. Connect your domain over HTTPS. Give Orimetrics the exact address and slug for [verification and QR setup](docs/deployment.md#operator-checklist). Scan a new code before printing.
 5. **Stop at read-only preview for now.** Local checks passed. Hosted verification is still open. Leave [inquiries](docs/deployment.md#vehicle-inquiries), [appraisals](docs/deployment.md#appraisal-requests) and [search indexing](docs/deployment.md#launch-in-search) off until cleared. You can enable or pause each separately.
@@ -43,8 +43,9 @@ plain CSS, and CSS Modules. There is no database or ERP login in this website.
 For connected development, set the same slug when starting the server, for example
 `ORIMETRICS_ORGANIZATION_SLUG=example-motors bun run dev` with your real slug. Leave it unset for a design preview. No private keys, cookies or passwords belong here.
 
-Midnight Blue is the only theme. Edit [brand.css](src/theme/brand.css) for colors, fonts, and corner radii
-and [site.ts](src/app/config/site.ts) for business details, logos, photos, and copy.
+Midnight Blue is the default theme. Connected websites automatically use the [public logo and colors](docs/customization.md#public-branding)
+from Orimetrics. Edit [brand.css](src/theme/brand.css) for theme defaults, fonts and corner radii
+and [site.ts](src/app/config/site.ts) for branding overrides, photos and copy.
 
 Open `/dev/showroom` for the full dealership design with clearly labelled sample listings, filters,
 vehicle details, new/used sections, and brand browsing. These vehicles and prices are illustrative, never public

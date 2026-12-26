@@ -7,18 +7,30 @@ import styles from "@app/layout/SiteFooter/SiteFooter.module.css";
 
 interface SiteFooterProps {
   siteName: string;
+  publicLogoSrc: string | null;
   homeHref: string;
   vehiclesHref: string;
   sellHref: string;
 }
 
-const SiteFooter: React.FC<SiteFooterProps> = ({ siteName, homeHref, vehiclesHref, sellHref }) => (
+const SiteFooter: React.FC<SiteFooterProps> = ({
+  siteName,
+  publicLogoSrc,
+  homeHref,
+  vehiclesHref,
+  sellHref,
+}) => (
   <footer className={styles.footer}>
     <div className={styles.inner}>
       <div className={styles.primary}>
         <div className={styles.identity}>
           <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
-            <Brand name={siteName} logoSrc={SITE.footerLogoSrc} variant="footer" />
+            <Brand
+              name={siteName}
+              logoSrc={SITE.footerLogoSrc ?? SITE.logoSrc}
+              publicLogoSrc={publicLogoSrc}
+              variant="footer"
+            />
           </Link>
           {SITE.footer.description && <p>{SITE.footer.description}</p>}
         </div>

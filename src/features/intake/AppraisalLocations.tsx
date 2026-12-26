@@ -15,6 +15,7 @@ type Contact = Pick<
 >;
 
 interface AppraisalLocationsProps {
+  onSelectionChange: ((slug: string | null) => void) | null;
   company: OrganizationProfile["company"];
   contact: Contact;
   locations: (Pick<PublicDealership, "name" | "slug" | "city"> & { contact: Contact })[];
@@ -29,6 +30,7 @@ const hasContact = (contact: Contact) =>
   Boolean(contact.publicPhone || contact.publicEmail || contact.whatsappNumber);
 
 const AppraisalLocations: React.FC<AppraisalLocationsProps> = ({
+  onSelectionChange,
   company,
   contact,
   locations,
@@ -44,6 +46,10 @@ const AppraisalLocations: React.FC<AppraisalLocationsProps> = ({
   const heading = React.useRef<HTMLHeadingElement>(null);
   const enabled = hydrated && origin === window.location.origin;
   const selected = enabled && locations.find((item) => item.slug === selection);
+  React.useEffect(() => {
+    onSelectionChange?.(selected ? selected.slug : null);
+    return () => onSelectionChange?.(null);
+  }, [onSelectionChange, selected]);
   const choosing = enabled && locations.length > 0;
   const single = total === 1 && locations.length === 1;
   let title = "Dealership locations";

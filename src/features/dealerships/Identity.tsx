@@ -40,6 +40,7 @@ const Identity: React.FC<IdentityProps> = ({ business }) => {
         <img
           ref={inspect}
           src={logo}
+          referrerPolicy="no-referrer"
           alt=""
           width="80"
           height="64"

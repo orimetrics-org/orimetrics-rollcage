@@ -1,10 +1,9 @@
 import React from "react";
 
-import { DOCUMENT_HEADERS } from "@app/routing/headers";
+import type { LoaderFunctionArgs } from "react-router";
+import { missing } from "@app/routing/responses.server";
 
-export const loader = (): never => {
-  throw new Response(null, { status: 404, headers: DOCUMENT_HEADERS });
-};
+export const loader = ({ request }: LoaderFunctionArgs) => missing(request);
 
 const NotFoundRoute = (): React.JSX.Element | null => null;
 

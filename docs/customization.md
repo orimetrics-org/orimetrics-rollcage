@@ -33,8 +33,31 @@ with the components or routes that own their behavior. They are not dealership m
 Ask your agent for a tested functional change if those need to change; editing copy never enables
 inventory, reservations, appraisals, or submissions.
 
-Set `logoSrc` to a file in `public/` (for example `/images/your-logo.svg`); `footerLogoSrc` can use
-a version made for the dark footer. Both navigation and footer now use dark surfaces. A missing logo falls back to the business name and initials.
+## Public branding
+
+With an organization slug configured, the site automatically uses the public company logo
+and colors from Orimetrics. A company with one active dealership can use that location's
+logo or colors to fill missing company settings. With multiple locations, the homepage,
+general inventory, directory and unselected appraisal page use the company identity.
+
+Opening a dealership, filtering inventory to one location, viewing an available or reserved
+vehicle, or selecting an appraisal location applies that dealership's branding. Missing
+settings inherit from the company. Clearing the location restores the company identity.
+The business name stays consistent across locations.
+
+The header and footer pair a compact logo with the business name. Wide wordmarks stand
+alone once loaded. If the image fails, visitors see initials and the business name.
+To use your own wordmark, set `SITE.logoSrc` to a path in `public/` such as
+`/images/your-logo.svg`. Set `SITE.footerLogoSrc` for a separate footer version.
+Local wordmarks sit directly on dark backgrounds. Leave both settings at `null` to
+follow the published logo.
+
+The primary color sets the dark surfaces. The accent supplies highlights, actions and
+focus outlines. The site adjusts shades to keep text legible and can build the palette
+from either color alone. Without usable colors it keeps Midnight Blue. Set
+`SITE.usePublicColors` to `false` to keep the [local theme](#change-the-visual-style)
+while still using public logos. Check transparent logos, hero text and buttons on a phone
+and computer after publishing changes.
 
 ## Dealerships
 
@@ -45,13 +68,12 @@ Replace it with approved photography and check the desktop and phone crops.
 Orimetrics supplies the public company and dealership names, cities, addresses, contact
 options, social accounts, colors and logos. Review each location under **Public presence**,
 including inherited company details. Check that the published address opens the right
-destination in Google Maps. Missing logos fall back to initials. The public colors accent
-the logo area while the site theme controls text, buttons and focus outlines.
+destination in Google Maps. Each directory card uses its own logo or initials and color strip.
 
 ## Footer
 
-The footer shows `footerLogoSrc` in a 216 × 48px space or uses the dealership name with
-its initials. Use a short sign-off for `footer.description`. The copyright line includes the
+The footer follows the header logo unless you supply a dedicated `footerLogoSrc` for its
+216 × 48px space. Use a short sign-off for `footer.description`. The copyright line includes the
 business name automatically. Set `footer.closingLine` to any additional wording. Leave either
 text field empty to omit it.
 
@@ -81,14 +103,14 @@ business information accurate. Website configuration is public: never add passwo
 ## Appraisal section
 
 The final homepage panel uses `home.sellImage` in `src/app/config/site.ts`. Choose a decorative
-2:1 photograph with the focal point just left of center. The photo fades into the Midnight Blue
+2:1 photograph with the focal point just left of center. The photo fades into the dark
 background on the right and stacks above the text on phones. Keep the image free of text.
 Set `home.sellTitle` to a short headline and `home.sellDescription` to one sentence. The
 **Sell your car** link opens `/sell`. The section shares its colors and typography with the hero.
 
 ## Change the visual style
 
-Start in [brand.css](../src/theme/brand.css). Midnight Blue is the only shipped theme.
+Start in [brand.css](../src/theme/brand.css). Midnight Blue is the default theme.
 To replace it, keep the variable names and change their values. The public site and local previews
 load this file automatically. No component edits or theme registration are needed.
 

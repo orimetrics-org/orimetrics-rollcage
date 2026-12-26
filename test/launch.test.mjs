@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { createRequestHandler } from "react-router";
+import { DEFAULT_NAME, SITE } from "../src/app/config/site.ts";
 import * as build from "../build/server/index.js";
 import { inventory } from "./inventory.mjs";
 
@@ -263,6 +264,114 @@ test("the sitemap reads every dealership page and discards inconsistent results"
   }
 });
 
+const companyBrand = { primary: "#11253F", accent: "#749CD1", scope: "" };
+const northBrand = { primary: "#17375D", accent: "#D79D54", scope: "/d/north" };
+const expectBrand = ({ body }, brand = {}) => {
+  const html = body.match(/<html\b[^>]*>/u)?.[0] ?? "";
+  for (const key of ["primary", "accent"]) {
+    const value = html.match(new RegExp("--brand-" + key + ':\\s*([^;"]+)', "u"))?.[1];
+    assert.equal(value?.toUpperCase(), SITE.usePublicColors ? brand[key] : undefined, key);
+  }
+  const expected =
+    brand.scope === undefined
+      ? null
+      : "https://eng.orimetrics.com/public/o/example-motors" + brand.scope + "/branding/logo";
+  const header = body.match(/<header\b[\s\S]*?<\/header>/u)?.[0];
+  const footer = body.match(/<footer\b[\s\S]*?<\/footer>/u)?.[0];
+  for (const [area, local] of [
+    [header, SITE.logoSrc],
+    [footer, SITE.footerLogoSrc ?? SITE.logoSrc],
+  ]) {
+    assert.ok(area);
+    const src = area.match(/<img\b[^>]*\bsrc="([^"]+)"/u)?.[1];
+    assert.equal(src?.replaceAll("&amp;", "&") ?? null, local ?? expected);
+  }
+};
+
+test("public branding follows the page scope even without registration or launch switches", async () => {
+  Object.assign(process.env, {
+    SITE_URL: "",
+    ORIMETRICS_INDEXING_ENABLED: "false",
+    ORIMETRICS_INQUIRIES_ENABLED: "false",
+    ORIMETRICS_APPRAISALS_ENABLED: "false",
+  });
+  for (const path of [
+    "/",
+    "/vehicles",
+    "/sell",
+    "/dealerships",
+    "/vehicles/sold",
+    "/vehicles?dealership=north&dealership=central",
+  ]) {
+    const page = await read(path);
+    assert.equal(page.status, 200, path);
+    expectPage(page);
+    expectBrand(page, companyBrand);
+  }
+  for (const path of ["/dealerships/north", "/vehicles/summit", "/vehicles?dealership=north"]) {
+    const page = await read(path);
+    assert.equal(page.status, 200, path);
+    expectPage(page);
+    expectBrand(page, northBrand);
+  }
+  for (const [path, status] of [
+    ["/missing", 404],
+    ["/vehicles?offset=-1", 400],
+  ]) {
+    const page = await read(path);
+    assert.equal(page.status, status, path);
+    expectBrand(page, companyBrand);
+  }
+});
+
+test("only a sole location can supply missing company branding on the homepage", async () => {
+  for (const sole of [false, true]) {
+    intercept = (body) => {
+      if (body.dealerships) {
+        body.branding = { primaryColor: null, accentColor: null, logo: null };
+        if (sole) {
+          body.dealerships.items = body.dealerships.items.slice(0, 1);
+          body.dealerships.total = 1;
+          body.dealerships.hasMore = false;
+        }
+      }
+    };
+    expectBrand(await read("/"), sole ? northBrand : {});
+  }
+});
+
+test("site branding validates colors individually and ignores raw logo paths and private fields", async () => {
+  intercept = (body) => {
+    if (body.branding) {
+      body.branding.primaryColor = "#11253F; background:url(https://unsafe.example)";
+      body.branding.logo.path = "https://unsafe.example/logo";
+      body.branding.privateKey = "unpublished-setting";
+    }
+  };
+  const home = await read("/");
+  expectBrand(home, { accent: companyBrand.accent, scope: "" });
+  assert.doesNotMatch(home.body, /unsafe\.example|unpublished-setting/u);
+});
+
+test("a foreign or unavailable company profile leaves unbranded inventory usable", async () => {
+  for (const offline of [false, true]) {
+    intercept = (body) => {
+      if (body.dealerships) {
+        if (offline) {
+          return new Response("upstream diagnostics", { status: 503 });
+        }
+        body.company.slug = "other";
+      }
+    };
+    const page = await read("/vehicles");
+    assert.equal(page.status, 200);
+    expectPage(page);
+    expectBrand(page);
+    assert.match(page.body, /href="\/vehicles\/sample-listing"/u);
+    assert.doesNotMatch(page.body, /upstream diagnostics/u);
+  }
+});
+
 test("the directory and individual dealerships render from their own public profiles", async () => {
   const reads = [];
   intercept = (body, url) => {
@@ -489,6 +598,10 @@ test("a vehicle cannot pick up another branch's WhatsApp or lose its listing to 
     };
     const page = await read("/vehicles/summit");
     assert.equal(page.status, 200, failure);
+    expectBrand(
+      page,
+      failure === "no-number" || failure === "bad-number" ? northBrand : companyBrand,
+    );
     assert.match(page.body, /Northline Summit/);
     assert.doesNotMatch(page.body, /wa\.me\//, failure);
     if (failure === "sold") {
@@ -742,7 +855,10 @@ test("empty searches keep the public company name independently of registration 
     if (scenario === "foreign" || scenario === "offline") {
       assert.doesNotMatch(page.body, /Summit Motors/);
     } else {
-      assert.match(page.body, /aria-label="Summit Motors home"/);
+      assert.match(page.body, /<title>Vehicles \| Summit Motors<\/title>/);
+      if (SITE.name === DEFAULT_NAME) {
+        assert.match(page.body, /aria-label="Summit Motors home"/);
+      }
     }
   }
 });

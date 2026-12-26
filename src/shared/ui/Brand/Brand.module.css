@@ -1,43 +1,86 @@
 .brand {
+  --mark-size: 2.5rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  max-width: 100%;
+  gap: var(--space-3);
   font-size: 1.05rem;
   font-weight: 750;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
-.brand img {
+.wordmark {
   object-fit: contain;
   object-position: left center;
 }
-.mark {
+.tile {
+  display: flex;
+  flex: none;
+  background: var(--color-logo-surface);
+  border-radius: var(--radius-control);
+}
+.logo {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  height: var(--mark-size);
+  width: auto;
+  min-width: var(--mark-size);
+  max-width: calc(var(--mark-size) * 2.5);
+  object-fit: contain;
+  padding: var(--space-1);
+  filter: var(--logo-shadow);
+}
+.tile[data-wide] .logo {
+  max-width: calc(var(--mark-size) * 4.5);
+}
+.brand[data-variant="header"] .name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.3;
+}
+.tile[data-wide] + .name {
+  display: none;
+}
+/* Browsers that render generated content on failed images can show initials even without scripts. */
+.logo::before {
+  content: attr(data-initials);
+  position: absolute;
+  inset: 0;
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+}
+.mark,
+.logo::before {
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-control);
   font-size: 0.875rem;
   letter-spacing: -0.04em;
   text-transform: uppercase;
 }
+.mark {
+  flex-shrink: 0;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-control);
+}
 .brand[data-variant="footer"] {
+  --mark-size: 3rem;
   gap: var(--space-4);
   font-size: clamp(1.375rem, 2vw, 1.75rem);
   letter-spacing: -0.04em;
   line-height: 1.15;
 }
 .brand[data-variant="footer"] .mark {
-  width: 3rem;
-  height: 3rem;
   border: none;
   background: var(--color-highlight);
   color: var(--color-on-highlight);
   font-size: 1.0625rem;
 }
-.brand[data-variant="footer"] img {
+.brand[data-variant="footer"] .wordmark {
   width: 13.5rem;
   height: 3rem;
 }
