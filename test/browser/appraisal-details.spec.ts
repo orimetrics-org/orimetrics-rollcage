@@ -114,6 +114,9 @@ test("section shortcuts focus their fields and reflect the selected dealership's
   page,
 }) => {
   const sections = page.getByRole("navigation", { name: "Appraisal sections" });
+  await expect(page.getByLabel("Vehicle photos (optional)")).toHaveAccessibleDescription(
+    /Up to 10 MB per photo/,
+  );
   await page.getByLabel("Make (required)").fill("Example");
   for (const [link, heading] of [
     ["Photos", "Vehicle photos (optional)"],

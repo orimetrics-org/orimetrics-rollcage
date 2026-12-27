@@ -71,6 +71,31 @@ test.beforeEach(async ({ page }) => {
   await page.route(north + "/form", (route) => reply(route, photoForm));
 });
 
+test("a readable photo limit still accepts the exact last byte and rejects a larger file", async ({
+  page,
+}) => {
+  const maxUploadBytes = 15 * 1024 * 1024;
+  await page.route(north + "/form", (route) =>
+    reply(route, { ...photoForm, photos: { ...photoForm.photos, maxUploadBytes } }),
+  );
+  await open(page);
+  await expect(picker(page)).toHaveAccessibleDescription(/Up to 15\.7 MB per photo/);
+  const drop = async (size: number) => {
+    const transfer = await page.evaluateHandle((bytes) => {
+      const files = new DataTransfer();
+      files.items.add(new File([new Uint8Array(bytes)], "side.png", { type: "image/png" }));
+      return files;
+    }, size);
+    await picker(page).dispatchEvent("drop", { dataTransfer: transfer });
+    await transfer.dispose();
+  };
+  await drop(maxUploadBytes);
+  await expect(page.getByText("1 of 4 photos selected")).toBeVisible();
+  await drop(maxUploadBytes + 1);
+  await expect(page.getByRole("alert")).toContainText("size limit");
+  await expect(page.getByText("1 of 4 photos selected")).toBeVisible();
+});
+
 test("dropped photos retain optional descriptions through a compatible notice change", async ({
   page,
 }) => {

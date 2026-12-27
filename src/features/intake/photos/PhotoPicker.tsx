@@ -58,11 +58,11 @@ const PhotoPicker: React.FC<PhotoPickerProps> = ({ policy, selection, onChange }
   const formats = policy.contentTypes
     .map((type) => type.replace("image/", "").toUpperCase())
     .join(", ");
-  const bytes = policy.maxUploadBytes.toLocaleString("en-US");
+  // Round the hint down so it never promises more than the exact byte limit.
   const size =
     policy.maxUploadBytes >= 1_000_000
-      ? `${(policy.maxUploadBytes / 1_000_000).toLocaleString("en-US", { maximumFractionDigits: 6 })} MB`
-      : `${bytes} bytes`;
+      ? `${Math.floor(policy.maxUploadBytes / 100_000) / 10} MB`
+      : `${policy.maxUploadBytes.toLocaleString("en-US")} ${policy.maxUploadBytes === 1 ? "byte" : "bytes"}`;
   const hint = `${formats} · Up to ${size} per photo. Vehicle photos only, no personal documents.`;
   const add = (files: File[]) => {
     if (files.length) {

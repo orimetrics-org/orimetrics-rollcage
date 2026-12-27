@@ -529,13 +529,15 @@ Keep Midnight Blue, public data boundaries and the separate hosted launch checks
   and share previews use the vehicle's own cover only on verified canonical pages.
 - Inquiries and appraisals validate phones against the same metadata as Engine. Visitors
   choose a country for local numbers and can correct errors without losing the draft.
+- The appraisal picker rounds its megabyte hint down to one decimal place. It still accepts
+  the exact byte limit from Engine and rejects a file one byte larger.
 - The production build omits showroom media and generation prompts. Development prepares
   SDK dependencies up front so the first showroom visit preserves other tabs.
 - [The local Engine check](sdk-integration.md#check-a-local-engine) uses the built router,
   anonymous SDK reads and an explicit loopback origin. It reports skipped workflows.
 
 Validation covered a frozen install, dependency audit, formatting, lint, strict types,
-Node and Vercel builds, 41 server tests and 256 Chromium checks. The bundled SDK matched
+Node and Vercel builds, 41 server tests and 258 Chromium checks. The bundled SDK matched
 the build from `6486c16`. All 12 public operations were compatible with Engine `2a18bf8`.
 A separate rehearsal used disposable PostgreSQL databases, synthetic records and isolated
 HTTPS. It covered fresh and upgraded accounts, no stock or locations, branded pages,
