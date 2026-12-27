@@ -4,6 +4,8 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [reactRouter()],
+  // First visiting inventory or opening a form must not reload other development tabs.
+  optimizeDeps: { include: ["@orimetrics/sdk", "libphonenumber-js/max"] },
   resolve: {
     alias: {
       "@app": fileURLToPath(new URL("./src/app", import.meta.url)),

@@ -55,20 +55,204 @@ const submit = async (page: Page, names: string[]) => {
 const accepted = (route: Route, photos: AppraisalPhoto[]) =>
   reply(route, { ...receipt, photos }, 202);
 
+const photoForm = {
+  ...form("north"),
+  photos: {
+    enabled: true,
+    maxPhotos: 4,
+    maxUploadBytes: 1024,
+    uploadSeconds: 300,
+    contentTypes: ["image/png", "image/jpeg"],
+  },
+};
+
 test.beforeEach(async ({ page }) => {
   await installSite(page, "fixture-appraisal");
+  await page.route(north + "/form", (route) => reply(route, photoForm));
+});
+
+test("a readable photo limit still accepts the exact last byte and rejects a larger file", async ({
+  page,
+}) => {
+  const maxUploadBytes = 15 * 1024 * 1024;
+  await page.route(north + "/form", (route) =>
+    reply(route, { ...photoForm, photos: { ...photoForm.photos, maxUploadBytes } }),
+  );
+  await open(page);
+  await expect(picker(page)).toHaveAccessibleDescription(/Up to 15\.7 MB per photo/);
+  const drop = async (size: number) => {
+    const transfer = await page.evaluateHandle((bytes) => {
+      const files = new DataTransfer();
+      files.items.add(new File([new Uint8Array(bytes)], "side.png", { type: "image/png" }));
+      return files;
+    }, size);
+    await picker(page).dispatchEvent("drop", { dataTransfer: transfer });
+    await transfer.dispose();
+  };
+  await drop(maxUploadBytes);
+  await expect(page.getByText("1 of 4 photos selected")).toBeVisible();
+  await drop(maxUploadBytes + 1);
+  await expect(page.getByRole("alert")).toContainText("size limit");
+  await expect(page.getByText("1 of 4 photos selected")).toBeVisible();
+});
+
+test("dropped photos retain optional descriptions through a compatible notice change", async ({
+  page,
+}) => {
+  let posts = 0;
+  await page.route(north, (route) => {
+    const body = route.request().postDataJSON();
+    const metadata = { byteSize: png.length, contentType: "image/png" };
+    expect(body.photos).toEqual([
+      { ...metadata, filename: "front.png", altText: "Front bumper" },
+      { ...metadata, filename: "rear.png" },
+    ]);
+    posts++;
+    if (posts === 1) {
+      return reply(route, {}, 409);
+    }
+    expect(body.privacyVersion).toBe("updated");
+    return accepted(route, [
+      { slug: "front", state: "completion_accepted", upload: null },
+      { slug: "rear", state: "completion_accepted", upload: null },
+    ]);
+  });
+  await open(page);
+  const drop = async (type: string) => {
+    const dataTransfer = await page.evaluateHandle(
+      ({ bytes, type }) => {
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([new Uint8Array(bytes)], "front.png", { type }));
+        return transfer;
+      },
+      { bytes: Array.from(png), type },
+    );
+    await picker(page).dispatchEvent("dragover", { dataTransfer });
+    await picker(page).dispatchEvent("drop", { dataTransfer });
+    await dataTransfer.dispose();
+  };
+  await drop("text/plain");
+  await expect(page.getByRole("alert")).toContainText("supported image");
+  await drop("image/png");
+  await picker(page).setInputFiles(photo("rear"));
+  await expect(page.getByText("2 of 4 photos selected")).toBeVisible();
+  const first = page.getByLabel("Photo 1 description");
+  await expect(first).toHaveAttribute("maxlength", "500");
+  await first.fill("  Front bumper  ");
+  await page.getByLabel("Photo 2 description").fill("   ");
+  await fill(page);
+  await send(page).click();
   await page.route(north + "/form", (route) =>
     reply(route, {
-      ...form("north"),
+      ...photoForm,
+      privacyNotice: { url: sell + "/notice", version: "updated" },
+    }),
+  );
+  await button(page, "Review updated form").click();
+  await expect(first).toHaveValue("  Front bumper  ");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await page.getByRole("checkbox").check();
+  await verify(page);
+  await send(page).click();
+  await expect(progress(page).getByRole("progressbar")).toHaveAttribute("value", "2");
+  expect(posts).toBe(2);
+});
+
+test("refreshing photo limits preserves the draft and lets the seller choose which photos to keep", async ({
+  page,
+}, testInfo) => {
+  const requests: { key: string | undefined; body: unknown }[] = [];
+  await page.route(north, (route) => {
+    const request = route.request();
+    requests.push({ key: request.headers()["idempotency-key"], body: request.postDataJSON() });
+    if (requests.length === 1) {
+      return reply(route, {}, 422);
+    }
+    return accepted(route, [{ slug: "rear", state: "completion_accepted", upload: null }]);
+  });
+  await open(page);
+  await picker(page).setInputFiles([
+    photo("large", Buffer.alloc(512)),
+    photo("front"),
+    { ...photo("cabin"), mimeType: "image/jpeg" },
+    photo("rear"),
+  ]);
+  await page.getByLabel("Photo 4 description").fill("Rear bumper");
+  await fill(page);
+  await send(page).click();
+  await expect(page.getByRole("alert")).toContainText("verify again");
+  await expect(send(page)).toBeDisabled();
+  await page.route(north + "/form", (route) =>
+    reply(route, {
+      ...photoForm,
       photos: {
-        enabled: true,
-        maxPhotos: 4,
-        maxUploadBytes: 1024,
-        uploadSeconds: 300,
-        contentTypes: ["image/png", "image/jpeg"],
+        ...photoForm.photos,
+        maxPhotos: 1,
+        maxUploadBytes: 256,
+        contentTypes: ["image/png"],
       },
     }),
   );
+  await button(page, "Refresh photo limits").press("Enter");
+  await expect(page.getByText(/2 photos were removed/)).toBeFocused();
+  await expect(page.getByRole("alert")).toContainText("Remove 1 photo");
+  await expect(picker(page)).toHaveCount(0);
+  const count = page.getByText("2 photos selected · Limit 1");
+  await expect(count).toBeVisible();
+  await expect(page.getByLabel("Photo 2 description")).toHaveValue("Rear bumper");
+  await expect(page.getByLabel("Make (required)")).toHaveValue("Example");
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("visitor@example.com");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(button(page, "Verify")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("updated-photo-limits.png") });
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations).toEqual([]);
+  await page.getByRole("checkbox").check();
+  await verify(page);
+  await send(page).click();
+  await expect(count).toBeFocused();
+  expect(requests).toHaveLength(1);
+  await button(page, "Remove photo 1, front.png").click();
+  await expect(page.getByText("1 of 1 photo selected")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await send(page).click();
+  await expect(progress(page)).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]?.key).not.toBe(requests[0]?.key);
+  expect(requests[1]?.body).toMatchObject({
+    photos: [{ filename: "rear.png", altText: "Rear bumper" }],
+  });
+});
+
+test("a confirmed validation rejection also allows verification without refreshing photo limits", async ({
+  page,
+}) => {
+  await page.route(north, (route) =>
+    accepted(route, [{ slug: "front", state: "completion_accepted", upload: null }]),
+  );
+  await page.route(north, (route) => reply(route, {}, 422), { times: 1 });
+  await submit(page, ["front"]);
+  await expect(button(page, "Refresh photo limits")).toBeVisible();
+  await verify(page);
+  await send(page).click();
+  await expect(progress(page)).toBeVisible();
+});
+
+test("a validation rejection during uncertain delivery cannot refresh the original draft", async ({
+  page,
+}) => {
+  await page.route(north, (route) => reply(route, {}, 422));
+  await page.route(north, (route) => reply(route, {}, 503), { times: 1 });
+  await submit(page, ["front"]);
+  await expect(page.getByText("We couldn't confirm the result")).toBeVisible();
+  await verify(page);
+  await button(page, "Retry same request").click();
+  await expect(page.getByText("We couldn't confirm the result")).toBeVisible();
+  await expect(button(page, "Refresh photo limits")).toHaveCount(0);
+  await expect(picker(page)).toHaveCount(0);
+  await expect(send(page)).toHaveCount(0);
 });
 
 test("invalid batches block submission, keyboard removal releases previews and photos stay optional", async ({
@@ -82,6 +266,7 @@ test("invalid batches block submission, keyboard removal releases previews and p
   });
   await open(page);
   await expect(picker(page)).toHaveAttribute("accept", "image/png,image/jpeg");
+  await expect(picker(page)).toHaveAccessibleName(/Choose photos/u);
   await expect(page.getByText(/PNG, JPEG.*1,024 bytes/)).toBeVisible();
   await fill(page);
   for (const [files, error] of [
@@ -97,9 +282,11 @@ test("invalid batches block submission, keyboard removal releases previews and p
   }
   expect(posts).toBe(0);
   await picker(page).setInputFiles(photo("front"));
+  await expect(picker(page)).toHaveAccessibleName(/Add more photos/u);
   await expect(page.getByText("1 of 4 photos selected")).toBeVisible();
   const preview = page.locator('img[src^="blob:"]');
   const url = await preview.evaluate((node: HTMLImageElement) => node.src);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath("picker.png"), fullPage: true });
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -181,6 +368,7 @@ test("a mixed receipt keeps one appraisal and reconciles refreshed slots by slug
       byteSize: name === "rear" ? rear.length : png.length,
     })),
   );
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath("progress.png"), fullPage: true });
   await verify(page);
   await button(page, "Check photo instructions").click();

@@ -291,6 +291,263 @@ A clean export passed the frozen install, audit, formatting, lint, strict types,
 - **Passed locally** — With isolated routing to Engine `34cf374` and disposable PostgreSQL, a single slug loaded inventory. Matching QR links redirected, a foreign organization returned 404 and the showroom stayed hidden. Dropping the first inquiry acknowledgement and retrying left one inquiry. One no-photo appraisal reached the same dealership. Returning to preview removed the sitemap. HTTPS and Turnstile were simulated. Partial photo recovery used fixtures. Removed the generated repository and disposable test data.
 - **Blocked on hosting** — Verify real HTTPS, isolated API routing, QR scans, Turnstile, private R2 uploads and processing, dealership receipts in the staff app and visibility rollback before release. The bundled hosted client targets production. A local read override cannot isolate submissions. Never point rehearsal writes at production.
 
+## Shared Midnight Blue branding
+
+The public site and development previews now share the original Midnight Blue showroom palette.
+Removed alternate palettes and selectors. Client colors, font declarations, and radii live in
+`src/theme/brand.css`. Shared layout, feedback, and motion remain in `src/theme/tokens.css`.
+
+Formatting, lint, strict types, the production build, eight server tests, and 158 Chromium checks
+passed locally. Reviewed desktop and phone renders of the home page, showroom, and controls.
+The showroom test compares brand values across navigation without fixing them to starter colors.
+For each client, apply approved assets and values in their copy and recheck contrast and layout.
+
+## Dealership homepage and showroom
+
+Removed the buying guide, FAQ, selling instructions, and local branding walkthrough. The selling
+section links to appraisals. Keep customization instructions in the documentation and mark sample
+vehicles on their cards and detail pages. Preserve unavailable inventory notices and form feedback.
+
+Formatting, lint, types, the build, eight server tests, and 154 Chromium checks passed on the final run.
+Reviewed desktop and phone renders of the homepage, showroom, and vehicle details.
+The browser suite checks showroom navigation, the absence of branding instructions, and one, two,
+and three cards per row at phone, tablet, and desktop widths. Client copy and real inventory still
+depend on site configuration and a verified organization.
+
+## Photographic hero and vehicle search
+
+The homepage and showroom share a responsive Hero component. The desktop layout places the
+vehicle beside the headline and the phone layout gives the photograph its own row. Search
+and quick searches share the dark surface. The desktop header links directly to the field.
+The [customization guide](customization.md#replace-the-hero) covers the image and copy settings.
+
+Formatting, lint, strict types, production build, eight server checks, and 156 Chromium tests
+passed. Checked the layout from 320px to 2560px, including a longer title. Reviewed desktop
+and mobile renders of the homepage and showroom. New checks cover image loading, mobile
+positioning, action destinations, and keyboard focus from the desktop search link.
+Replace the illustrative image and verify the crop and contrast for each dealership.
+
+## Vehicle cards and inventory browsing
+
+The homepage, inventory and local showroom now share a responsive collection. The cards emphasize
+photos, availability, comparable specifications and exact asking prices. A single listing fills the
+row. On the inventory page, native search and condition links keep the other filter and reset
+pagination. Missing photos, empty results and unconfigured inventory have distinct presentations.
+The [customization guide](customization.md#vehicle-cards-and-collections) covers the shared styles.
+
+Formatting, lint, strict types, production build, eight server tests and 160 Chromium checks passed
+locally. Ran the full suite on an isolated loopback network after host network changes interrupted
+earlier runs. Checked desktop and phone renders, keyboard access, search without JavaScript,
+image failures, zero mileage, filters and paging. Checked widths from 320px to 1440px with long
+titles and missing specifications. Only local fixtures were used. Verify real listing photos,
+titles and specification coverage with each dealership before launch.
+
+## Vehicle detail and photo gallery
+
+The public detail route and local showroom share a full-width Midnight Blue summary, lead
+photograph, thumbnails and expanded gallery. Keep the cover first, preserve each nonempty
+specification and show the exact asking price unless the vehicle is sold. The lower section
+presents the description, additional specifications and public dealership contacts. Eligible
+inquiries retain their existing controls. The [additional gallery views](assets.md#showroom-galleries)
+are exclusive to the local sample listings.
+
+Formatting, lint, strict types, production build, eight server tests and 162 Chromium checks
+passed locally. Checked all four showroom vehicles at ten widths from 320px to 1920px, including
+touch navigation, keyboard wraparound and focus recovery. Reviewed desktop and mobile renders
+for public test listings and the expanded inquiry form. Verified no-photo, broken-photo and
+one-, five- and twelve-photo layouts, native thumbnail links without JavaScript, and sold
+and reserved states. Only simulated listings and requests were used. Check the dealership’s
+photo crops, alt text and published contact information before launch.
+
+## Homepage appraisal section
+
+The homepage and local showroom share a photographic appraisal section. The title, supporting
+copy and link to `/sell` sit together beside the image on wide screens and below it on phones.
+The photograph and wording are configurable in `SITE.home`. The showroom keeps its existing
+`#sell-heading` focus target.
+
+Formatting, lint, strict types, production build, eight server tests and 164 Chromium checks
+passed on a full rerun after a simulated response was disposed during the appraisal pagination
+test. Reviewed desktop and mobile renders and checked widths from 320px to 1920px, including
+a longer heading. Browser checks cover image loading, mobile positioning and keyboard navigation
+to the appraisal page. Verify the image crop and appraisal wording with each dealership before launch.
+
+## Shared dealership footer
+
+SiteFooter pairs a larger dealership identity and a theme-colored coupe outline with three
+full-width links. The [footer settings](customization.md#footer) control the logo and both
+lines of copy. Keep public destinations and showroom filters intact. Back to top must return
+keyboard focus to the header without clearing a search or leaving the current vehicle.
+
+Formatting, lint, strict types, production build, eight server tests and 168 Chromium checks
+passed. The full rerun used three workers after a mobile photo test timed out. New tests cover
+keyboard focus, link sizes and public navigation without JavaScript. Reviewed the homepage
+and vehicle details on desktop and mobile. Checked widths from 320px to 1920px, a long name
+and a replacement logo. Checked Back to top on inventory, appraisal and missing pages as well
+as a filtered showroom detail. Before launch, verify the dealership’s logo contrast, sign-off
+and copyright line.
+
+## Homepage inventory discovery
+
+One public SDK listing request supplies three featured vehicles in newest publication order,
+the inventory total and the brand and vehicle type links. Omit empty groups and keep sample
+vehicles in the local showroom. On `/vehicles`, selected brand and type values persist across
+search, condition links and pagination. Each selection can be cleared independently.
+The [SDK notes](sdk-integration.md#homepage-discovery) describe the query mapping.
+
+Formatting, lint, strict types, production build, ten server tests and 172 Chromium checks
+passed locally. Reviewed desktop and mobile renders using simulated SDK responses and the
+showroom. Checked widths from 320px to 1920px, long labels, one or both groups missing,
+expanded choices, encoded links, keyboard focus, accessibility and browsing without JavaScript.
+Before launch, verify published names, counts, type illustrations and listing order against
+the dealership’s inventory.
+
+## Inventory filters and sorting
+
+The connected inventory page uses one SDK request for results, option counts and available
+ranges. The reusable filter form works in a desktop sidebar and a mobile sheet, with an inline
+fallback when scripts are disabled. Search, condition links, all nine categories, three
+inclusive ranges, seven sort orders and pagination share a URL. Show active selections even
+when a search has no matches. The vehicle detail return link restores the results through
+router state. The banner is configured separately from published vehicle photos.
+
+Formatting, lint, strict types, the production build, 12 server tests and 184 Chromium
+checks passed locally. Reviewed desktop and mobile layouts from 320px through 1920px with simulated inventory,
+including long option lists, large amounts and accessibility checks. Tested SDK query
+forwarding, invalid bounds, precise amounts, zero mileage, multi-selection, removal,
+keyboard dismissal, history, page size and navigation with JavaScript disabled.
+Before launch, verify the inventory, pricing, odometer units and option labels with the
+dealership's published data. See the [inventory contract](sdk-integration.md#inventory-filters-and-sorting).
+
+## Sell your car and vehicle appraisals
+
+The selling page has a configurable banner, responsive dealership selection, direct contacts
+and a branch-specific form with section links. Support all public vehicle fields, labelled
+contacts and optional photos with descriptions. Keep the destination fixed during delivery,
+show a copyable receipt reference and distinguish queued photos from failed transfers.
+Preserve contact-only browsing without JavaScript and an honest disconnected state.
+
+Formatting, lint, strict types, the production build, 13 server tests and 194 Chromium
+checks passed locally. Reviewed desktop and mobile renders, single and multiple locations,
+long names and photo previews at widths from 320px through 1920px. Checked accessibility,
+data validation, exact USD amounts, zero mileage, optional field omission, changing privacy
+notices, clearing a draft, photo recovery and duplicate prevention with synthetic requests.
+The registered origin, verification, storage and staff receipt of actual submissions still
+require an isolated hosted rehearsal.
+
+## Dealership directory and profiles
+
+The header and footer now link to `/dealerships`. Each active branch has a shareable
+profile with public branding, address, directions, contact options, social accounts and
+up to three recent listings. Available and reserved vehicle pages link to the selling
+dealership. Preserve company contacts, inventory filters and navigation without JavaScript.
+Keep the directory and profiles under the existing registration and indexing rules.
+
+Formatting, lint, strict types, the Node and Vercel builds, 22 server tests and 206
+Chromium checks passed locally. Reviewed desktop, tablet and phone layouts from
+320px to 2430px using simulated public
+responses. Checked single and multiple locations, empty results, long names, logo failure,
+keyboard focus, contact links, inherited addresses, incorrect profiles, inventory outages,
+historical slugs and sitemap pagination. Verify published details, brand assets, map
+destinations and inventory against the dealership's own site before launch.
+
+## Vehicle inquiry form and confirmation
+
+The dealership card opens an inline inquiry alongside the vehicle photo, price,
+availability and location. The visitor can return to the gallery or direct contacts
+without losing the draft. The form supports optional contact labels, a preferred reply
+channel, local and international phone numbers and editable questions within the
+listing's message limit. A changed notice requires fresh consent. A confirmed request
+clears the draft and leaves a receipt on the page.
+
+Formatting, lint, strict types, Node and Vercel builds, 22 server tests and 222 Chromium
+checks passed locally. The 38 inquiry checks cover keyboard access, channel and message
+limits, gallery navigation, consent changes, verification failures and safe retries.
+Reviewed desktop, tablet and phone layouts from 320px to 1920px, including long names,
+missing images, labelled contacts and confirmation. The local checks use synthetic data,
+an intercepted SDK transport and a simulated challenge. Verify the registered origin,
+live challenge and staff receipt in an isolated hosted rehearsal before enabling inquiries.
+
+## Public website audit follow-up
+
+Available and reserved vehicles now offer a branch-specific WhatsApp draft when the
+selling location publishes a number. Dealership and appraisal links keep plain greetings.
+Vehicle pages display the listing date and preserve inherited addresses. Cards use the
+cover description and gallery strips request thumbnail images. Home and inventory share
+the 200-character search limit. Inventory shows condition counts and keeps the public
+company name on empty searches.
+
+Sellers can refresh photo limits after a confirmed validation rejection. Compatible photos,
+descriptions and draft fields survive the refresh. Sellers choose which files to remove
+when the count drops. Uncertain submissions retain the original request and key.
+
+Validation covers formatting, lint, strict types, Node and Vercel builds, 29 server tests
+and 234 Chromium checks. Reviewed the dealership actions at ten viewport widths from
+320px to 1920px and the filters and photo recovery on desktop and mobile. Local fixtures
+simulate registration, API responses and verification. Check the published number,
+greeting, listing URL and appraisal policy on the registered site before launch.
+
+## Related vehicles on listing pages
+
+Similar vehicles and More from this dealership reuse the inventory cards below the
+inquiry panel. Each section links to its full filtered inventory and displays up to
+three distinct listings. The original inventory filters survive navigation between
+vehicles. Sparse inventory and failed reads leave the rest of the listing usable.
+
+Local checks cover formatting, lint, strict types, Node and Vercel builds, 32 server tests
+and 242 Chromium checks. Reviewed synthetic inventory from 320px to 1920px, including
+a single match, long labels, independent touch scrolling, keyboard controls and an
+open inquiry draft. Verify matching and branch inventory on the registered website
+before launch.
+
+## Public website branding
+
+The shared header, footer and page colors now follow the published company identity.
+Dealership profiles, inventory filtered to one location, active vehicle pages and the
+selected appraisal use the branch's resolved branding. Missing images fall back to
+initials. The theme derives readable action, highlight and background tones from
+validated colors and retains Midnight Blue without a palette. Local settings can
+override the name and logos or keep the site's own colors.
+
+Validation covers formatting, lint, strict types, Node and Vercel builds, 36 server
+tests and 250 Chromium checks. Reviewed desktop and mobile fixtures from 320px to
+1920px, including light and dark logos, wide wordmarks, long names, extreme colors,
+navigation, failed reads and the default palette. A separate local build with custom
+logos, name and colors passed all 36 server tests and eight branding checks. Verify
+the real company and branch artwork and colors on the hosted site before launch.
+
+## SDK and Engine readiness (ORI-213)
+
+Verify the redesigned storefront against the bundled SDK and a local Engine. A dealership
+must be able to start with a public slug, explore stock and recover from missing inventory.
+Eligible visitors must be able to contact the right location without duplicate requests.
+Keep Midnight Blue, public data boundaries and the separate hosted launch checks intact.
+
+- Saved links recover from stale offsets and former dealership slugs. Inconsistent pages
+  fail safely. The sitemap rejects overlapping stock and sold details omit stale sales data.
+- Retry links keep filters and respect the API cooldown. Vehicle prices retain exact cents,
+  and share previews use the vehicle's own cover only on verified canonical pages.
+- Inquiries and appraisals validate phones against the same metadata as Engine. Visitors
+  choose a country for local numbers and can correct errors without losing the draft.
+- The appraisal picker rounds its megabyte hint down to one decimal place. It still accepts
+  the exact byte limit from Engine and rejects a file one byte larger.
+- The production build omits showroom media and generation prompts. Development prepares
+  SDK dependencies up front so the first showroom visit preserves other tabs.
+- [The local Engine check](sdk-integration.md#check-a-local-engine) uses the built router,
+  anonymous SDK reads and an explicit loopback origin. It reports skipped workflows.
+
+Validation covered a frozen install, dependency audit, formatting, lint, strict types,
+Node and Vercel builds, 41 server tests and 258 Chromium checks. The bundled SDK matched
+the build from `6486c16`. All 12 public operations were compatible with Engine `2a18bf8`.
+A separate rehearsal used disposable PostgreSQL databases, synthetic records and isolated
+HTTPS. It covered fresh and upgraded accounts, no stock or locations, branded pages,
+QR redirects, CORS, staff receipt of one inquiry after a lost response, appraisals with
+and without photos, and recovery after a lost upload response. Two photos reached the ready
+state. Local doubles handled verification, object storage and image processing.
+
+The registered domain, hosted Turnstile, private storage, deployed worker and dealership
+delivery still need the hosted rehearsal under ORI-170. No production settings changed.
+
 ## Remaining v1 milestones
 
-Add standalone dealership profiles. Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).
+Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

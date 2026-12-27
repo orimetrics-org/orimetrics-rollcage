@@ -18,7 +18,7 @@
   transition: background-color var(--motion-duration) var(--ease-out);
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--color-accent-hover);
 }
 
@@ -35,6 +35,9 @@
 .button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+.button[aria-disabled="true"] {
+  cursor: wait;
 }
 
 .button[aria-busy="true"] {

@@ -1,17 +1,17 @@
 .form,
-.fields {
+.fields,
+.group,
+.contacts,
+.pair {
   display: grid;
   min-width: 0;
   gap: var(--space-4);
-}
-.form {
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--space-4);
 }
 .fields {
   padding: 0;
   margin: 0;
   border: 0;
+  gap: var(--space-8);
 }
 .form h3,
 .form p {
@@ -24,8 +24,247 @@
   color: var(--color-muted);
   font-size: 0.875rem;
 }
-.pair {
+.feedback:empty {
+  display: none;
+}
+.photoRefresh {
+  --color-text: var(--color-accent);
+  --color-background: var(--color-card-surface);
+  --color-control-border: var(--color-card-edge);
+  --color-surface: var(--color-highlight);
+  margin-top: var(--space-3);
+}
+.photoUpdate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-inverse);
+  background: var(--color-card-surface);
+  border-radius: var(--radius-control);
+  scroll-margin-block: var(--space-8);
+}
+.photoUpdate svg {
+  flex: none;
+  color: var(--color-accent);
+}
+.form {
+  color: var(--color-inverse);
+  font-size: 0.9375rem;
+  gap: var(--space-6);
+}
+.form :is(input, textarea, select) {
+  font-size: 1rem;
+  scroll-margin-block: var(--space-8);
+}
+.form :is(input, textarea, select):focus-visible {
+  outline-offset: 2px;
+}
+.form a {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.group {
+  gap: var(--space-6);
+}
+.consent {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-2);
+  background: var(--color-card-surface);
+  border-radius: var(--radius-control);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+.form .consent .heading {
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
+.group + .group {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-card-edge);
+}
+.form .heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: clamp(1.375rem, 3vw, 1.625rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  scroll-margin-top: var(--space-8);
+}
+.heading svg {
+  flex: none;
+  color: var(--color-accent);
+}
+.title:focus,
+.heading:focus,
+.feedback:focus {
+  outline: none;
+}
+.heading + .hint {
+  margin-top: calc(-1 * var(--space-3));
+}
+.contacts,
+.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+}
+.contacts > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.contacts p {
+  order: 1;
+}
+.mileage {
+  display: flex;
+  min-width: 0;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  overflow: clip;
+}
+.mileage:has([aria-invalid="true"]) {
+  border-color: var(--color-error);
+}
+.mileage input,
+.mileage select {
+  min-width: 0;
+  padding-inline: var(--space-3);
+  border: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.mileage input {
+  width: 0;
+  flex: 1;
+}
+.mileage select {
+  border-left: 1px solid var(--color-card-edge);
+  background: var(--color-card-surface);
+  border-radius: 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.form .mileage :is(input, select):focus-visible {
+  outline-offset: -2px;
+}
+.labels {
+  margin-block: calc(-1 * var(--space-2));
+}
+.labels summary,
+.receipt button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.labels summary::-webkit-details-marker {
+  display: none;
+}
+.labels[open] summary svg {
+  transform: rotate(180deg);
+}
+.labels .pair {
+  padding-block: var(--space-2) var(--space-4);
+}
+.send {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-card-edge);
+}
+.send button {
+  gap: var(--space-6);
+  min-height: 3.5rem;
+  font-size: 1rem;
+}
+.receipt {
+  overflow-wrap: anywhere;
+}
+.receipt .heading {
+  margin-bottom: var(--space-4);
+}
+.receipt:has(h2) {
+  text-align: center;
+  margin-inline: auto;
+  max-width: 28rem;
+  padding-block: var(--space-6);
+}
+.receipt h2.heading {
+  flex-direction: column;
+  font-size: clamp(1.875rem, 3vw, 2.5rem);
+  gap: var(--space-6);
+}
+.receipt a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  margin-top: var(--space-4);
+  text-decoration: none;
+}
+.receipt a:hover {
+  text-decoration: underline;
+}
+.receipt a svg {
+  transform: rotate(-90deg);
+}
+.receipt .heading svg {
+  box-sizing: content-box;
+  padding: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-success-surface);
+  color: var(--color-success);
+}
+.receipt h2.heading svg {
+  padding: var(--space-4);
+}
+.receipt p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+.receipt button {
+  display: flex;
+  margin-top: var(--space-4);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-card-surface);
+}
+.receipt button:hover {
+  background: var(--color-highlight);
+}
+.receipt output {
+  display: block;
+  color: var(--color-error);
+  margin-top: var(--space-2);
+}
+@container intake (max-width: 34rem) {
+  .contacts,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .group,
+  .contacts,
+  .pair {
+    gap: var(--space-4);
+  }
+  .fields {
+    gap: var(--space-6);
+  }
+  .group + .group {
+    padding-top: var(--space-6);
+  }
+  .photoRefresh button,
+  .send button {
+    width: 100%;
+  }
 }

@@ -1,0 +1,88 @@
+.message {
+  display: grid;
+  gap: var(--space-6);
+}
+.questions {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.questions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-card-edge);
+  border-radius: 2rem;
+  color: var(--color-accent);
+  background: var(--color-card-surface);
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) var(--ease-out);
+}
+.questions button:hover:enabled {
+  border-color: var(--color-accent);
+}
+.questions button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.questions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.input {
+  position: relative;
+}
+.input label {
+  padding-inline-end: 7rem;
+}
+.count {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.input textarea {
+  min-height: 7.5rem;
+}
+@container intake (max-width: 30rem) {
+  .message {
+    gap: var(--space-4);
+  }
+  .questions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.75rem), 1fr));
+  }
+  .questions button {
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+}
+@container intake (max-width: 18rem) {
+  .questions button {
+    font-size: 0.75rem;
+  }
+  .input label {
+    padding-inline-end: 0;
+  }
+  .count {
+    position: static;
+    display: block;
+    text-align: right;
+    margin-top: var(--space-1);
+  }
+}

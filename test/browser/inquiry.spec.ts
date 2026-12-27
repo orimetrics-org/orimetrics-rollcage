@@ -1,12 +1,13 @@
 import type { Page, Route } from "@playwright/test";
 import type { EnabledInquiryForm, OrganizationProfile } from "@orimetrics/sdk";
 
-import { api, site, widget, installSite, reply } from "./intake";
+import { api, site, widget, installSite, reply, vehiclePhoto } from "./intake";
 import { expect, test } from "@playwright/test";
 
 import AxeBuilder from "@axe-core/playwright";
 
 const vehicle = site + "/vehicles/inquiry";
+const isApiRead = (url: string) => url.startsWith(api) && url !== api + "/branding/logo";
 const endpoint = api + "/vehicles/inquiry/interest-requests";
 const profile: OrganizationProfile = {
   company: { name: "Example Motors", slug: "example-motors" },
@@ -51,6 +52,23 @@ const fill = async (page: Page) => {
   await verify(page);
 };
 const send = (page: Page) => page.getByRole("button", { name: "Send inquiry" });
+const fillLabeledContacts = async (page: Page) => {
+  await fill(page);
+  await page.getByLabel("Phone", { exact: true }).fill("+593991234567");
+  await page.getByText("Contact labels", { exact: true }).click();
+  await page.getByLabel("Email label (optional)").fill("  Work  ");
+  await page.getByLabel("Phone label (optional)").fill("  Mobile  ");
+};
+const submitAndRead = async (page: Page): Promise<unknown> => {
+  let submitted: unknown;
+  await page.route(endpoint, async (route) => {
+    submitted = route.request().postDataJSON();
+    await reply(route, { accepted: true }, 202);
+  });
+  await send(page).click();
+  await expect(page.getByText("Request received")).toBeVisible();
+  return submitted;
+};
 
 test("reserved listing uses an on-demand form, validates contacts and sends once", async ({
   page,
@@ -78,7 +96,7 @@ test("reserved listing uses an on-demand form, validates contacts and sends once
   await page.goto(vehicle);
   const trigger = page.getByRole("button", { name: "Ask about this vehicle" });
   await expect(trigger).toBeVisible();
-  expect(requests.some((url) => url.startsWith(api))).toBe(false);
+  expect(requests.some(isApiRead)).toBe(false);
   await trigger.press("Enter");
   await expect(page.getByRole("heading", { name: "Ask about this vehicle" })).toBeFocused();
   await expect(page.getByRole("checkbox")).not.toBeChecked();
@@ -98,7 +116,7 @@ test("reserved listing uses an on-demand form, validates contacts and sends once
   await page.getByLabel("Phone", { exact: true }).fill("0991234567");
   await send(page).click();
   await expect(page.getByLabel(/Phone country/)).toBeFocused();
-  await page.getByLabel(/Phone country/).fill("ec");
+  await page.getByLabel(/Phone country/).selectOption("EC");
   await page.getByLabel("Preferred contact method").selectOption("whatsapp");
   await page.getByLabel("Message (optional)").fill("Can I visit?");
   expect(posts).toBe(0);
@@ -120,6 +138,168 @@ test("reserved listing uses an on-demand form, validates contacts and sends once
   expect(posts).toBe(1);
   expect(page.url()).toBe(vehicle);
 });
+
+test("a gallery inquiry keeps its vehicle and draft when revisiting the photos and dealer", async ({
+  page,
+}, testInfo) => {
+  let reads = 0;
+  await page.route(api + "/vehicles/gallery/photos/**", (route) =>
+    route.fulfill(vehiclePhoto("hero-suv")),
+  );
+  await page.route(api + "/vehicles/gallery/interest-requests/form", (route) => {
+    reads++;
+    return reply(route, form);
+  });
+  await page.goto(site + "/vehicles/gallery");
+  await page.getByRole("button", { name: "Ask about this vehicle" }).click();
+  const panel = page.getByRole("region", { name: "Vehicle inquiry" });
+  await expect(panel.getByText("Northline Grand Touring SUV AWD Limited Edition")).toBeVisible();
+  await expect(panel.getByText("USD 12,950.50")).toBeVisible();
+  await expect(panel.locator("img")).toHaveAttribute("src", /photos\/front/);
+  const message = panel.getByLabel("Message (optional)");
+  await panel.getByRole("button", { name: "Test drive" }).press("Enter");
+  await expect(message).toHaveValue("When could I take it for a test drive?");
+  await panel.getByRole("link", { name: /Central/ }).click();
+  await expect(page).toHaveURL(/#dealership$/);
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await page.getByRole("button", { name: "View inquiry" }).click();
+  await expect(panel).toBeFocused();
+  await expect(message).toHaveValue("When could I take it for a test drive?");
+  expect(reads).toBe(1);
+  await panel.screenshot({ path: testInfo.outputPath("inquiry-gallery.png") });
+});
+
+test("editable questions preserve custom text, respect the message limit and submit as text", async ({
+  page,
+}) => {
+  const limits = { ...form.limits, messageMaxCharacters: 80 };
+  await page.route(endpoint + "/form", (route) => reply(route, { ...form, limits }));
+  await fill(page);
+  const message = page.getByLabel("Message (optional)");
+  const availability = page.getByRole("button", { name: "Availability" });
+  const testDrive = page.getByRole("button", { name: "Test drive" });
+  await message.fill("Hello!");
+  await availability.click();
+  await expect(availability).toHaveAttribute("aria-pressed", "true");
+  await expect(message).toHaveValue("Hello!\nIs this vehicle still available?");
+  await testDrive.click();
+  await expect(page.getByRole("button", { name: "Financing" })).toBeDisabled();
+  await availability.click();
+  const question = "Hello!\nWhen could I take it for a test drive?";
+  await expect(message).toHaveValue(question);
+  await expect(page.getByText(question.length + " / 80")).toBeVisible();
+  const custom = question + " I am free on weekdays.";
+  await message.fill(custom);
+  await expect(testDrive).toHaveAttribute("aria-pressed", "false");
+  expect(await submitAndRead(page)).toMatchObject({ message: custom });
+  await expect(page.getByRole("button", { name: "Copy reference" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to vehicle", exact: true }).click();
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.getByRole("button", { name: "View inquiry" }).click();
+  await expect(page.getByRole("heading", { name: "Request received" })).toBeVisible();
+  await expect(send(page)).toHaveCount(0);
+});
+
+test("a slow form respects the visitor's focus and short message limits", async ({ page }) => {
+  const delayed = new Promise<Route>((resolve) => {
+    void page.route(endpoint + "/form", (route) => resolve(route), { times: 1 });
+  });
+  await open(page);
+  const route = await delayed;
+  const phone = page.getByRole("link", { name: "+593 12345" });
+  await phone.focus();
+  await reply(route, { ...form, limits: { ...form.limits, messageMaxCharacters: 15 } });
+  await expect(page.getByLabel("Message (optional)")).toHaveAttribute("maxlength", "15");
+  await expect(page.getByRole("group", { name: "Questions to include" })).toHaveCount(0);
+  await expect(phone).toBeFocused();
+});
+
+test("invalid contacts stay local and keep a verified inquiry editable", async ({ page }) => {
+  let writes = 0;
+  await page.route(endpoint, async (route) => {
+    writes++;
+    await reply(route, { accepted: true }, 202);
+  });
+  await fill(page);
+  const phone = page.getByLabel("Phone", { exact: true });
+  const country = page.getByLabel(/Phone country/);
+  const email = page.getByLabel("Email", { exact: true });
+  await email.fill("visitor@example");
+  await send(page).click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(/complete email address/);
+  await email.fill("visitor@example.test");
+  await phone.fill("1");
+  await country.selectOption("EC");
+  await send(page).click();
+  await expect(phone).toBeFocused();
+  await expect(phone).toHaveAccessibleDescription(/Check the number/);
+  await phone.fill("+593");
+  await expect(country).toHaveCount(0);
+  await send(page).click();
+  await expect(phone).toHaveAccessibleDescription(/international calling code/);
+  expect(writes).toBe(0);
+  await expect(page.getByRole("checkbox")).toBeChecked();
+  await expect(page.getByLabel("Name (required)")).toHaveValue("Example Visitor");
+  await phone.fill("+593 99 123 4567 ext. 12");
+  await send(page).click();
+  await expect(page.getByText("Request received")).toBeVisible();
+  expect(writes).toBe(1);
+});
+
+test("both contact labels are trimmed and international numbers need no country", async ({
+  page,
+}) => {
+  await fillLabeledContacts(page);
+  await expect(page.getByLabel(/Phone country/)).toHaveCount(0);
+  await page.getByLabel("Preferred contact method").selectOption("email");
+  expect(await submitAndRead(page)).toEqual({
+    customer: {
+      displayName: "Example Visitor",
+      contacts: [
+        { kind: "email", value: "visitor@example.com", label: "Work" },
+        { kind: "phone", value: "+593991234567", label: "Mobile" },
+      ],
+      preferredContactChannel: "email",
+    },
+    message: null,
+    privacyAcknowledged: true,
+    privacyVersion: "v1",
+    turnstileToken: "fixture-1",
+  });
+});
+
+for (const kind of ["email", "phone"] as const) {
+  test(`${kind}-only forms offer matching reply methods and omit disabled messages`, async ({
+    page,
+  }) => {
+    const email = kind === "email";
+    const limits = {
+      ...form.limits,
+      maxEmails: email ? 1 : 0,
+      maxPhones: email ? 0 : 1,
+      messageMaxCharacters: 0,
+    };
+    await page.route(endpoint + "/form", (route) => reply(route, { ...form, limits }));
+    await open(page);
+    await page.getByLabel("Name (required)").fill("Example Visitor");
+    const value = email ? "visitor@example.com" : "+593991234567";
+    await page.getByLabel(email ? "Email (required)" : "Phone (required)").fill(value);
+    await expect(page.getByLabel(email ? /^Phone/ : /^Email/)).toHaveCount(0);
+    await expect(page.getByLabel("Message (optional)")).toHaveCount(0);
+    const preference = page.getByLabel("Preferred contact method");
+    await expect(preference.locator("option")).toHaveText(
+      email ? ["No preference", "Email"] : ["No preference", "Phone call", "WhatsApp"],
+    );
+    await preference.selectOption(kind);
+    await page.getByRole("checkbox").check();
+    await verify(page);
+    expect(await submitAndRead(page)).toMatchObject({
+      customer: { contacts: [{ kind, value }], preferredContactChannel: kind },
+      message: null,
+    });
+  });
+}
 
 test("an SDK timeout freezes input and retries only the original request with fresh verification", async ({
   page,
@@ -159,7 +339,7 @@ test("wrong origins, sold or disabled listings and unregistered sites cannot sta
 }) => {
   let reads = 0;
   page.on("request", (r) => {
-    if (r.url().startsWith(api)) {
+    if (isApiRead(r.url())) {
       reads++;
     }
   });
@@ -201,6 +381,21 @@ test("disabled, withdrawn and unsafe forms never collect visitor details", async
     ).toBeVisible();
     await expect(page.getByRole("form")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "+593 12345" })).toBeVisible();
+  }
+});
+
+test("blank verification settings keep the form closed until a valid retry", async ({ page }) => {
+  for (const field of ["siteKey", "action"]) {
+    const turnstile = { ...form.turnstile, [field]: "   " };
+    await page.route(endpoint + "/form", (route) => reply(route, { ...form, turnstile }), {
+      times: 1,
+    });
+    await open(page);
+    await expect(page.getByRole("alert")).toContainText("couldn't open");
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByLabel("Name (required)")).toBeVisible();
   }
 });
 
@@ -252,6 +447,7 @@ test("changed notice requires a fresh acknowledgement before another submission"
 }) => {
   await page.route(endpoint, (route) => reply(route, {}, 409));
   await fill(page);
+  await page.getByLabel("Preferred contact method").selectOption("email");
   await send(page).click();
   await expect(page.getByRole("alert")).toContainText("form has changed");
   await page.route(endpoint + "/form", (route) =>
@@ -259,12 +455,46 @@ test("changed notice requires a fresh acknowledgement before another submission"
   );
   await page.getByRole("button", { name: "Review updated form" }).click();
   await expect(page.getByRole("checkbox", { name: /version v2/ })).not.toBeChecked();
+  await expect(page.getByLabel("Preferred contact method")).toHaveValue("email");
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue("visitor@example.com");
   await expect(page.getByRole("link", { name: "privacy notice" })).toHaveAttribute(
     "href",
     site + "/new",
   );
   await expect(page.getByRole("button", { name: "Verify", exact: true })).toHaveCount(0);
+});
+
+test("updated limits drop removed contacts, labels, preference and message before resubmission", async ({
+  page,
+}) => {
+  await page.route(endpoint, (route) => reply(route, {}, 409), { times: 1 });
+  await fillLabeledContacts(page);
+  await page.getByLabel("Preferred contact method").selectOption("whatsapp");
+  await page.getByLabel("Message (optional)").fill("Can I visit?");
+  await send(page).click();
+  await expect(page.getByRole("alert")).toContainText("form has changed");
+  const limits = { ...form.limits, maxPhones: 0, messageMaxCharacters: 0 };
+  await page.route(endpoint + "/form", (route) => reply(route, { ...form, limits }));
+  await page.getByRole("button", { name: "Review updated form" }).click();
+  await expect(page.getByLabel("Email (required)")).toHaveValue("visitor@example.com");
+  await expect(page.getByLabel(/^Phone/)).toHaveCount(0);
+  await expect(page.getByLabel("Message (optional)")).toHaveCount(0);
+  await expect(page.getByLabel("Preferred contact method")).toHaveValue("");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Verify", exact: true })).toHaveCount(0);
+  await page.getByRole("checkbox").check();
+  await verify(page);
+  expect(await submitAndRead(page)).toEqual({
+    customer: {
+      displayName: "Example Visitor",
+      contacts: [{ kind: "email", value: "visitor@example.com", label: "Work" }],
+      preferredContactChannel: null,
+    },
+    message: null,
+    privacyAcknowledged: true,
+    privacyVersion: "v1",
+    turnstileToken: "fixture-2",
+  });
 });
 
 test("a rate limit delays verification and a rejected challenge keeps editable fields", async ({

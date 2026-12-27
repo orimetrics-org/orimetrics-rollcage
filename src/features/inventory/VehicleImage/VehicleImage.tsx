@@ -6,8 +6,14 @@ interface VehicleImageProps {
   src: string | null;
   alt: string;
   loading?: "eager" | "lazy";
+  thumbnail?: boolean;
 }
-const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, loading = "lazy" }) => {
+const VehicleImage: React.FC<VehicleImageProps> = ({
+  src,
+  alt,
+  loading = "lazy",
+  thumbnail = false,
+}) => {
   const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
   const inspectImage = React.useCallback(
     (image: HTMLImageElement | null) => {
@@ -18,6 +24,9 @@ const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, loading = "lazy" 
     },
     [src],
   );
+  if (thumbnail && (!src || src === failedSrc)) {
+    return <Icon name="cameraOff" size={20} />;
+  }
   return src && src !== failedSrc ? (
     <img
       ref={inspectImage}
@@ -31,7 +40,7 @@ const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, loading = "lazy" 
     />
   ) : (
     <div className={styles.placeholder}>
-      <Icon name="car" size={40} />
+      <Icon name="cameraOff" size={32} />
       <span>Photo unavailable</span>
     </div>
   );

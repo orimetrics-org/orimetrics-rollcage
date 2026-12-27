@@ -17,6 +17,13 @@ export const isSafeSegment = (value: string): boolean =>
     return code <= 31 || code === 127;
   });
 
+export const isDealershipSlug = (slug: string) => isSafeSegment(slug) && slug.length <= 200;
+
+export const isLocalApi = (value: string) =>
+  /^http:\/\/(localhost|127\.0\.0\.1):\d+$/u.test(value) &&
+  URL.canParse(value) &&
+  new URL(value).port !== "0";
+
 export const parseEnvironment = (
   values: Readonly<Record<string, string | undefined>>,
 ): SiteEnvironment => {

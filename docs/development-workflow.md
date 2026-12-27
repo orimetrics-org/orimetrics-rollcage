@@ -1,7 +1,7 @@
 # Development workflow
 
-Work in coherent, verified steps. The current run ends at the SDK boundary: foundations, reusable
-components, request states, and their guides are complete. Connecting the SDK requires a new scope.
+Work in coherent, verified steps. Rollcage uses the bundled public SDK. Use the
+[local Engine check](sdk-integration.md#check-a-local-engine) when changing that integration.
 
 ## Each implementation step
 
@@ -13,8 +13,8 @@ components, request states, and their guides are complete. Connecting the SDK re
    regression risks; avoid tests that merely repeat implementation details.
 4. Review the diff. Include only intended changes, with no credentials, invented inventory, or
    misleading success claims. Update the implementation record with validation and limitations.
-5. Commit with a short, verb-led message describing the result. The owner authorized direct pushes
-   to `main` for this run. Verify each step locally before pushing.
+5. Verify each step locally before pushing. Use a short, verb-led commit message and link the
+   tracking issue in the pull request.
 6. Fix any failed check before beginning the next step. Preserve published history with a follow-up
    fix or revert; do not force push or bypass hooks.
 
@@ -38,7 +38,7 @@ Husky runs format/lint/type checks before commits and the full suite before push
 
 ## Review visible behavior
 
-Run `bun run dev` and use `/dev/showroom` for sample inventory and branding, `/dev/components` for controls and token themes, `/dev/states` for read and
+Run `bun run dev` and use `/dev/showroom` for sample inventory and branding, `/dev/components` for branded controls, `/dev/states` for read and
 submission outcomes, and `/dev/error` for the safe error boundary. These local examples send no
 requests and are excluded from production. The error example intentionally logs a diagnostic on
 the development server while showing safe visitor copy.
@@ -49,8 +49,9 @@ they do not certify every assistive-technology experience.
 
 The browser checks cover server-rendered HTML, navigation and focus, status codes, organization
 scope, configuration, native fields, theme changes, development-route exclusion, state transitions,
-image failure fallback, sample collection filters/details, mobile navigation, and automated accessibility. Submission checks exercise presentation callbacks only. Future SDK
-features need their own request, cancellation, consent, idempotency, and upload regression coverage.
+image failure fallback, sample collection filters/details, mobile navigation, and automated accessibility.
+Browser tests exercise SDK requests against local responses, including consent changes, timeouts,
+idempotent recovery and photo uploads. Verify the hosted providers separately before launch.
 
 ## Dependency changes
 

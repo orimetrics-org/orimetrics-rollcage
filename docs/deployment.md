@@ -67,7 +67,7 @@ separate and keep ERP passwords and API keys out of the website.
 
 ## Launch in search
 
-1. **Preview the inventory.** Set only `ORIMETRICS_ORGANIZATION_SLUG`. Check the published vehicles, public business name, contact details, images and QR destination. Replace the starter copy. Keep previews behind your host’s access controls if they must be private.
+1. **Preview the inventory and locations.** Set only `ORIMETRICS_ORGANIZATION_SLUG`. Check the published vehicles, public business name, images and QR destination. Visit `/dealerships` and open each location to verify contacts, directions, social links and inventory. Replace the starter copy and photography. Keep previews behind your host’s access controls if they must be private.
 2. **Confirm your address.** Connect your domain over HTTPS. Ask Orimetrics to verify ownership and register the exact address for this organization. The domain with and without `www` are different addresses. A fallback address does not qualify.
 3. **Choose production.** In your host’s production settings, enter these two values using your own address. Keep the organization slug. Redeploy. No source edits are needed.
 
@@ -79,7 +79,7 @@ separate and keep ERP passwords and API keys out of the website.
 4. **Check the result.** On the exact address, open `/robots.txt`. Look for `Allow: /` and a link to your own `/sitemap.xml`. Open the sitemap and a listed vehicle. Check the initial page source for the correct business, description, one canonical URL and `index, follow`. Check the home, inventory and sell pages too. A preview hostname must still show `Disallow: /` and have no sitemap.
 5. **If it stays in preview**, confirm the slug, HTTPS host, registration and exact lower-case `true`. Check that the host runs the production build, passes the right request address, and can reach Orimetrics. If the registration check fails, working inventory can still display while search and forms stay off. A temporary failure fetching the sitemap can return 503. Retry after the API recovers.
 
-Available and reserved public vehicles are eligible. Sold pages stay readable for existing links, with no inquiry button or indexing. Withdrawn vehicles leave the sitemap on the next successful scan. Filters, extra pages of results, QR redirects, errors and unpublished vehicles are excluded. The sitemap includes vehicle links from every inventory page.
+Available and reserved public vehicles are eligible. Sold pages stay readable for existing links, with no inquiry button or indexing. Withdrawn vehicles leave the sitemap on the next successful scan. Filters, extra pages of results, QR redirects, errors and unpublished vehicles are excluded. The sitemap includes the dealership directory and links to active dealerships and public vehicles from every page.
 
 **Return to preview** by setting `ORIMETRICS_INDEXING_ENABLED=false` and redeploying. Expect `noindex, nofollow` on pages, a blocked robots file and 404 for the sitemap. This cannot immediately remove old search results. Crawlers blocked by robots.txt can miss a changed directive. Follow [Google’s removal guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing) for previously indexed pages.
 

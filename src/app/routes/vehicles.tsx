@@ -1,12 +1,13 @@
 import React from "react";
 
 import type { Route } from "./+types/vehicles";
-import { useSearchParams, Link } from "react-router";
+import { useSearchParams } from "react-router";
 
 import { readCollection } from "@app/config/inventory.server";
-import { Collection } from "@features/inventory/index.inventory";
-import Page from "@shared/ui/Page/Page";
-import styles from "@app/routes/browse.module.css";
+import ButtonLink from "@shared/ui/Button/ButtonLink";
+import { InventoryBrowser, InventoryUnavailable } from "@features/inventory/index.inventory";
+import Icon from "@shared/ui/Icon/Icon";
+import { SITE } from "@app/config/site";
 import { routeHeaders } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 
@@ -20,6 +21,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) =>
         "Vehicles",
         `Browse published vehicles from ${loaderData.page.name}.`,
         loaderData.page,
+        { src: SITE.inventoryImage, alt: "Vehicle collection" },
       )
     : pageMetadata("Vehicles", "Browse our vehicle collection.");
 
@@ -27,49 +29,14 @@ const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   const [params] = useSearchParams();
   const query = params.get("q") ?? "";
   const hasQuery = Boolean(query.trim());
-  const condition = params.get("condition");
-  let collection = "Vehicles";
-  if (condition === "used") {
-    collection = "Used vehicles";
-  } else if (condition === "new") {
-    collection = "New vehicles";
-  }
-  if (loaderData.state === "ready") {
+  if (loaderData.state === "ready" && loaderData.inventory) {
     return (
-      <Page title={collection}>
-        <search>
-          <form className={styles.search} action="/vehicles">
-            <input
-              key={query}
-              type="search"
-              name="q"
-              maxLength={200}
-              aria-label="Search vehicles"
-              placeholder="Make, model or keyword"
-              defaultValue={query}
-            />
-            {condition === "new" || condition === "used" ? (
-              <input type="hidden" name="condition" value={condition} />
-            ) : null}
-            <button type="submit">Search</button>
-          </form>
-        </search>
-        <div className={styles.pages}>
-          <h2>
-            {loaderData.total} {loaderData.total === 1 ? "result" : "results"}
-          </h2>
-          {(hasQuery || condition || loaderData.previous) && (
-            <Link to="/vehicles">Clear filters</Link>
-          )}
-        </div>
-        <Collection cards={loaderData.cards} />
-        {(loaderData.previous || loaderData.next) && (
-          <nav aria-label="Inventory pages" className={styles.pages}>
-            {loaderData.previous && <Link to={loaderData.previous}>Previous page</Link>}
-            {loaderData.next && <Link to={loaderData.next}>Next page</Link>}
-          </nav>
-        )}
-      </Page>
+      <InventoryBrowser
+        {...loaderData.inventory}
+        cards={loaderData.cards}
+        total={loaderData.total}
+        image={SITE.inventoryImage}
+      />
     );
   }
   if (loaderData.state !== "setup") {
@@ -78,24 +45,35 @@ const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
       <UnavailablePage
         title={invalid ? "Check your search" : "We couldn’t load the collection"}
         description={
-          invalid ? "Start a new search with up to 200 characters." : "Please try again later."
+          invalid
+            ? "These search options are unavailable."
+            : "Your search and filters are unchanged."
         }
+        {...(loaderData.state === "failed" && { retryAfterSeconds: loaderData.retryAfterSeconds })}
         returnTo={invalid ? "/vehicles" : "/"}
         returnLabel={invalid ? "Clear filters" : "Return home"}
       />
     );
   }
+  const condition = params.get("condition");
+  let collection = "Vehicles";
+  if (condition === "used") {
+    collection = "Used vehicles";
+  } else if (condition === "new") {
+    collection = "New vehicles";
+  }
   return (
-    <UnavailablePage
-      title={`${collection} will be available soon`}
-      description={
-        hasQuery
-          ? `We can’t search for “${query}” yet. Our online collection is coming soon; no availability has been checked.`
-          : "Our online collection is coming soon; no availability has been checked. Please check back soon."
-      }
-      returnTo={hasQuery ? "/?" + new URLSearchParams({ q: query }) + "#home-search" : "/"}
-      returnLabel={hasQuery ? "Edit your search" : "Return home"}
-    />
+    <InventoryUnavailable>
+      <h1>{collection} will be available soon</h1>
+      <p>
+        {hasQuery
+          ? `We can’t search for “${query}” yet. No availability has been checked.`
+          : "Our online collection is coming soon. No availability has been checked."}
+      </p>
+      <ButtonLink to={hasQuery ? "/?" + new URLSearchParams({ q: query }) + "#home-search" : "/"}>
+        {hasQuery ? "Edit your search" : "Return home"} <Icon name="arrow" />
+      </ButtonLink>
+    </InventoryUnavailable>
   );
 };
 

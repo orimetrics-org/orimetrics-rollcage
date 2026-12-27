@@ -17,6 +17,7 @@
     "check": "bun run fmt:check && bun run lint && bun run typecheck",
     "test:e2e": "playwright test",
     "test:launch": "node --test test/launch.test.mjs",
+    "test:engine": "node test/engine.mjs",
     "check:ci": "bun run check && bun run build && bun run test:launch && bun run test:e2e",
     "audit": "bun audit",
     "prepare": "husky"
@@ -26,6 +27,7 @@
     "@react-router/node": "7.18.7",
     "@react-router/serve": "7.18.7",
     "isbot": "5.2.5",
+    "libphonenumber-js": "1.13.18",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "7.18.7"

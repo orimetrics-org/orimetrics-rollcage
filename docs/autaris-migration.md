@@ -1,8 +1,8 @@
 # Move the Autaris public site to Rollcage
 
 Rollcage now follows the Autaris public homepage structure: a dark navigation bar, full-width
-photographic hero with search, quick searches, inventory collections, brand browsing, selling
-steps, buying guidance, and FAQ. The template remains brand-neutral and English-only.
+photographic hero with search, quick searches, inventory collections, brand browsing, and a
+selling call to action. The template remains brand-neutral and English-only.
 
 This is a layout foundation, not a completed client migration. SDK integration, real inventory,
 contact information, submissions, production indexing, and domain cutover remain pending.
@@ -10,10 +10,7 @@ The existing Autaris application stays unchanged.
 
 ## Review the layout now
 
-Run `bun run dev`, open `/dev/showroom`, and choose **Autaris colors**. The charcoal, cream, and
-orange palette applies to the same components used by the default template. A darker orange
-supports readable text and selected controls on light surfaces; bright orange uses charcoal text
-on actions within dark surfaces. The palette resets when leaving the preview.
+Run `bun run dev` and open `/dev/showroom` to review the layout with the current site branding.
 
 The preview contains three used sample vehicles, one new sample vehicle, fictional brands,
 URL-based search and category/brand filters, and local vehicle details. All of these are explicitly
@@ -25,9 +22,7 @@ navigates to the honest inventory-unavailable page and preserves the query for f
 1. Create the Autaris client repository from Rollcage using GitHub's **Use this template**.
 2. Update `src/app/config/site.ts` with the actual business name, approved copy, and hero photograph.
    Supply a logo readable on dark navigation and a footer lockup via `logoSrc` and `footerLogoSrc`.
-3. Copy the token values from the `data-showroom-theme="autaris"` block in
-   `src/app/development/showroom.module.css` into the matching roles in `src/theme/tokens.css`.
-   Do not import the development preview into the public application.
+3. Apply the approved client colors in `src/theme/brand.css` and verify contrast on light and dark surfaces.
 4. If retaining the PoC typography, self-host its licensed Sora and Barlow Condensed fonts and
    update the body/heading tokens. Preserve the font licenses. This template currently uses Manrope.
 5. Confirm the client language before replacing the English copy. The existing Autaris PoC is
@@ -42,7 +37,7 @@ public behavior, not a promise that Rollcage already implements it.
 
 | PoC surface                                               | Rollcage destination / remaining work                                                                                                                                                                                                   |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/` with featured used vehicles, new vehicles, and brands | Home exposes collection and additional-collection slots. Populate them with SDK data and preserve loading, unavailable, and successful-empty distinctions.                                                                              |
+| `/` with featured used vehicles, new vehicles, and brands | The public homepage features the three latest publications and links to inventory by brand and type. The showroom adds a separate new-vehicle collection. Confirm the client’s preferred condition split before migration.              |
 | `/catalog` and its query filters                          | Implement `/vehicles` with SDK-supported filters. Add a deliberate `/catalog` compatibility redirect and translate its parameters; the PoC uses `title`, while Rollcage search currently uses `q`. Do not discard saved links silently. |
 | `/vehicles/:slug` and old ObjectID links                  | Keep canonical slugs where possible. Establish a verified mapping for old IDs and changed slugs. Preserve unavailable, sold, missing, and outage distinctions.                                                                          |
 | `/q/vehicles/:id/:token`                                  | Preserve token validation/revocation semantics or a compatible resolver. A static redirect cannot replace validation of a revocable QR.                                                                                                 |

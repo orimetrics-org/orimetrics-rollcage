@@ -3,6 +3,7 @@ import type { AppraisalPhotoInput, AppraisalPhotoPolicy } from "@orimetrics/sdk"
 export interface SelectedPhoto {
   file: File;
   declared: AppraisalPhotoInput;
+  description?: string;
 }
 
 export interface Selection {
@@ -29,6 +30,18 @@ export const photoPolicy = (policy: AppraisalPhotoPolicy) => {
 
 export type PhotoPolicy = NonNullable<ReturnType<typeof photoPolicy>>;
 
+// Keep spaces while editing. Only the trimmed, non-empty text goes to the SDK.
+export const describePhoto = (photo: SelectedPhoto, description: string): SelectedPhoto => {
+  const declared = { ...photo.declared };
+  const altText = description.trim();
+  if (altText) {
+    declared.altText = altText;
+  } else {
+    delete declared.altText;
+  }
+  return { ...photo, description, declared };
+};
+
 export const addPhotos = (
   policy: PhotoPolicy,
   items: SelectedPhoto[],
@@ -54,6 +67,16 @@ export const addPhotos = (
   return { items: next, error: "" };
 };
 
+// A lower limit should leave the choice of which compatible photos to keep to the seller.
+export const retainPhotos = (policy: PhotoPolicy, items: SelectedPhoto[]): Selection => {
+  const excess = items.length - policy.maxPhotos;
+  const count = excess === 1 ? "1 photo" : `${excess} photos`;
+  return {
+    items,
+    error: excess > 0 ? `Remove ${count} to meet the new limit.` : "",
+  };
+};
+
 export const refreshSelection = (previous: Selection, updated: AppraisalPhotoPolicy): Selection => {
   if (!previous.items.length) {
     return emptySelection;
@@ -66,9 +89,19 @@ export const refreshSelection = (previous: Selection, updated: AppraisalPhotoPol
         "Photos are no longer available. Your selection was cleared. You can still send your vehicle details.",
     };
   }
-  return addPhotos(
-    policy,
-    [],
-    previous.items.map(({ file }) => file),
+  const items = previous.items.filter(
+    ({ declared }) =>
+      policy.contentTypes.includes(declared.contentType) &&
+      declared.byteSize <= policy.maxUploadBytes,
   );
+  const checked = retainPhotos(policy, items);
+  const removed = previous.items.length - items.length;
+  let notice = "Your selected photos meet the current limits.";
+  if (removed) {
+    const count = removed === 1 ? "One photo was" : `${removed} photos were`;
+    notice = `${count} removed because of the current file size or format limits.`;
+  } else if (checked.error) {
+    notice = "The photo limit has changed. Choose which photos to keep.";
+  }
+  return { ...checked, notice };
 };

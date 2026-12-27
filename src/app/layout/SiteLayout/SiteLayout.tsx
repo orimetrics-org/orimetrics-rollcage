@@ -1,7 +1,9 @@
 import React from "react";
 import { Link, NavLink, useLocation, useMatches, useNavigation } from "react-router";
 import type { Publication } from "@app/routing/metadata";
+import type { SiteBrand } from "@theme/branding";
 import { DEFAULT_NAME, SITE } from "@app/config/site";
+import SiteFooter from "@app/layout/SiteFooter/SiteFooter";
 import Brand from "@shared/ui/Brand/Brand";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
 import Icon from "@shared/ui/Icon/Icon";
@@ -9,20 +11,30 @@ import styles from "@app/layout/SiteLayout/SiteLayout.module.css";
 
 interface SiteLayoutProps {
   children: React.ReactNode;
+  brand: SiteBrand | null;
 }
-const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
+const SiteLayout: React.FC<SiteLayoutProps> = ({ children, brand }) => {
   const location = useLocation();
-  const current = useMatches().at(-1)?.loaderData as { page?: Publication } | undefined;
-  const siteName = SITE.name === DEFAULT_NAME ? (current?.page?.name ?? DEFAULT_NAME) : SITE.name;
+  const route = useMatches().at(-1);
+  const current = route?.loaderData as { page?: Publication } | undefined;
+  const hasInventory = route?.id === "routes/vehicles" && Boolean(current?.page);
+  const hasBanner =
+    (route?.id === "routes/sell" ||
+      route?.id === "routes/dealerships" ||
+      route?.id === "routes/dealership") &&
+    Boolean(route.loaderData);
+  const hasVehicle = route?.id === "routes/vehicle" && Boolean(current?.page);
+  const siteName =
+    SITE.name === DEFAULT_NAME ? (brand?.name ?? current?.page?.name ?? DEFAULT_NAME) : SITE.name;
   const navigation = useNavigation();
   const isShowroom = import.meta.env.DEV && location.pathname === "/dev/showroom";
   const homeHref = isShowroom ? "/dev/showroom" : "/";
-  const collectionParams = new URLSearchParams(location.search);
-  collectionParams.delete("vehicle");
-  const previewCollection = "/dev/showroom" + (collectionParams.size ? "?" + collectionParams : "");
+  const collectionParams = isShowroom ? new URLSearchParams(location.search) : null;
+  const hasHero = location.pathname === "/" || (isShowroom && !collectionParams?.has("vehicle"));
+  collectionParams?.delete("vehicle");
+  const previewCollection = collectionParams?.size ? homeHref + "?" + collectionParams : homeHref;
   const vehiclesHref = isShowroom ? previewCollection + "#collection" : "/vehicles";
   const sellHref = isShowroom ? previewCollection + "#sell-heading" : "/sell";
-  const questionsHref = isShowroom ? previewCollection + "#questions" : "/#questions";
   const mainRef = React.useRef<HTMLElement>(null);
   const previousPath = React.useRef(location.pathname);
   const isNavigating = navigation.state !== "idle";
@@ -58,10 +70,15 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
       <a className={styles.skipLink} href="#main-content">
         Skip to content
       </a>
-      <header className={styles.header}>
+      <header
+        id="site-header"
+        tabIndex={-1}
+        className={styles.header}
+        data-hero={hasHero || hasInventory || hasBanner}
+      >
         <div className={styles.headerInner}>
           <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
-            <Brand name={siteName} logoSrc={SITE.logoSrc} />
+            <Brand name={siteName} logoSrc={SITE.logoSrc} publicLogoSrc={brand?.logo ?? null} />
           </Link>
           <button
             ref={menuButton}
@@ -80,11 +97,20 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
             className={styles.navigation}
             data-open={menuOpen}
           >
-            <NavLink to={homeHref} end onClick={() => setMenuOpen(false)}>
+            <NavLink
+              to={homeHref}
+              end
+              aria-current={hasHero ? "page" : false}
+              onClick={() => setMenuOpen(false)}
+            >
               Home
             </NavLink>
             {isShowroom ? (
-              <Link to={vehiclesHref} onClick={() => setMenuOpen(false)}>
+              <Link
+                to={vehiclesHref}
+                aria-current={hasHero ? undefined : "page"}
+                onClick={() => setMenuOpen(false)}
+              >
                 Vehicles
               </Link>
             ) : (
@@ -101,11 +127,23 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
                 Sell your car
               </NavLink>
             )}
+            <NavLink to="/dealerships" onClick={() => setMenuOpen(false)}>
+              Dealerships
+            </NavLink>
           </nav>
           <div className={styles.headerAction}>
-            <ButtonLink to={vehiclesHref}>
-              Explore vehicles <Icon name="arrow" size={18} />
-            </ButtonLink>
+            {hasHero || hasInventory ? (
+              <a
+                className={styles.searchLink}
+                href={hasInventory ? "#inventory-search" : "#home-search"}
+              >
+                <Icon name="search" size={18} /> Search vehicles
+              </a>
+            ) : (
+              <ButtonLink to={vehiclesHref}>
+                Explore vehicles <Icon name="arrow" size={18} />
+              </ButtonLink>
+            )}
           </div>
         </div>
       </header>
@@ -117,40 +155,20 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children }) => {
         ref={mainRef}
         tabIndex={-1}
         className={styles.main}
-        data-full-width={location.pathname === "/" || isShowroom}
+        data-full-width={
+          location.pathname === "/" || isShowroom || hasVehicle || hasInventory || hasBanner
+        }
         aria-busy={isNavigating}
       >
         {children}
       </main>
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <div className={styles.footerTop}>
-            <div className={styles.footerBrand}>
-              <Link className={styles.brand} to={homeHref} aria-label={siteName + " home"}>
-                <Brand name={siteName} logoSrc={SITE.footerLogoSrc} />
-              </Link>
-              <p>{SITE.footer.description}</p>
-            </div>
-            <div className={styles.footerLinks}>
-              <div>
-                <strong>Explore</strong>
-                <Link to={homeHref}>Home</Link>
-                <Link to={vehiclesHref}>Our vehicles</Link>
-                <Link to={sellHref}>Sell your car</Link>
-              </div>
-              <div>
-                <strong>Good to know</strong>
-                <Link to={questionsHref}>Common questions</Link>
-                <Link to="/">{isShowroom ? "Exit preview to public site" : "Back to home"}</Link>
-              </div>
-            </div>
-          </div>
-          <div className={styles.footerBottom}>
-            <span>© {siteName}</span>
-            <span>{SITE.footer.closingLine}</span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter
+        siteName={siteName}
+        publicLogoSrc={brand?.logo ?? null}
+        homeHref={homeHref}
+        vehiclesHref={vehiclesHref}
+        sellHref={sellHref}
+      />
     </div>
   );
 };

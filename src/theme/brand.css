@@ -1,0 +1,50 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  /* Midnight Blue. Replace these values together and check contrast. */
+  --color-accent: #244585;
+  --color-accent-hover: #193365;
+  --color-on-accent: #ffffff;
+  --font-body: "Manrope", system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --radius-control: 0.375rem;
+  --radius-surface: 1rem;
+  --color-background: #fdfdfb;
+  --color-surface: #f2f3ef;
+  --color-text: #202622;
+  --color-muted: #60675f;
+  --color-border: #dce0d8;
+  --color-card-edge: color-mix(in srgb, var(--color-inverse) 13%, var(--color-background));
+  --color-card-surface: color-mix(in srgb, var(--color-highlight) 36%, var(--color-background));
+  --color-control-border: #858585;
+  --color-focus: var(--color-accent);
+  --color-inverse: #142138;
+  --color-hero-shade: color-mix(in srgb, var(--color-inverse) 58%, black);
+  --color-on-inverse: #f8faf6;
+  --color-inverse-muted: #c4cede;
+  --color-inverse-border: #495770;
+  --color-highlight: #d4e1f7;
+  --color-highlight-hover: #e4ecfb;
+  --color-on-highlight: var(--color-inverse);
+  --color-logo-surface: color-mix(in srgb, var(--color-inverse) 12%, var(--color-background));
+  --logo-shadow: drop-shadow(0 0.5px 0.8px rgb(0 0 0 / 46%));
+}
+
+/* The document supplies contrast-checked base tones only for published palettes. */
+:root[data-branded] {
+  --color-underline: color-mix(
+    in srgb,
+    var(--brand-accent, var(--color-highlight)) 30%,
+    var(--color-highlight)
+  );
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 80%, black);
+  --color-inverse-muted: color-mix(in srgb, var(--color-inverse) 21%, white);
+  --color-inverse-border: color-mix(in srgb, var(--color-inverse) 80%, white);
+  --color-highlight-hover: color-mix(in srgb, var(--color-highlight) 60%, white);
+}

@@ -5,6 +5,11 @@ interface SiteConfiguration {
   description: string;
   logoSrc: string | null;
   footerLogoSrc: string | null;
+  faviconSrc: string | null;
+  usePublicColors: boolean;
+  inventoryImage: string;
+  sell: { title: string; description: string; image: string };
+  dealerships: { title: string; description: string; image: string };
   home: HomeContent;
   footer: { description: string; closingLine: string };
 }
@@ -15,76 +20,36 @@ export const SITE: SiteConfiguration = {
   description: "Explore vehicles and find your next car.",
   logoSrc: null,
   footerLogoSrc: null,
+  faviconSrc: null,
+  usePublicColors: true,
+  inventoryImage: "/images/inventory.webp",
+  dealerships: {
+    title: "Our dealerships",
+    description: "Get in touch with our teams and explore the vehicles at each location.",
+    image: "/images/dealerships.webp",
+  },
+  sell: {
+    title: "Sell your car",
+    description: "Share your car’s details and asking price with our appraisal team.",
+    image: "/images/appraisal.webp",
+  },
   home: {
-    title: "Your next car.\nStarts here.",
-    description:
-      "From the everyday commute to the road less travelled. Find a vehicle for wherever life takes you.",
-    availability: "Vehicle search is not available yet. Our online collection is coming soon.",
-    heroImage: "/images/hero-suv.webp",
-    heroImageAlt: "Illustrative silver SUV in a quiet architectural courtyard",
+    title: "Your next car\nstarts here.",
+    description: "For the daily drive and the long way home.",
+    availability: "Vehicle search is coming soon.",
+    heroImage: "/images/hero-coast.webp",
+    heroImageAlt: "Silver coupe on a coastal road at dusk",
     collectionTitle: "Explore the collection",
-    collectionDescription: "Find the details that matter to your next drive.",
-    sellTitle: "Ready for your next move?",
-    sellDescription: "Thinking about selling your car? Find a dealership to review your vehicle.",
-    sellingSteps: [
-      {
-        title: "Share your vehicle",
-        description: "Have the make, model, year, location and condition ready.",
-      },
-      {
-        title: "Request an appraisal",
-        description: "Choose a dealership and send your details online where available.",
-      },
-      {
-        title: "Discuss the next steps",
-        description:
-          "An appraisal request starts a conversation. It is not an offer or a guaranteed valuation.",
-      },
-    ],
-    guide: {
-      title: "Choose with a clearer picture",
-      items: [
-        {
-          title: "Look at the details",
-          description:
-            "Compare the year, mileage, transmission, and specifications that fit your day-to-day driving.",
-        },
-        {
-          title: "Take a closer look",
-          description:
-            "Review the photos and note any questions you want to ask about a vehicle’s condition.",
-        },
-        {
-          title: "Talk it through",
-          description:
-            "Confirm availability and the next steps with the dealership before making a decision.",
-        },
-      ],
-    },
-    faq: {
-      title: "A few things to know.",
-      description: "Before you start your next journey.",
-      items: [
-        {
-          question: "When can I browse the vehicle collection?",
-          answer:
-            "Open Vehicles to see published photos, specifications, prices and availability. Confirm details with the dealership before visiting.",
-        },
-        {
-          question: "Will I be able to sell my car?",
-          answer:
-            "Open Sell your car to see available locations. Where online requests are enabled, choose a dealership and describe your vehicle. An appraisal request is not a valuation or an offer.",
-        },
-        {
-          question: "Can I reserve a vehicle online?",
-          answer:
-            "Online reservations are not available. Contact the dealership to confirm availability and arrange the next steps.",
-        },
-      ],
-    },
+    featuredTitle: "Featured vehicles",
+    collectionDescription: "The latest additions to our collection.",
+    brandTitle: "Explore by brand",
+    typeTitle: "Browse by type",
+    sellTitle: "What’s your car worth?",
+    sellDescription: "Talk to our team about a vehicle appraisal.",
+    sellImage: "/images/appraisal.webp",
   },
   footer: {
-    description: "A place to start your next journey.",
-    closingLine: "Every journey starts somewhere.",
+    description: "See you on the road.",
+    closingLine: "All rights reserved.",
   },
 };

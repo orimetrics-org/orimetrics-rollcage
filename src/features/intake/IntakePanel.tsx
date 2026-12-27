@@ -53,10 +53,16 @@ const IntakePanel: React.FC<LoadIntakeProps> = ({
               ? refreshSelection(previous.photos, result.form.photos)
               : emptyDraft.photos,
           email: maxEmails ? previous.email : "",
+          emailLabel: maxEmails ? previous.emailLabel : "",
           phone: maxPhones ? previous.phone : "",
+          phoneLabel: maxPhones ? previous.phoneLabel : "",
           country: maxPhones ? previous.country : "",
           message: messageMaxCharacters ? previous.message : "",
-          preferred: "",
+          preferred:
+            (previous.preferred === "email" && maxEmails) ||
+            (["phone", "whatsapp"].includes(previous.preferred) && maxPhones)
+              ? previous.preferred
+              : "",
         }));
         setIntake({ status: "ready", destination: result });
       })

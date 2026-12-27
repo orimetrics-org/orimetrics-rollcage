@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { SITE } from "@app/config/site";
 
-import { parseEnvironment } from "@app/config/environment";
+import { isLocalApi, parseEnvironment } from "@app/config/environment";
 import { routeErrorContent } from "@app/routing/errors";
 
 test("unknown pages return HTTP 404 with a safe, usable fallback", async ({ page }) => {
@@ -20,7 +20,10 @@ test("navigation works with browser history and moves focus to content", async (
   if (await menu.isVisible()) {
     await menu.click();
   }
-  await page.getByRole("navigation").getByRole("link", { name: "Vehicles" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Vehicles" })
+    .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Vehicles will be available soon",
   );
@@ -40,10 +43,14 @@ test("keyboard visitors can skip navigation", async ({ page }) => {
   await expect(page.getByRole("main")).toBeFocused();
 });
 
-test("unconnected vehicle routes report unavailable, not a false empty inventory", async ({
-  request,
-}) => {
-  for (const path of ["/vehicles", "/vehicles/sample-listing", "/sell"]) {
+test("unconnected inventory and dealership pages report unavailable", async ({ request }) => {
+  for (const path of [
+    "/vehicles",
+    "/vehicles/sample-listing",
+    "/sell",
+    "/dealerships",
+    "/dealerships/north",
+  ]) {
     const response = await request.get(path);
 
     expect(response.status()).toBe(503);
@@ -58,6 +65,23 @@ test("the unfinished template tells crawlers not to index it", async ({ request 
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("text/plain");
   expect(await response.text()).toBe("User-agent: *\nDisallow: /\n");
+});
+
+test("Engine integration requires a loopback origin and explicit port", () => {
+  expect(isLocalApi("http://127.0.0.1:3000")).toBe(true);
+  expect(isLocalApi("http://localhost:4175")).toBe(true);
+  for (const value of [
+    "",
+    "http://localhost",
+    "http://localhost:0",
+    "http://localhost:65536",
+    "https://eng.orimetrics.com",
+    "http://localhost.example.com:3000",
+    "http://127.0.0.1:3000/api",
+    "http://a@localhost:3000",
+  ]) {
+    expect(isLocalApi(value)).toBe(false);
+  }
 });
 
 test("configuration accepts an optional trusted origin and rejects unsafe values", () => {

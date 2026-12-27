@@ -1,6 +1,7 @@
-import type { InquirySubmission, InquiryContact } from "@orimetrics/sdk";
+import type { AppraisalVehicle, InquirySubmission, InquiryContact } from "@orimetrics/sdk";
 import type { PhotoSession } from "@features/intake/photos/transfers";
 import { emptySelection } from "@features/intake/photos/selection";
+import { validPhone } from "@features/intake/phone";
 import type { Destination } from "@features/intake/eligibility";
 import {
   OrimetricsError,
@@ -15,9 +16,16 @@ export const emptyDraft = {
   year: "",
   city: "",
   condition: "",
+  vin: "",
+  licensePlate: "",
+  odometerValue: "",
+  odometerUnit: "km",
+  expectedPriceUsd: "",
   name: "",
   email: "",
+  emailLabel: "",
   phone: "",
+  phoneLabel: "",
   country: "",
   preferred: "",
   message: "",
@@ -28,10 +36,12 @@ export type Draft = typeof emptyDraft;
 export type Errors = Partial<Record<keyof Draft, string>>;
 interface Acceptance {
   message: string;
+  reference?: string;
   photos?: PhotoSession;
 }
 
 export interface Attempt {
+  hasPhotos?: boolean;
   // Pin the SDK destination, business payload and UUID together, even after a lost reply.
   send: (token: string) => Promise<Acceptance>;
 }
@@ -41,7 +51,9 @@ const contactValues = (draft: Draft) => {
   return {
     displayName: draft.name.trim(),
     email: draft.email.trim(),
+    emailLabel: draft.emailLabel.trim(),
     phone,
+    phoneLabel: draft.phoneLabel.trim(),
     countryCode: draft.country.trim().toUpperCase(),
     local: Boolean(phone) && !phone.startsWith("+"),
     channel: draft.preferred,
@@ -50,6 +62,8 @@ const contactValues = (draft: Draft) => {
 };
 
 type ContactValues = ReturnType<typeof contactValues>;
+
+const validUnit = (unit: string) => unit === "km" || unit === "mi";
 
 const validateFields = (draft: Draft, contact: ContactValues, destination: Destination): Errors => {
   const { form } = destination;
@@ -66,6 +80,22 @@ const validateFields = (draft: Draft, contact: ContactValues, destination: Desti
     if (!/^\d{4,5}$/u.test(draft.year) || Number(draft.year) < 1886 || Number(draft.year) > 32767) {
       errors.year = "Enter a valid model year, such as 2022.";
     }
+    for (const key of ["vin", "licensePlate"] as const) {
+      if (draft[key].trim().length > 100) {
+        errors[key] = "Use at most 100 characters.";
+      }
+    }
+    const reading = draft.odometerValue.trim();
+    if (reading && (!/^\d+$/u.test(reading) || Number(reading) > 2147483647)) {
+      errors.odometerValue = "Enter a whole number from 0 to 2,147,483,647.";
+    }
+    if (reading && !validUnit(draft.odometerUnit)) {
+      errors.odometerUnit = "Choose kilometres or miles.";
+    }
+    const price = draft.expectedPriceUsd.trim();
+    if (price && (!/^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/u.test(price) || !/[1-9]/u.test(price))) {
+      errors.expectedPriceUsd = "Enter a positive amount in USD, such as 12500.50.";
+    }
   }
   const { displayName, email, phone, countryCode, local, channel } = contact;
   if (!displayName) {
@@ -81,11 +111,21 @@ const validateFields = (draft: Draft, contact: ContactValues, destination: Desti
     errors[form.limits.maxEmails ? "email" : "phone"] =
       "Enter a contact so the dealership can reply.";
   }
-  if (phone && !/\d/u.test(phone)) {
-    errors.phone = "Enter a phone number.";
+  // Native email inputs also accept single-label domains, which Engine rejects.
+  if (
+    email &&
+    (!/^[^\s@.][^\s@]*@[^\s@]+\.[a-z]{2,}$/iu.test(email) ||
+      email.includes("..") ||
+      email.includes(".@"))
+  ) {
+    errors.email = "Enter a complete email address, such as name@example.com.";
   }
-  if (local && !/^[A-Z]{2}$/u.test(countryCode)) {
-    errors.country = "Enter a two-letter country code, such as EC.";
+  if (local && !countryCode) {
+    errors.country = "Choose the country for this number.";
+  } else if (phone && !validPhone(phone, local ? countryCode : null)) {
+    errors.phone = local
+      ? "Check the number and its country."
+      : "Enter a valid number with its international calling code.";
   }
   if (
     (channel === "email" && !email) ||
@@ -103,13 +143,19 @@ const contactPayload = (
   contact: ContactValues,
   privacyVersion: string,
 ): Omit<InquirySubmission, "turnstileToken"> => {
-  const { displayName, email, phone, countryCode, local, channel } = contact;
+  const { displayName, email, emailLabel, phone, phoneLabel, countryCode, local, channel } =
+    contact;
   const contacts: InquiryContact[] = [];
   if (email) {
-    contacts.push({ kind: "email", value: email });
+    contacts.push({ kind: "email", value: email, ...(emailLabel && { label: emailLabel }) });
   }
   if (phone) {
-    contacts.push({ kind: "phone", value: phone, ...(local ? { countryCode } : {}) });
+    contacts.push({
+      kind: "phone",
+      value: phone,
+      ...(local && { countryCode }),
+      ...(phoneLabel && { label: phoneLabel }),
+    });
   }
   return {
     customer: {
@@ -139,12 +185,21 @@ export const prepare = (
   const { slug } = destination;
   try {
     if (destination.kind === "appraisal") {
-      const vehicle = {
+      const vin = draft.vin.trim();
+      const licensePlate = draft.licensePlate.trim();
+      const reading = draft.odometerValue.trim();
+      const { odometerUnit } = draft;
+      const expectedPriceUsd = draft.expectedPriceUsd.trim();
+      const vehicle: AppraisalVehicle = {
         submittedBrand: draft.brand.trim(),
         submittedModel: draft.model.trim(),
         modelYear: Number(draft.year),
         submittedCity: draft.city.trim(),
         conditionDescription: draft.condition.trim(),
+        ...(vin && { vin }),
+        ...(licensePlate && { licensePlate }),
+        ...(reading && validUnit(odometerUnit) && { odometerValue: Number(reading), odometerUnit }),
+        ...(expectedPriceUsd && { expectedPriceUsd }),
       };
       const files = draft.photos.items;
       const submission = {
@@ -161,15 +216,18 @@ export const prepare = (
         );
       return {
         attempt: {
+          hasPhotos: files.length > 0,
           send: async (turnstileToken) => {
             const receipt = await submit(turnstileToken);
             if (!receipt.reference.trim()) {
               throw new Error("Missing appraisal reference");
             }
             const message = `Keep reference ${receipt.reference} for follow-up with ${destination.form.dealership.name}. The dealership will review your details before discussing a value.`;
-            return files.length
-              ? { message, photos: { files, destination, receipt, replay: submit } }
-              : { message };
+            return {
+              message,
+              reference: receipt.reference,
+              ...(files.length ? { photos: { files, destination, receipt, replay: submit } } : {}),
+            };
           },
         },
       };
@@ -193,7 +251,7 @@ export const prepare = (
 export type Outcome =
   | { status: "idle" | "pending" }
   | ({ status: "accepted" } & Acceptance)
-  | { status: "error"; message: string; action: "edit" | "refresh" | "closed" }
+  | { status: "error"; message: string; action: "edit" | "editPhotos" | "refresh" | "closed" }
   | { status: "unknown"; message: string; attempt: Attempt; blocked: boolean };
 
 export const failure = (error: unknown, attempt: Attempt, recovering: boolean): Outcome => {
@@ -224,6 +282,15 @@ export const failure = (error: unknown, attempt: Attempt, recovering: boolean): 
       action: "refresh",
       message:
         "The form has changed. Review the latest privacy notice before sending a new request.",
+    };
+  }
+  // Both a failed challenge and changed upload limits can produce a validation rejection.
+  if (status === 422 && attempt.hasPhotos) {
+    return {
+      status: "error",
+      action: "editPhotos",
+      message:
+        "Check your details and verify again. You can also refresh the photo limits before resending.",
     };
   }
   const message =

@@ -5,6 +5,7 @@ import { descriptions } from "@features/intake/photos/transfers";
 import { usePhotoTransfers } from "@features/intake/photos/usePhotoTransfers";
 
 import Button from "@shared/ui/Button/Button";
+import Icon from "@shared/ui/Icon/Icon";
 import Turnstile from "@features/intake/Turnstile";
 import styles from "@features/intake/photos/Photos.module.css";
 
@@ -17,16 +18,15 @@ interface RefreshProps {
 const RefreshInstructions: React.FC<RefreshProps> = ({ config, onRefresh }) => {
   const [token, setToken] = React.useState("");
   return (
-    <>
-      <p>
-        Verify again to check for instructions for this request. This won’t extend your upload
-        window.
+    <div className={styles.recovery}>
+      <p className={styles.note}>
+        Verify again to check this request. The upload deadline stays the same.
       </p>
       <Turnstile config={config} onToken={setToken} />
       <Button disabled={!token} onClick={() => onRefresh(token)}>
         Check photo instructions
       </Button>
-    </>
+    </div>
   );
 };
 
@@ -50,15 +50,17 @@ const PhotoProgress: React.FC<PhotoProgressProps> = ({ session }) => {
   const activeMessage = active?.phase === "ready" ? "Uploading…" : "Confirming…";
 
   return (
-    <section aria-label="Photo progress" className={styles.group}>
-      <h3>Vehicle photos</h3>
-      <output>
-        {queued} of {slots.length} queued for processing
-      </output>
+    <section aria-label="Photo progress" className={styles.progress}>
+      <div className={styles.summary}>
+        <h3>Vehicle photos</h3>
+        <output className={styles.count}>
+          {queued} of {slots.length} queued for processing
+        </output>
+      </div>
+      <progress value={queued} max={slots.length} aria-label="Photos queued for processing" />
       {queued < slots.length && (
-        <p>
-          Keep this page open. Leaving or reloading ends photo recovery. If you need help, use your
-          reference to contact the dealership.
+        <p className={styles.note}>
+          Keep this page open. Leaving or reloading ends photo recovery.
         </p>
       )}
       <ol className={styles.group}>
@@ -68,10 +70,15 @@ const PhotoProgress: React.FC<PhotoProgressProps> = ({ session }) => {
           const check = phase === "check" || phase === "retryConfirmation";
           return (
             <li className={styles.item} key={photo.slug} data-queued={phase === "queued"}>
-              <strong>{source.declared.filename}</strong>
-              <span aria-live="polite">
-                {active === slot && !waiting ? activeMessage : descriptions[phase]}
-              </span>
+              <div className={styles.status}>
+                <Icon name={phase === "queued" ? "check" : "camera"} size={20} />
+              </div>
+              <div className={styles.file}>
+                <strong>{source.declared.filename}</strong>
+                <span aria-live="polite">
+                  {active === slot && !waiting ? activeMessage : descriptions[phase]}
+                </span>
+              </div>
               {(upload || check) && (
                 <fieldset className={styles.actions} aria-label={source.declared.filename}>
                   {check && (

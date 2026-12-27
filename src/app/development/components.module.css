@@ -1,15 +1,3 @@
-:global(:root[data-preview-theme="blue"]) {
-  --color-accent: #1947b3;
-  --color-accent-hover: #123789;
-  --color-focus: #1947b3;
-  --radius-control: 0.125rem;
-  --font-heading: Georgia, serif;
-}
-
-.themeControl {
-  max-width: 20rem;
-}
-
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

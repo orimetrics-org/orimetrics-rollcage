@@ -6,7 +6,9 @@ import { emptyDraft, failure, prepare } from "@features/intake/submission";
 import { useCooldown } from "@features/intake/useCooldown";
 
 import Turnstile from "@features/intake/Turnstile";
+import RequestConfirmation from "@features/intake/RequestConfirmation";
 import Button from "@shared/ui/Button/Button";
+import Icon from "@shared/ui/Icon/Icon";
 import PhotoProgress from "@features/intake/photos/PhotoProgress";
 import IntakeFields from "@features/intake/IntakeFields";
 import SubmissionFeedback from "@shared/ui/RequestBoundary/SubmissionFeedback";
@@ -38,17 +40,30 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
   const feedback = React.useRef<HTMLDivElement>(null);
   const pending = result.status === "pending";
   const recovering = result.status === "unknown";
+  const reviewPhotos = result.status === "error" && result.action === "editPhotos";
   const editable =
-    result.status === "idle" || (result.status === "error" && result.action === "edit");
+    result.status === "idle" ||
+    reviewPhotos ||
+    (result.status === "error" && result.action === "edit");
   const canVerify = editable || (recovering && !result.blocked);
 
   React.useEffect(() => {
-    formRef.current?.querySelector("h3")?.focus();
-  }, []);
+    // A slow form response must not take focus away from the gallery or contact links.
+    const active = document.activeElement;
+    if (!appraisal && active && !active.contains(formRef.current)) {
+      return;
+    }
+    const target =
+      formRef.current?.querySelector<HTMLElement>("#appraisal-photo-update") ??
+      formRef.current?.querySelector<HTMLElement>("h2, h3");
+    target?.focus({ preventScroll: !appraisal });
+  }, [appraisal]);
 
   React.useEffect(() => {
     if (Object.keys(errors).length) {
-      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      formRef.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-over-limit]')
+        ?.focus();
     }
   }, [errors]);
   React.useEffect(() => {
@@ -115,7 +130,11 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
       className={styles.form}
       onSubmit={submit}
     >
-      <h3 tabIndex={-1}>{appraisal ? "Your vehicle" : "Ask about this vehicle"}</h3>
+      {!appraisal && result.status !== "accepted" && (
+        <h2 className={styles.title} tabIndex={-1}>
+          Ask about this vehicle
+        </h2>
+      )}
       {(editable || pending) && (
         <IntakeFields
           destination={destination}
@@ -125,27 +144,45 @@ const IntakeForm: React.FC<IntakeFormProps> = ({
           update={update}
         />
       )}
-      <div ref={feedback} tabIndex={-1}>
-        <SubmissionFeedback
-          state={result}
-          recoveryPrompt={verification}
-          {...(recovering && !result.blocked && token && !waiting
-            ? { onRecover: () => void send(result.attempt) }
-            : {})}
-        />
+      <div ref={feedback} tabIndex={-1} className={styles.feedback}>
+        {result.status === "accepted" ? (
+          <RequestConfirmation reference={result.reference} message={result.message} />
+        ) : (
+          <SubmissionFeedback
+            state={result}
+            recoveryPrompt={verification}
+            {...(recovering && !result.blocked && token && !waiting
+              ? { onRecover: () => void send(result.attempt) }
+              : {})}
+          />
+        )}
+        {reviewPhotos && (
+          <div className={styles.photoRefresh}>
+            <Button disabled={waiting} variant="secondary" onClick={onRefresh}>
+              <Icon name="camera" size={20} /> Refresh photo limits
+            </Button>
+          </div>
+        )}
       </div>
       {result.status === "accepted" && result.photos && <PhotoProgress session={result.photos} />}
       {waiting && <output>Please wait before trying again.</output>}
       {!recovering && verification}
-      {editable && destination.kind === "appraisal" && (
-        <p>
-          Send to <strong>{destination.form.dealership.name}</strong>
-        </p>
-      )}
       {editable && (
-        <Button type="submit" disabled={waiting || (draft.consent && !token)}>
-          {appraisal ? "Request appraisal" : "Send inquiry"}
-        </Button>
+        <div className={styles.send}>
+          {destination.kind === "appraisal" ? (
+            <div>
+              <p>
+                Send to <strong>{destination.form.dealership.name}</strong>
+              </p>
+              <p className={styles.hint}>An appraisal request does not guarantee an offer.</p>
+            </div>
+          ) : (
+            <p className={styles.hint}>An inquiry does not reserve the vehicle.</p>
+          )}
+          <Button type="submit" disabled={waiting || (draft.consent && !token)}>
+            {appraisal ? "Request appraisal" : "Send inquiry"} <Icon name="arrow" size={18} />
+          </Button>
+        </div>
       )}
       {result.status === "error" && result.action === "refresh" && (
         <Button disabled={waiting} onClick={onRefresh}>

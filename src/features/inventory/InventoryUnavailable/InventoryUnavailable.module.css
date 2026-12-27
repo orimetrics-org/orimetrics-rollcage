@@ -1,42 +1,60 @@
 .unavailable {
-  display: flex;
+  position: relative;
+  isolation: isolate;
+  display: grid;
   align-items: center;
-  gap: var(--space-6);
-  background: var(--color-surface);
-  padding: clamp(1.5rem, 4vw, 3rem);
+  min-height: clamp(16rem, 25vw, 21rem);
+  background: var(--color-card-surface);
   border-radius: var(--radius-surface);
+  overflow: hidden;
 }
-.symbol {
-  color: var(--color-accent);
-  flex-shrink: 0;
+.copy {
+  width: 48%;
+  overflow-wrap: anywhere;
+  padding: clamp(var(--space-6), 4vw, var(--space-16));
 }
-.unavailable h3 {
-  font-size: 1.125rem;
-  font-weight: 650;
+.copy :is(h1, h2) {
+  max-width: 16ch;
+  color: var(--color-inverse);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-weight: 600;
 }
-.unavailable p {
-  color: var(--color-muted);
-  font-size: 0.875rem;
-  margin-top: var(--space-2);
+.copy p {
+  color: var(--color-inverse);
+  margin-top: var(--space-4);
+  max-width: 35ch;
 }
-.status {
-  margin-left: auto;
-  padding: 0.5rem 0.75rem;
-  background: var(--color-background);
-  border-radius: var(--radius-control);
-  white-space: nowrap;
-  font-size: 0.75rem;
-  color: var(--color-muted);
+.copy > a {
+  margin-top: var(--space-6);
 }
-@media (max-width: 38rem) {
-  .unavailable {
-    flex-wrap: wrap;
-    gap: var(--space-4);
+.unavailable img {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  width: 64%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  mask-image: linear-gradient(90deg, transparent, black 29%);
+}
+@media (max-width: 47rem) {
+  .copy {
+    width: 100%;
+    text-align: center;
+    padding-bottom: 0;
   }
-  .unavailable > div {
-    flex-basis: calc(100% - 3rem);
+  .copy :is(h1, h2),
+  .copy p {
+    margin-inline: auto;
+    text-wrap: balance;
   }
-  .status {
-    margin-left: 3rem;
+  .unavailable img {
+    position: static;
+    width: 100%;
+    height: 60vw;
+    object-position: right center;
+    mask-image: linear-gradient(transparent, black 30%);
   }
 }

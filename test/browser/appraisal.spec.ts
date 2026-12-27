@@ -45,6 +45,10 @@ test("the chosen second-page branch receives exactly one validated no-photo requ
   expect(res?.headers()["cache-control"]).toBe("no-store");
   await expect(choose(page)).toBeVisible();
   await expect(page.getByRole("form")).toHaveCount(0);
+  const choices = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(choices.violations).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath("dealerships.png"), fullPage: true });
   await page.getByRole("link", { name: "More locations" }).click();
   await expect(page).toHaveURL(sell + "?offset=6");
@@ -72,6 +76,7 @@ test("the chosen second-page branch receives exactly one validated no-photo requ
     .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
     .analyze();
   expect(audit.violations).toEqual([]);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: testInfo.outputPath("appraisal.png"), fullPage: true });
   await send(page).evaluate((button) => {
     (button as HTMLButtonElement).click();
@@ -196,8 +201,9 @@ test("public contacts and pagination remain usable without scripts and on unappr
   } finally {
     await plain.close();
   }
-  await page.goto(sell + "?offset=12");
-  await expect(page.getByText(/No locations are available/)).toBeVisible();
+  await page.goto(preview + "?offset=12");
+  await expect(page).toHaveURL(preview);
+  await expect(page.getByRole("heading", { name: "North", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "+593 999" })).toBeVisible();
   await expect(page.getByRole("form")).toHaveCount(0);
   expect((await page.goto(sell + "?offset=-1"))?.status()).toBe(404);

@@ -12,6 +12,7 @@ interface SelectFieldProps {
   onChange: (value: string) => void;
   options: readonly { value: string; label: string }[];
   name?: string;
+  autoComplete?: string;
   hint?: string;
   error?: string;
   required?: boolean;
@@ -25,6 +26,7 @@ const SelectField: React.FC<SelectFieldProps> = (props) => {
     onChange,
     options,
     name,
+    autoComplete,
     hint = "",
     error = "",
     required = false,
@@ -39,6 +41,7 @@ const SelectField: React.FC<SelectFieldProps> = (props) => {
         className={styles.control}
         id={id}
         name={name}
+        autoComplete={autoComplete}
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         required={required}

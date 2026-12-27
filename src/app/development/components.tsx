@@ -10,10 +10,6 @@ import TextField from "@shared/ui/Field/TextField";
 import Page from "@shared/ui/Page/Page";
 import styles from "@app/development/components.module.css";
 
-const THEMES = [
-  { value: "neutral", label: "Neutral" },
-  { value: "blue", label: "Blue / editorial" },
-] as const;
 const CONTACT_METHODS = [
   { value: "email", label: "Email" },
   { value: "phone", label: "Phone" },
@@ -21,7 +17,6 @@ const CONTACT_METHODS = [
 
 const ComponentPreview = (): React.JSX.Element => {
   const hydrated = useHydrated();
-  const [theme, setTheme] = React.useState("neutral");
   const [name, setName] = React.useState("");
   const [note, setNote] = React.useState("");
   const [method, setMethod] = React.useState("email");
@@ -29,14 +24,6 @@ const ComponentPreview = (): React.JSX.Element => {
   const [error, setError] = React.useState("");
   const [result, setResult] = React.useState("");
   const [clicks, setClicks] = React.useState(0);
-
-  React.useEffect(() => {
-    document.documentElement.dataset.previewTheme = theme;
-
-    return () => {
-      delete document.documentElement.dataset.previewTheme;
-    };
-  }, [theme]);
 
   const validateExample = (event: React.SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -58,9 +45,6 @@ const ComponentPreview = (): React.JSX.Element => {
       title="Component preview"
       description="Local development only. These controls do not send requests."
     >
-      <div className={styles.themeControl}>
-        <SelectField label="Preview theme" value={theme} onChange={setTheme} options={THEMES} />
-      </div>
       <div>
         <ButtonLink to="/dev/states" variant="secondary">
           View request states
