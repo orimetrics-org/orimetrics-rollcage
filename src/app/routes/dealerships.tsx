@@ -14,13 +14,14 @@ export const meta: Route.MetaFunction = ({ loaderData }) =>
     SITE.dealerships.title,
     SITE.dealerships.description,
     loaderData?.state === "ready" ? loaderData.page : undefined,
+    { src: SITE.dealerships.image, alt: SITE.dealerships.title },
   );
 
 const DealershipsRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => (
   <>
     <DealershipBanner
       {...SITE.dealerships}
-      {...(loaderData.state !== "ready" && { unavailable: loaderData.state })}
+      {...(loaderData.state !== "ready" && { unavailable: loaderData })}
     />
     {loaderData.state === "ready" && <Directory {...loaderData} />}
   </>

@@ -9,6 +9,20 @@ import Button from "@shared/ui/Button/Button";
 import Icon from "@shared/ui/Icon/Icon";
 import styles from "@app/development/showroom.module.css";
 
+// Vite serves these photos only with the development showroom.
+const images = import.meta.glob<string>("./images/**/*.webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+const showroomPhoto = (file: string) => {
+  const url = images["./images/" + file + ".webp"];
+  if (!url) {
+    throw new Error("Missing showroom photo");
+  }
+  return url;
+};
+
 interface SampleVehicle {
   title: string;
   price: string;
@@ -38,7 +52,7 @@ const vehicles: readonly SampleVehicle[] = [
       drivetrain: "All-wheel drive",
       seats: 5,
     },
-    imageSrc: "/images/hero-suv.webp",
+    imageSrc: showroomPhoto("hero-suv"),
     imageAlt: "Illustrative silver SUV",
     category: "SUV",
     brand: "Northline",
@@ -60,7 +74,7 @@ const vehicles: readonly SampleVehicle[] = [
       drivetrain: "Front-wheel drive",
       seats: 5,
     },
-    imageSrc: "/images/sample-hatchback.webp",
+    imageSrc: showroomPhoto("sample-hatchback"),
     imageAlt: "Illustrative blue hatchback",
     category: "Hatchback",
     brand: "Daybreak",
@@ -82,7 +96,7 @@ const vehicles: readonly SampleVehicle[] = [
       drivetrain: "Front-wheel drive",
       seats: 5,
     },
-    imageSrc: "/images/sample-sedan.webp",
+    imageSrc: showroomPhoto("sample-sedan"),
     imageAlt: "Illustrative white sedan",
     category: "Sedan",
     brand: "Crest",
@@ -104,7 +118,7 @@ const vehicles: readonly SampleVehicle[] = [
       drivetrain: "All-wheel drive",
       seats: 5,
     },
-    imageSrc: "/images/sample-crossover.webp",
+    imageSrc: showroomPhoto("sample-crossover"),
     imageAlt: "Teal crossover at a coastal overlook",
     category: "SUV",
     brand: "Northline",
@@ -304,7 +318,7 @@ const ShowroomRoute = (): React.JSX.Element => {
           images={[
             { src: selected.imageSrc, alt: selected.imageAlt },
             ...galleryViews.map(([view, alt]) => ({
-              src: "/images/showroom/" + selected.id.slice("sample-".length) + "-" + view + ".webp",
+              src: showroomPhoto("showroom/" + selected.id.slice("sample-".length) + "-" + view),
               alt: selected.title + " — " + alt,
             })),
           ]}

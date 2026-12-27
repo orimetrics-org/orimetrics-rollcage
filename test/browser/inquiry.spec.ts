@@ -1,7 +1,7 @@
 import type { Page, Route } from "@playwright/test";
 import type { EnabledInquiryForm, OrganizationProfile } from "@orimetrics/sdk";
 
-import { api, site, widget, installSite, reply } from "./intake";
+import { api, site, widget, installSite, reply, vehiclePhoto } from "./intake";
 import { expect, test } from "@playwright/test";
 
 import AxeBuilder from "@axe-core/playwright";
@@ -116,7 +116,7 @@ test("reserved listing uses an on-demand form, validates contacts and sends once
   await page.getByLabel("Phone", { exact: true }).fill("0991234567");
   await send(page).click();
   await expect(page.getByLabel(/Phone country/)).toBeFocused();
-  await page.getByLabel(/Phone country/).fill("ec");
+  await page.getByLabel(/Phone country/).selectOption("EC");
   await page.getByLabel("Preferred contact method").selectOption("whatsapp");
   await page.getByLabel("Message (optional)").fill("Can I visit?");
   expect(posts).toBe(0);
@@ -144,7 +144,7 @@ test("a gallery inquiry keeps its vehicle and draft when revisiting the photos a
 }, testInfo) => {
   let reads = 0;
   await page.route(api + "/vehicles/gallery/photos/**", (route) =>
-    route.fulfill({ path: "public/images/hero-suv.webp", contentType: "image/webp" }),
+    route.fulfill(vehiclePhoto("hero-suv")),
   );
   await page.route(api + "/vehicles/gallery/interest-requests/form", (route) => {
     reads++;
@@ -154,7 +154,7 @@ test("a gallery inquiry keeps its vehicle and draft when revisiting the photos a
   await page.getByRole("button", { name: "Ask about this vehicle" }).click();
   const panel = page.getByRole("region", { name: "Vehicle inquiry" });
   await expect(panel.getByText("Northline Grand Touring SUV AWD Limited Edition")).toBeVisible();
-  await expect(panel.getByText("USD 12950.50")).toBeVisible();
+  await expect(panel.getByText("USD 12,950.50")).toBeVisible();
   await expect(panel.locator("img")).toHaveAttribute("src", /photos\/front/);
   const message = panel.getByLabel("Message (optional)");
   await panel.getByRole("button", { name: "Test drive" }).press("Enter");
@@ -212,6 +212,39 @@ test("a slow form respects the visitor's focus and short message limits", async 
   await expect(page.getByLabel("Message (optional)")).toHaveAttribute("maxlength", "15");
   await expect(page.getByRole("group", { name: "Questions to include" })).toHaveCount(0);
   await expect(phone).toBeFocused();
+});
+
+test("invalid contacts stay local and keep a verified inquiry editable", async ({ page }) => {
+  let writes = 0;
+  await page.route(endpoint, async (route) => {
+    writes++;
+    await reply(route, { accepted: true }, 202);
+  });
+  await fill(page);
+  const phone = page.getByLabel("Phone", { exact: true });
+  const country = page.getByLabel(/Phone country/);
+  const email = page.getByLabel("Email", { exact: true });
+  await email.fill("visitor@example");
+  await send(page).click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(/complete email address/);
+  await email.fill("visitor@example.test");
+  await phone.fill("1");
+  await country.selectOption("EC");
+  await send(page).click();
+  await expect(phone).toBeFocused();
+  await expect(phone).toHaveAccessibleDescription(/Check the number/);
+  await phone.fill("+593");
+  await expect(country).toHaveCount(0);
+  await send(page).click();
+  await expect(phone).toHaveAccessibleDescription(/international calling code/);
+  expect(writes).toBe(0);
+  await expect(page.getByRole("checkbox")).toBeChecked();
+  await expect(page.getByLabel("Name (required)")).toHaveValue("Example Visitor");
+  await phone.fill("+593 99 123 4567 ext. 12");
+  await send(page).click();
+  await expect(page.getByText("Request received")).toBeVisible();
+  expect(writes).toBe(1);
 });
 
 test("both contact labels are trimmed and international numbers need no country", async ({

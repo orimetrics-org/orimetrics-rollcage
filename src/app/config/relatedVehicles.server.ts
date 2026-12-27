@@ -3,6 +3,7 @@ import type { SiteClient } from "@app/config/environment.server";
 import { serializeVehicleFilters } from "@orimetrics/sdk";
 import { isDealershipSlug, isSafeSegment } from "@app/config/environment";
 import { vehicleCard } from "@app/config/vehicleCard.server";
+import { dealershipLabel } from "@features/inventory/index.inventory";
 
 const cardLimit = 3;
 type Match = { key: "vehicleType" | "brand" | "dealership"; value: string; label: string };
@@ -26,7 +27,7 @@ const matchFor = ({ specifications }: VehicleListing): Match | null => {
   return null;
 };
 
-// Compare whole cents only. The original USD string goes to the card unchanged.
+// Compare whole cents only. Grouping separators belong to the displayed price.
 const cents = (price: string) => {
   const [whole, fraction = ""] = price.split(".");
   return Number(whole + fraction.padEnd(2, "0"));
@@ -99,7 +100,7 @@ export const relatedVehicles = async (
       ? candidates(
           api,
           source,
-          { key: "dealership", value: slug, label: [name, city].filter(Boolean).join(" · ") },
+          { key: "dealership", value: slug, label: dealershipLabel({ name, city }) },
           signal,
         )
       : null,

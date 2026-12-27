@@ -1,6 +1,10 @@
 import type { Page, Route } from "@playwright/test";
 export const site = "https://dealer.example";
 export const api = "https://eng.orimetrics.com/public/o/example-motors";
+export const vehiclePhoto = (file: string) => ({
+  path: "src/app/development/images/" + file + ".webp",
+  contentType: "image/webp",
+});
 export const widget = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 export const reply = (route: Route, json: unknown, status = 200) =>
   route.fulfill({

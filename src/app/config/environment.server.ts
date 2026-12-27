@@ -1,5 +1,5 @@
 import { createHostedClient, createOrimetricsClient } from "@orimetrics/sdk";
-import { isSafeSegment, parseEnvironment } from "@app/config/environment";
+import { isLocalApi, isSafeSegment, parseEnvironment } from "@app/config/environment";
 
 export const getEnvironment = () => {
   try {
@@ -45,7 +45,7 @@ export const siteClient = (request: Request) => {
     return null;
   }
   const baseUrl = process.env.ORIMETRICS_LOCAL_API;
-  if (baseUrl && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/u.test(baseUrl)) {
+  if (baseUrl && !isLocalApi(baseUrl)) {
     throw new Error("ORIMETRICS_LOCAL_API must be a loopback HTTP origin with a port.");
   }
   const api = baseUrl

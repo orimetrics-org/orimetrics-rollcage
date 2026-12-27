@@ -1,5 +1,6 @@
 import type { VehicleFacetKey, VehicleFilters, VehiclePage, VehicleSort } from "@orimetrics/sdk";
 import { serializeVehicleFilters, updateVehicleFilters } from "@orimetrics/sdk";
+import { groupPrice } from "@features/inventory/format";
 
 export const facets = {
   condition: "Condition",
@@ -74,8 +75,7 @@ export const rangeValue = (key: keyof typeof ranges, raw: string | number) => {
     return String(raw);
   }
   if (key === "priceUsd") {
-    const [whole, fraction] = String(raw).split(".");
-    return "$" + numberFormat.format(Number(whole)) + (fraction ? "." + fraction : "");
+    return "$" + groupPrice(String(raw));
   }
   return numberFormat.format(Number(raw)) + " km";
 };

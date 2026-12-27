@@ -41,6 +41,13 @@ export const readBranchProfile = async (api: SiteClient, slug: string, options: 
   if (!item || total !== 1) {
     throw new Error("Unexpected dealership profile");
   }
+  // Engine resolves old slugs. Only accept a new identity with its canonical profile path.
+  if (
+    item.slug !== slug &&
+    item.path !== `/public/o/${api.organizationSlug}/d/${item.slug}/profile`
+  ) {
+    throw new Error("Unexpected dealership alias");
+  }
   return { profile, item };
 };
 
@@ -91,9 +98,6 @@ export const optionalBranch = async (api: SiteClient, slug: string, signal: Abor
   }
   try {
     const { profile, item } = await readBranchProfile(api, slug, { signal, timeoutMs: 2000 });
-    if (item.slug !== slug) {
-      return null;
-    }
     return { profile, item, brand: siteBrand(api, profile, item) };
   } catch (error) {
     if (signal.aborted) {
@@ -114,7 +118,7 @@ export const vehicleBranch = async (
     return null;
   }
   const branch = await optionalBranch(api, listing.dealership.slug, signal);
-  if (!branch) {
+  if (!branch || branch.item.slug !== listing.dealership.slug) {
     return null;
   }
   const origin = registeredOrigin(api, branch.profile);

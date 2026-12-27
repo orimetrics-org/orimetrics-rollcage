@@ -2,15 +2,13 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { cardSpecifications } from "@app/config/cardSpecifications";
 import { SITE } from "@app/config/site";
-import { api } from "./intake";
+import { api, vehiclePhoto } from "./intake";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
 
 const photoBase = api + "/vehicles/gallery/photos/";
 const openGalleryListing = async (page: Page) => {
-  await page.route(photoBase + "**", (route) =>
-    route.fulfill({ path: "public/images/hero-suv.webp", contentType: "image/webp" }),
-  );
+  await page.route(photoBase + "**", (route) => route.fulfill(vehiclePhoto("hero-suv")));
   await page.goto("/vehicles/gallery");
   return page.getByRole("region", { name: "Vehicle photos" });
 };
@@ -112,6 +110,8 @@ test.describe("discovery without JavaScript", () => {
     await expect(page).toHaveURL("/vehicles?" + brand);
     const facets = brand + "&" + vehicleType;
     await page.goto("/vehicles?" + facets + "&offset=12");
+    await expect(page).toHaveURL("/vehicles?" + facets);
+    await expect(page.getByRole("article")).toHaveCount(1);
     await page.getByRole("searchbox").fill("multiple");
     await page.getByRole("button", { name: "Search" }).click();
     await expect(page).toHaveURL("/vehicles?q=multiple&" + facets);
@@ -138,7 +138,7 @@ test("published listings work without JavaScript, including QR links and public 
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
     expect(response?.headers()["cache-control"]).toBe("no-store");
-    await expect(page.getByText("USD 12950.50")).toBeVisible();
+    await expect(page.getByText("USD 12,950.50")).toBeVisible();
     await page.getByRole("link", { name: "View vehicle: Fixture Motors 2026" }).click();
     await expect(page.getByText("One previous owner")).toBeVisible();
     await expect(page.getByText("0", { exact: true })).toBeVisible();
@@ -176,7 +176,7 @@ test("cards use the cover description and vehicle pages offer a voluntary WhatsA
   page,
 }, testInfo) => {
   await page.route(api + "/vehicles/*/photos/**", (route) =>
-    route.fulfill({ path: "public/images/hero-suv.webp", contentType: "image/webp" }),
+    route.fulfill(vehiclePhoto("hero-suv")),
   );
   await page.goto("/vehicles?q=catalog");
   await expect(page.getByAltText("Northline Summit from the front")).toHaveAttribute(
@@ -261,7 +261,7 @@ test("inventory presents the published card and fallback with accessible control
   const card = page.getByRole("article");
   await expect(
     card.getByRole("link", { name: "View vehicle: Fixture Motors 2026" }),
-  ).toHaveAccessibleDescription("USD 12950.50");
+  ).toHaveAccessibleDescription("USD 12,950.50");
   await expect(card.getByRole("listitem")).toHaveText(["Year 2026", "Mileage 0 km"]);
   await expect(card.getByText("Photo unavailable")).toBeVisible();
   await expect(card.getByText("Reserved", { exact: false })).toBeVisible();
@@ -313,6 +313,28 @@ test("search, filters and paging distinguish empty results from outages", async 
   expect(await page.content()).not.toContain("sensitive backend failure");
   expect((await page.goto("/vehicles/missing"))?.status()).toBe(404);
   expect((await page.goto("/vehicles?offset=-1"))?.status()).toBe(400);
+});
+
+test("inventory retries wait for the API and keep the exact search", async ({ page }, testInfo) => {
+  const path = "/vehicles?q=limited&brand=crest&brand=northline&sort=price_asc";
+  await page.clock.install();
+  const response = await page.goto(path);
+  expect(response?.status()).toBe(503);
+  expect(response?.headers()["retry-after"]).toBe("3");
+  const retry = page.getByRole("link", { name: /^Try again/ });
+  await expect(retry).toHaveAttribute("href", path);
+  await expect(retry).toBeDisabled();
+  await page.clock.fastForward(3500);
+  await expect(retry).toBeEnabled();
+  await page.screenshot({ path: testInfo.outputPath("retry.png") });
+  const retried = page.waitForResponse((res) => new URL(res.url()).pathname === "/vehicles.data");
+  await retry.focus();
+  await page.keyboard.press("Enter");
+  expect((await retried).status()).toBe(503);
+  await expect(retry).toBeDisabled();
+  await expect(page).toHaveURL(path);
+  await page.clock.fastForward(3500);
+  await expect(retry).toBeEnabled();
 });
 
 test("a sold detail stays readable and foreign data fails closed", async ({ page }) => {

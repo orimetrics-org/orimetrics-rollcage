@@ -74,7 +74,9 @@ const AppraisalLocations: React.FC<AppraisalLocationsProps> = ({
               )}
             </div>
             {!locations.length && (
-              <p className={styles.unavailable}>No locations are available on this page.</p>
+              <p className={styles.unavailable}>
+                No locations are available for appraisals right now.
+              </p>
             )}
             {!enabled && locations.length > 0 && (
               <p className={styles.direct}>For an appraisal, contact a dealership directly.</p>

@@ -5,6 +5,7 @@ interface SiteConfiguration {
   description: string;
   logoSrc: string | null;
   footerLogoSrc: string | null;
+  faviconSrc: string | null;
   usePublicColors: boolean;
   inventoryImage: string;
   sell: { title: string; description: string; image: string };
@@ -19,6 +20,7 @@ export const SITE: SiteConfiguration = {
   description: "Explore vehicles and find your next car.",
   logoSrc: null,
   footerLogoSrc: null,
+  faviconSrc: null,
   usePublicColors: true,
   inventoryImage: "/images/inventory.webp",
   dealerships: {

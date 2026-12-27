@@ -5,6 +5,7 @@ import type { Branch } from "@features/dealerships/details";
 import { useHydrated } from "@shared/hooks/useHydrated";
 import Identity from "@features/dealerships/Identity";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
+import RetryLink from "@shared/ui/Button/RetryLink";
 import Icon from "@shared/ui/Icon/Icon";
 import styles from "@features/dealerships/Dealerships.module.css";
 
@@ -13,11 +14,11 @@ interface BannerProps {
   title: string;
   description?: string;
   location?: Branch;
-  unavailable?: "setup" | "failed";
+  unavailable?: { state: "setup" } | { state: "failed"; retryAfterSeconds: number };
 }
 
 const Banner: React.FC<BannerProps> = ({ image, title, description, location, unavailable }) => {
-  const { pathname, search, state } = useLocation();
+  const { pathname, state } = useLocation();
   const from: unknown = useHydrated() && state?.directory;
   const directory =
     typeof from === "string" && /^\/dealerships\?offset=\d{1,6}$/u.test(from)
@@ -25,10 +26,10 @@ const Banner: React.FC<BannerProps> = ({ image, title, description, location, un
       : "/dealerships";
   const detail = pathname !== "/dealerships" && pathname !== "/dealerships/";
   let intro = description;
-  if (unavailable === "setup") {
+  if (unavailable?.state === "setup") {
     intro = "Our dealership details will be available soon.";
-  } else if (unavailable === "failed") {
-    intro = "We couldn’t load the dealership details. Please try again later.";
+  } else if (unavailable?.state === "failed") {
+    intro = "We couldn’t load the dealership details.";
   }
   return (
     <div className={styles.banner} data-unavailable={Boolean(unavailable)}>
@@ -66,8 +67,8 @@ const Banner: React.FC<BannerProps> = ({ image, title, description, location, un
           )}
           {unavailable && (
             <div className={styles.actions}>
-              {unavailable === "failed" && (
-                <ButtonLink to={pathname + search}>Try again</ButtonLink>
+              {unavailable?.state === "failed" && (
+                <RetryLink retryAfterSeconds={unavailable.retryAfterSeconds} />
               )}
               <ButtonLink to="/">
                 Return home <Icon name="arrow" size={18} />

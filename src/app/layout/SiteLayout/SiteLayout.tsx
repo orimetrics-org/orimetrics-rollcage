@@ -29,10 +29,10 @@ const SiteLayout: React.FC<SiteLayoutProps> = ({ children, brand }) => {
   const navigation = useNavigation();
   const isShowroom = import.meta.env.DEV && location.pathname === "/dev/showroom";
   const homeHref = isShowroom ? "/dev/showroom" : "/";
-  const collectionParams = new URLSearchParams(location.search);
-  const hasHero = location.pathname === "/" || (isShowroom && !collectionParams.has("vehicle"));
-  collectionParams.delete("vehicle");
-  const previewCollection = "/dev/showroom" + (collectionParams.size ? "?" + collectionParams : "");
+  const collectionParams = isShowroom ? new URLSearchParams(location.search) : null;
+  const hasHero = location.pathname === "/" || (isShowroom && !collectionParams?.has("vehicle"));
+  collectionParams?.delete("vehicle");
+  const previewCollection = collectionParams?.size ? homeHref + "?" + collectionParams : homeHref;
   const vehiclesHref = isShowroom ? previewCollection + "#collection" : "/vehicles";
   const sellHref = isShowroom ? previewCollection + "#sell-heading" : "/sell";
   const mainRef = React.useRef<HTMLElement>(null);

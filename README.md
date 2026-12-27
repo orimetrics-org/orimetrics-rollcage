@@ -73,6 +73,10 @@ bun run check:ci
 Verification checks formatting, lint, types, and a production build, then runs browser checks
 across desktop and mobile. Husky runs checks before commits and the complete suite before pushes. Run verification locally before pushing. `bun run audit` checks dependency advisories separately.
 
+To check the installed SDK against a running local Engine, follow the
+[read-only rehearsal](docs/sdk-integration.md#check-a-local-engine). It uses the production Node
+build and anonymous reads. The standard test suite runs independently of Engine.
+
 ## Production build
 
 ```sh

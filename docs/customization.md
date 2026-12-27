@@ -50,7 +50,12 @@ alone once loaded. If the image fails, visitors see initials and the business na
 To use your own wordmark, set `SITE.logoSrc` to a path in `public/` such as
 `/images/your-logo.svg`. Set `SITE.footerLogoSrc` for a separate footer version.
 Local wordmarks sit directly on dark backgrounds. Leave both settings at `null` to
-follow the published logo.
+follow the published logo. Set `SITE.faviconSrc` to a square icon in `public/` for browser tabs.
+By default the tab uses the header logo, then the published logo or the Midnight Blue car icon.
+
+On verified, indexed pages, link previews use the page title, company name and canonical URL.
+Each vehicle uses its published cover photo. Without a usable vehicle photo, the preview omits
+the image. Check the homepage and other page banners before turning on indexing.
 
 The primary color sets the dark surfaces. The accent supplies highlights, actions and
 focus outlines. The site adjusts shades to keep text legible and can build the palette

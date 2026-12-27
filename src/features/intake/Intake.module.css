@@ -115,9 +115,6 @@
 .contacts p {
   order: 1;
 }
-.contacts input[autocomplete="country"] {
-  text-transform: uppercase;
-}
 .mileage {
   display: flex;
   min-width: 0;

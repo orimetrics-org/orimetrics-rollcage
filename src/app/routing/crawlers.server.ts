@@ -71,6 +71,9 @@ const inventoryMap = async (
     }
     for (const item of page.listings) {
       const path = listingPath(api, item);
+      if (paths.has(path)) {
+        throw new Error("Repeated vehicle across inventory pages");
+      }
       if (item.availability !== "sold") {
         paths.add(path);
       }

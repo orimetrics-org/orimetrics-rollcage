@@ -188,6 +188,12 @@ const bounds = {
   mileageKm: ["mileageMinKm", "mileageMaxKm"],
 };
 
+const multiple = Array.from({ length: 13 }, (_, index) => ({
+  ...vehicle,
+  slug: "listing-" + index,
+  title: vehicle.title + " " + (index + 1),
+}));
+
 const collection = (params) => {
   const search = params.get("search");
   let rows = search === "catalog" ? catalog : [vehicle];
@@ -198,7 +204,9 @@ const collection = (params) => {
   ) {
     rows = related;
   }
-  const weight = search === "multiple" ? 13 : 1;
+  if (search === "multiple") {
+    rows = multiple;
+  }
   const keys = Object.keys(facetsFor(vehicle));
   const matches = (skip) =>
     rows.filter((row) => {
@@ -229,7 +237,7 @@ const collection = (params) => {
       const options = Array.from(groups, ([label, items]) => ({
         value: label.toLowerCase(),
         label,
-        count: items.length * weight,
+        count: items.length,
       }));
       return [key, options.sort((a, b) => a.value.localeCompare(b.value))];
     }),
@@ -254,10 +262,9 @@ const collection = (params) => {
   }
   const limit = Number(params.get("limit") ?? 25);
   const offset = Number(params.get("offset"));
-  const total = results.length * weight;
+  const total = results.length;
   return {
-    listings:
-      rows === catalog || rows === related ? results.slice(offset, offset + limit) : results,
+    listings: results.slice(offset, offset + limit),
     limit,
     offset,
     total,
@@ -319,7 +326,9 @@ export const inventory = (url, headers) => {
   if (pathname === path + "/sample-listing") {
     return send(200, vehicle);
   }
-  const listing = [...catalog, ...related].find((row) => pathname === path + "/" + row.slug);
+  const listing = [...catalog, ...related, ...multiple].find(
+    (row) => pathname === path + "/" + row.slug,
+  );
   if (listing) {
     return send(200, listing);
   }
@@ -371,13 +380,16 @@ export const inventory = (url, headers) => {
   if (search === "offline") {
     return send(503, { message: "sensitive backend failure" });
   }
+  if (search === "limited") {
+    return Response.json({}, { status: 429, headers: { "Retry-After": "3" } });
+  }
   return send(200, collection(searchParams));
 };
 
 if (import.meta.main) {
   createServer(async (req, res) => {
     const response = inventory(req.url, req.headers);
-    res.writeHead(response.status, { "content-type": "application/json" });
+    res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(await response.text());
   }).listen(4175, "127.0.0.1");
 }

@@ -5,7 +5,11 @@ import { useLocation } from "react-router";
 import { vehicleSpecifications } from "@app/config/cardSpecifications";
 import { readVehicle } from "@app/config/inventory.server";
 import { VehicleInquiry } from "@features/intake/index.intake";
-import { RelatedVehicles, VehicleDetails } from "@features/inventory/index.inventory";
+import {
+  dealershipLabel,
+  RelatedVehicles,
+  VehicleDetails,
+} from "@features/inventory/index.inventory";
 import { useHydrated } from "@shared/hooks/useHydrated";
 
 import { routeHeaders } from "@app/routing/headers";
@@ -21,6 +25,7 @@ export const meta: Route.MetaFunction = ({ loaderData: data }) =>
         data.item.title.trim() || "Vehicle details",
         data.item.description.trim() || `Vehicle details from ${data.page.name}.`,
         data.page,
+        data.images[0],
       )
     : pageMetadata(
         "Vehicle information unavailable",
@@ -37,7 +42,8 @@ const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
     return (
       <UnavailablePage
         title="Vehicle information is unavailable"
-        description="Please try again later to see this vehicle's details."
+        description="We can’t confirm this vehicle’s availability right now."
+        {...(loaderData.state === "failed" && { retryAfterSeconds: loaderData.retryAfterSeconds })}
         returnTo={returnTo}
         returnLabel="Back to vehicles"
       />
@@ -45,10 +51,8 @@ const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   }
 
   const { item, slug, organization, inquiryOrigin, images } = loaderData;
-  const { dealership, availability } = item;
-  const sold = availability === "sold";
-  const price = sold ? null : "USD " + item.askingPriceUsd;
-  const subtitle = [dealership.name, dealership.city].filter(Boolean).join(" · ");
+  const { dealership, availability, price } = item;
+  const subtitle = dealershipLabel(dealership);
   const status = availability.charAt(0).toUpperCase() + availability.slice(1);
   return (
     <>
@@ -64,7 +68,7 @@ const VehicleRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
         price={price}
         images={images}
         {...(item.dealershipHref && { dealershipHref: item.dealershipHref })}
-        dealership={sold ? { ...dealership, publicPhone: null, publicEmail: null } : dealership}
+        dealership={dealership}
         inquiry={
           hydrated &&
           price &&

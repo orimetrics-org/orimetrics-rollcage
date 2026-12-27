@@ -17,10 +17,10 @@ import {
   readBranchProfile,
   validatedDealerships,
 } from "@app/config/profiles.server";
-import { vehicleCard } from "@app/config/vehicleCard.server";
+import { inventoryCards } from "@app/config/vehicleCard.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 import { dealershipPath, publication, registeredOrigin } from "@app/routing/publication.server";
-import { errorBrand, failed, missing } from "@app/routing/responses.server";
+import { errorBrand, failed, firstPage, missing } from "@app/routing/responses.server";
 
 const pageSize = 6;
 
@@ -84,6 +84,9 @@ const directoryPage = async <T extends object>(
       signal: request.signal,
     });
     const { limit, hasMore, total } = validatedDealerships(api, profile, offset, pageSize);
+    if (offset && offset >= total) {
+      return firstPage(path, args.url);
+    }
     const origin = registeredOrigin(api, profile);
     const { page, headers } = publication(api, args, profile.company.name, origin, path);
     return data(
@@ -131,14 +134,9 @@ export const readDirectory = (args: PageRequest) =>
 
 const latestVehicles = async (api: SiteClient, slug: string, signal: AbortSignal) => {
   try {
-    const { listings, total } = await api.vehicles.list(
-      { dealership: [slug], limit: 3, sort: "newest" },
-      { signal },
-    );
-    if (listings.some((item) => item.dealership.slug !== slug)) {
-      return null;
-    }
-    return { cards: listings.map((item) => vehicleCard(api, item)), total };
+    const filters = { dealership: [slug], limit: 3, sort: "newest" as const };
+    const page = await api.vehicles.list(filters, { signal });
+    return { cards: inventoryCards(api, page, filters, slug), total: page.total };
   } catch (error) {
     if (signal.aborted) {
       throw error;
@@ -161,10 +159,6 @@ export const readDealership = async (args: PageRequest, slug: string) => {
     const { profile, item } = await readBranchProfile(api, slug, { signal: request.signal });
     const location = branch(api, item);
     if (slug !== item.slug) {
-      // The public API resolves historical slugs to the current branch.
-      if (item.path !== `/public/o/${api.organizationSlug}/d/${item.slug}/profile`) {
-        throw new Error("Unexpected dealership alias");
-      }
       return redirect(location.href + args.url.search, { status: 308, headers: DOCUMENT_HEADERS });
     }
     const origin = registeredOrigin(api, profile);

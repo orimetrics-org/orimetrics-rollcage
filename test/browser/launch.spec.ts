@@ -66,6 +66,11 @@ test("preview hosts, duplicate paths, filters, retired vehicles and QR links sta
     ["/vehicles/wrong", 503],
     ["/vehicles?offset=-1", 400],
     ["/dev/showroom", 404],
+    ["/images/hero-suv.webp", 404],
+    ["/images/sample-sedan.webp", 404],
+    ["/images/showroom/sedan-rear.webp", 404],
+    ["/images/showroom/prompts.json", 404],
+    ["/images/hero-coast.webp.json", 404],
     ["/o/another/vehicles/sample-listing", 404],
     ["/admin", 404],
     ["/o/example-motors/vehicles/sample-listing?ref=qr", 308],
@@ -90,12 +95,17 @@ test("navigation replaces canonical metadata and never keeps a previous vehicle'
   await installSite(page, "interest_request");
   await page.goto(site + "/");
   const canonical = page.locator('head link[rel="canonical"]');
+  const preview = page.locator('head meta[property="og:image"]');
+  const sharedUrl = page.locator('head meta[property="og:url"]');
   const policy = page.locator('head meta[name="robots"]');
   await expect(page).toHaveTitle("Example Motors");
   await expect(canonical).toHaveAttribute("href", site + "/");
+  await expect(preview).toHaveAttribute("content", site + "/images/hero-coast.webp");
   await page.getByRole("link", { name: "View vehicle: Fixture Motors 2026" }).click();
   await expect(page).toHaveTitle("Fixture Motors 2026 | Example Motors");
   await expect(canonical).toHaveAttribute("href", site + "/vehicles/sample-listing");
+  await expect(sharedUrl).toHaveAttribute("content", site + "/vehicles/sample-listing");
+  await expect(preview).toHaveCount(0);
   await expect(policy).toHaveAttribute("content", "index, follow");
   await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
     "content",
@@ -108,6 +118,8 @@ test("navigation replaces canonical metadata and never keeps a previous vehicle'
   await page.getByRole("button", { name: "Search" }).click();
   await expect(policy).toHaveAttribute("content", "noindex, nofollow");
   await expect(canonical).toHaveCount(0);
+  await expect(sharedUrl).toHaveCount(0);
+  await expect(preview).toHaveCount(0);
   await expect(page).toHaveTitle("Vehicles | Example Motors");
   await page.getByRole("link", { name: "Clear filters" }).click();
   await expect(canonical).toHaveAttribute("href", site + "/vehicles");

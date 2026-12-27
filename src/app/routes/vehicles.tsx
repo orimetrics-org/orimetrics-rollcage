@@ -21,6 +21,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) =>
         "Vehicles",
         `Browse published vehicles from ${loaderData.page.name}.`,
         loaderData.page,
+        { src: SITE.inventoryImage, alt: "Vehicle collection" },
       )
     : pageMetadata("Vehicles", "Browse our vehicle collection.");
 
@@ -43,7 +44,12 @@ const VehiclesRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
     return (
       <UnavailablePage
         title={invalid ? "Check your search" : "We couldn’t load the collection"}
-        description={invalid ? "These search options are unavailable." : "Please try again later."}
+        description={
+          invalid
+            ? "These search options are unavailable."
+            : "Your search and filters are unchanged."
+        }
+        {...(loaderData.state === "failed" && { retryAfterSeconds: loaderData.retryAfterSeconds })}
         returnTo={invalid ? "/vehicles" : "/"}
         returnLabel={invalid ? "Clear filters" : "Return home"}
       />

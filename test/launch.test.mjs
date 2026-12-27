@@ -18,6 +18,7 @@ const read = async (path, origin = site, headers = {}) => {
   assert.equal(response.headers.get("cache-control"), "no-store", path);
   return {
     status: response.status,
+    retryAfter: response.headers.get("retry-after"),
     location: response.headers.get("location"),
     robots: response.headers.get("x-robots-tag"),
     body: await response.text(),
@@ -35,6 +36,12 @@ const expectPage = ({ body, robots }, canonical = null) => {
     [...head.matchAll(/rel="canonical" href="([^"]+)"/g)].map((m) => m[1]),
     canonical ? [canonical] : [],
   );
+  if (canonical) {
+    assert.ok(head.includes(`property="og:url" content="${canonical}"`));
+    assert.match(head, /property="og:site_name"/u);
+  } else {
+    assert.doesNotMatch(head, /property="og:/u);
+  }
 };
 
 let intercept;
@@ -167,9 +174,10 @@ test("titles and canonical paths escape public text and omit unknown fields", as
   assert.doesNotMatch(safe.body, /private-id|Your dealership/);
 });
 
-test("sitemap walks every page, excludes sold, deduplicates and drops partial results", async () => {
+test("sitemap walks every page, excludes sold and rejects overlapping or partial results", async () => {
   let failure = "";
   let profileReads = 0;
+  let template;
   intercept = (body, url) => {
     if (body.website) {
       if (++profileReads === 2 && failure === "revoked") {
@@ -178,7 +186,10 @@ test("sitemap walks every page, excludes sold, deduplicates and drops partial re
       return;
     }
     const offset = Number(url.searchParams.get("offset"));
-    const [item] = body.listings;
+    if (!offset) {
+      template = body.listings[0];
+    }
+    const item = structuredClone(template);
     body.limit = 2;
     body.total = 4;
     body.hasMore = !offset;
@@ -186,6 +197,9 @@ test("sitemap walks every page, excludes sold, deduplicates and drops partial re
     if (offset) {
       assert.equal(offset, 2);
       body.listings[1] = { ...item, slug: "sold", availability: "sold" };
+      if (failure !== "duplicate") {
+        item.slug = "third";
+      }
       if (failure === "foreign") {
         item.company.slug = "another-company";
       }
@@ -197,7 +211,7 @@ test("sitemap walks every page, excludes sold, deduplicates and drops partial re
       }
     }
   };
-  for (failure of ["offline", "foreign", "stale", "revoked"]) {
+  for (failure of ["offline", "foreign", "stale", "duplicate", "revoked"]) {
     profileReads = 0;
     const failed = await read("/sitemap.xml");
     assert.equal(failed.status, failure === "revoked" ? 404 : 503);
@@ -208,9 +222,15 @@ test("sitemap walks every page, excludes sold, deduplicates and drops partial re
   assert.equal(response.status, 200);
   assert.deepEqual(
     [...response.body.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]),
-    ["/", "/vehicles", "/sell", ...directory, "/vehicles/sample-listing", "/vehicles/second"].map(
-      (path) => site + path,
-    ),
+    [
+      "/",
+      "/vehicles",
+      "/sell",
+      ...directory,
+      "/vehicles/sample-listing",
+      "/vehicles/second",
+      "/vehicles/third",
+    ].map((path) => site + path),
   );
 });
 
@@ -278,6 +298,8 @@ const expectBrand = ({ body }, brand = {}) => {
       : "https://eng.orimetrics.com/public/o/example-motors" + brand.scope + "/branding/logo";
   const header = body.match(/<header\b[\s\S]*?<\/header>/u)?.[0];
   const footer = body.match(/<footer\b[\s\S]*?<\/footer>/u)?.[0];
+  const icon = body.split("</head>")[0].match(/rel="icon"[^>]*href="([^"]+)"/u)?.[1];
+  assert.equal(icon, SITE.faviconSrc ?? SITE.logoSrc ?? expected ?? "/favicon.svg");
   for (const [area, local] of [
     [header, SITE.logoSrc],
     [footer, SITE.footerLogoSrc ?? SITE.logoSrc],
@@ -287,6 +309,21 @@ const expectBrand = ({ body }, brand = {}) => {
     assert.equal(src?.replaceAll("&amp;", "&") ?? null, local ?? expected);
   }
 };
+
+test("share cards only reference a published vehicle's own cover", async () => {
+  const result = await read("/vehicles/gallery");
+  expectPage(result, site + "/vehicles/gallery");
+  const head = result.body.split("</head>")[0];
+  const src =
+    "https://eng.orimetrics.com/public/o/example-motors/vehicles/gallery/photos/front?variant=gallery";
+  assert.ok(head.includes(`property="og:image" content="${src}"`));
+  assert.match(head, /property="og:image:alt" content="Front view"/u);
+  const empty = await read("/vehicles/sample-listing");
+  assert.doesNotMatch(empty.body.split("</head>")[0], /property="og:image"/u);
+  for (const path of ["/vehicles/sold", "/vehicles/gallery?source=qr", "/vehicles/missing"]) {
+    expectPage(await read(path));
+  }
+});
 
 test("public branding follows the page scope even without registration or launch switches", async () => {
   Object.assign(process.env, {
@@ -451,6 +488,11 @@ test("empty directories keep the company contact and never invent locations", as
   assert.equal(empty.status, 200);
   assert.match(empty.body, /href="mailto:hello@example\.com"/);
   assert.doesNotMatch(empty.body, /<article|View dealership|More locations/);
+  const sell = await read("/sell");
+  assert.equal(sell.status, 200);
+  assert.match(sell.body, /No locations are available/);
+  assert.match(sell.body, /href="tel:\+593999"/);
+  assert.doesNotMatch(sell.body, /<article|<form|More locations/);
 });
 
 test("a mismatched vehicle cannot appear in a dealership's inventory preview", async () => {
@@ -463,6 +505,87 @@ test("a mismatched vehicle cannot appear in a dealership's inventory preview", a
   assert.equal(page.status, 200);
   assert.match(page.body, /href="mailto:central@example\.com"/);
   assert.doesNotMatch(page.body, /Fixture Motors 2026/);
+  const inventory = await read("/vehicles?dealership=central");
+  assert.equal(inventory.status, 503);
+  assert.doesNotMatch(inventory.body, /Fixture Motors 2026/);
+});
+
+test("malformed or withdrawn stock never appears as a purchasable vehicle", async () => {
+  for (const change of [
+    (page) => page.total++,
+    (page) => page.offset++,
+    (page) => page.limit++,
+    (page) => (page.sort = "year_desc"),
+    (page) => (page.hasMore = true),
+    (page) => (page.total = page.listings.push(page.listings[0])),
+    (page) => (page.listings[0].company.slug = "other"),
+    (page) => (page.listings[0].currency = "CAD"),
+    (page) => (page.listings[0].askingPriceUsd = "NaN"),
+    (page) => (page.listings[0].availability = "sold"),
+  ]) {
+    intercept = (body) => {
+      if (body.listings) {
+        change(body);
+      }
+    };
+    for (const path of ["/", "/vehicles"]) {
+      const result = await read(path);
+      assert.equal(result.status, 503, String(change));
+      expectPage(result);
+      assert.doesNotMatch(result.body, /Fixture Motors 2026|12,950\.50/);
+    }
+  }
+  const branch = await read("/dealerships/central");
+  assert.equal(branch.status, 200);
+  assert.match(branch.body, /href="mailto:central@example\.com"/);
+  assert.doesNotMatch(branch.body, /Fixture Motors 2026/);
+});
+
+test("sold pages omit stale prices and sales contacts from the rendered document and loader data", async () => {
+  const sold = await read("/vehicles/sold");
+  assert.equal(sold.status, 200);
+  expectPage(sold);
+  assert.match(sold.body, /Sold/);
+  assert.doesNotMatch(sold.body, /12,?950\.50|sales@example.com|593 12345|wa\.me\//);
+});
+
+test("public Engine specifications, prices and fallback photos read naturally", async () => {
+  intercept = (body) => {
+    const listing = body.listings?.[0] ?? (body.slug ? body : null);
+    if (listing) {
+      listing.dealership.name = "Central Quito";
+      listing.askingPriceUsd = "1234567890.00";
+      listing.specifications = {
+        modelYear: 2025,
+        odometerValue: 5432,
+        odometerUnit: "mi",
+        condition: "used",
+        trimName: "Touring",
+        engineDisplacementCc: 1984,
+        seatCount: 5,
+      };
+      listing.photos = [
+        { slug: "invalid/path", path: "/", isCover: true, altText: null },
+        { slug: "rear", path: "/", isCover: false, altText: "Rear view" },
+      ];
+    }
+  };
+  for (const path of ["/", "/vehicles", "/vehicles/sample-listing"]) {
+    const result = await read(path);
+    assert.equal(result.status, 200);
+    const html = result.body.split("</main>")[0].replaceAll("<!-- -->", "");
+    assert.match(html, /USD 1,234,567,890\.00/);
+    assert.match(html, /5,432/);
+    assert.match(html, /Central Quito/);
+    assert.doesNotMatch(html, /Quito · Quito|invalid\/path/);
+    assert.match(html, /photos\/rear\?variant=/);
+    if (path.endsWith("sample-listing")) {
+      assert.match(html, />Used</);
+      assert.match(html, />Trim</);
+      assert.match(html, />Seats</);
+      assert.match(html, />1984 cc</);
+    }
+  }
 });
 
 test("directions preserve a company address inherited by a branch in another city", async () => {
@@ -740,6 +863,33 @@ test("a former dealership slug redirects to its canonical profile", async () => 
   assert.equal(redirect.status, 308);
   assert.equal(redirect.location, "/dealerships/north");
   assert.equal(redirect.robots, "noindex, nofollow");
+  const filters = "&brand=crest&brand=daybreak&sort=price_desc&limit=24&utm_source=saved";
+  const inventory = await read("/vehicles?dealership=old-north" + filters);
+  assert.equal(inventory.status, 302);
+  assert.equal(inventory.location, "/vehicles?dealership=north" + filters);
+  assert.equal(inventory.robots, "noindex, nofollow");
+  expectBrand(await read(inventory.location), northBrand);
+  for (const slug of ["foreign", "wrong"]) {
+    const result = await read("/vehicles?dealership=" + slug);
+    assert.equal(result.status, 200);
+    assert.equal(result.location, null);
+    expectBrand(result, companyBrand);
+  }
+});
+
+test("stale pages keep the search, repeated filters and campaign while recovering", async () => {
+  for (const path of ["/sell", "/dealerships", "/vehicles"]) {
+    const query =
+      path === "/vehicles" ? "q=catalog&brand=crest&brand=northline&sort=price_asc&limit=24&" : "";
+    const stale = await read(path + "?" + query + "offset=99999&utm_source=email");
+    assert.equal(stale.status, 302);
+    assert.equal(stale.location, path + "?" + query + "utm_source=email");
+    assert.equal(stale.robots, "noindex, nofollow");
+    assert.equal((await read(stale.location)).status, 200);
+  }
+  const empty = await read("/vehicles?q=empty&offset=12");
+  assert.equal(empty.location, "/vehicles?q=empty");
+  assert.match((await read(empty.location)).body, /No vehicles match/);
 });
 
 test("dealership pages fail safely when a profile is unavailable or inconsistent", async () => {
@@ -759,12 +909,34 @@ test("dealership pages fail safely when a profile is unavailable or inconsistent
   assert.doesNotMatch(stale.body, /north@example\.com/);
 });
 
-test("appraisal retries keep the requested dealership page", async () => {
-  intercept = () => new Response(null, { status: 503 });
-  const failed = await read("/sell?offset=6");
-  assert.equal(failed.status, 503);
-  expectPage(failed);
-  assert.match(failed.body, /href="\/sell\?offset=6"[^>]*>Try again</);
+test("retry links preserve the requested page and respect public API cooldowns", async () => {
+  const paths = [
+    "/?q=Corolla",
+    "/sell?offset=6",
+    "/dealerships?offset=6",
+    "/dealerships/north",
+    "/vehicles?brand=crest&brand=northline&limit=24",
+    "/vehicles/inquiry?source=qr",
+  ];
+  for (const seconds of [null, "3"]) {
+    intercept = () =>
+      new Response(
+        null,
+        seconds ? { status: 429, headers: { "Retry-After": seconds } } : { status: 503 },
+      );
+    for (const path of paths) {
+      const failed = await read(path);
+      assert.equal(failed.status, 503);
+      assert.equal(failed.retryAfter, seconds);
+      expectPage(failed);
+      const link = failed.body.match(/href="([^"]+)"[^>]*>Try again( in \d+s)?</u);
+      assert.equal(link?.[1].replaceAll("&amp;", "&"), path);
+      assert.equal(link?.[2], seconds ? " in 3s" : undefined);
+      assert.doesNotMatch(failed.body, /<article|No vehicles match/);
+    }
+  }
+  intercept = () => new Response(null, { status: 429 });
+  assert.equal((await read("/vehicles")).retryAfter, "30");
 });
 
 test("outages stay private and recover on the next request", async () => {
@@ -829,6 +1001,8 @@ test("empty inventory never advertises categories or a featured listing", async 
   const home = await read("/");
   assert.equal(home.status, 200);
   assert.match(home.body, /No vehicles to show right now/);
+  assert.match(home.body, /href="\/dealerships"[^>]*>Contact a dealership</);
+  assert.doesNotMatch(home.body, /Featured vehicles|View collection|0 results/);
   assert.doesNotMatch(home.body, /<article|href="\/vehicles\?(brand|vehicleType)=/);
 });
 
@@ -893,8 +1067,10 @@ test("inventory forwards repeated selections, precise ranges, sorting and paging
   filters.append("brand", "northline");
   filters.append("model", "summit");
   const page = await read("/vehicles?q=R%26D+Sprint&utm_source=preview&" + filters);
-  assert.equal(page.status, 200);
-  expectPage(page);
+  assert.equal(page.status, 302);
+  const first = new URLSearchParams(filters);
+  first.delete("offset");
+  assert.equal(page.location, "/vehicles?q=R%26D+Sprint&utm_source=preview&" + first);
   filters.set("search", "R&D Sprint");
   assert.deepEqual(reads, [[...filters].sort()]);
 });

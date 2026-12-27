@@ -13,6 +13,7 @@ import {
   sorts,
 } from "@features/inventory/Browse/filters";
 import Icon from "@shared/ui/Icon/Icon";
+import ButtonLink from "@shared/ui/Button/ButtonLink";
 import styles from "@features/inventory/Browse/InventoryBrowser.module.css";
 
 interface InventoryBrowserProps extends Pick<
@@ -165,6 +166,9 @@ const InventoryBrowser: React.FC<InventoryBrowserProps> = ({
           <Collection
             cards={cards.map((card) => ({ ...card, inventoryHref }))}
             filtered={selected.length > 0}
+            emptyAction={
+              !selected.length && <ButtonLink to="/dealerships">Contact a dealership</ButtonLink>
+            }
           />
           {(previous || next || total > pageSize || limit !== pageSize) && (
             <nav aria-label="Inventory pages" className={styles.pages}>

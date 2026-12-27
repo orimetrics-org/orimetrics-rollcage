@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { api } from "./intake";
+import { api, vehiclePhoto } from "./intake";
 
 test.use({ baseURL: "http://127.0.0.1:4174" });
 
@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   };
   for (const [slug, file] of Object.entries(photos)) {
     await page.route(api + "/vehicles/" + slug + "/photos/**", (route) =>
-      route.fulfill({ path: "public/images/" + file + ".webp", contentType: "image/webp" }),
+      route.fulfill(vehiclePhoto(file)),
     );
   }
 });

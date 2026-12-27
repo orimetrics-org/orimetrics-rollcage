@@ -74,6 +74,11 @@ export const Layout: React.FC<LayoutProps> = (props) => {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link
+          rel="icon"
+          href={SITE.faviconSrc ?? SITE.logoSrc ?? brand?.logo ?? "/favicon.svg"}
+          referrerPolicy="no-referrer"
+        />
         {colors && <meta name="theme-color" content={colors["--color-inverse"]} />}
         <Meta />
         <Links />

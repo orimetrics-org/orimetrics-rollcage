@@ -53,11 +53,7 @@ const Directory: React.FC<DirectoryProps> = ({
           )}
         </div>
         {!locations.length && (
-          <p className={styles.empty}>
-            {offset
-              ? "No locations on this page."
-              : "There are no dealership locations to show right now."}
-          </p>
+          <p className={styles.empty}>There are no dealership locations to show right now.</p>
         )}
         <div className={styles.grid}>
           {locations.map((location) => (

@@ -13,8 +13,8 @@ Use `@app`, `@features`, `@shared`, and `@theme` aliases, synchronized in tsconf
 React Router generated `./+types` imports are the framework exception to source aliases.
 Components own their CSS Modules. Global CSS owns only reset, tokens, and base element behavior.
 
-Remote state belongs in route loaders; filters belong in URLs; transient controls belong in
-local React state. Preserve SDK types and behavior when integration begins. Avoid adding a
+Route loaders own public reads. Filters live in URLs and transient controls use
+local React state. Keep SDK types and behavior at the integration boundary. Avoid adding a
 state library or abstraction until a real feature needs it.
 
 ## Shared controls and theme

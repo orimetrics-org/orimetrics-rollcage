@@ -1,6 +1,7 @@
 import type { AppraisalVehicle, InquirySubmission, InquiryContact } from "@orimetrics/sdk";
 import type { PhotoSession } from "@features/intake/photos/transfers";
 import { emptySelection } from "@features/intake/photos/selection";
+import { validPhone } from "@features/intake/phone";
 import type { Destination } from "@features/intake/eligibility";
 import {
   OrimetricsError,
@@ -110,11 +111,21 @@ const validateFields = (draft: Draft, contact: ContactValues, destination: Desti
     errors[form.limits.maxEmails ? "email" : "phone"] =
       "Enter a contact so the dealership can reply.";
   }
-  if (phone && !/\d/u.test(phone)) {
-    errors.phone = "Enter a phone number.";
+  // Native email inputs also accept single-label domains, which Engine rejects.
+  if (
+    email &&
+    (!/^[^\s@.][^\s@]*@[^\s@]+\.[a-z]{2,}$/iu.test(email) ||
+      email.includes("..") ||
+      email.includes(".@"))
+  ) {
+    errors.email = "Enter a complete email address, such as name@example.com.";
   }
-  if (local && !/^[A-Z]{2}$/u.test(countryCode)) {
-    errors.country = "Enter a two-letter country code, such as EC.";
+  if (local && !countryCode) {
+    errors.country = "Choose the country for this number.";
+  } else if (phone && !validPhone(phone, local ? countryCode : null)) {
+    errors.phone = local
+      ? "Check the number and its country."
+      : "Enter a valid number with its international calling code.";
   }
   if (
     (channel === "email" && !email) ||

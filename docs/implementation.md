@@ -516,6 +516,36 @@ navigation, failed reads and the default palette. A separate local build with cu
 logos, name and colors passed all 36 server tests and eight branding checks. Verify
 the real company and branch artwork and colors on the hosted site before launch.
 
+## SDK and Engine readiness (ORI-213)
+
+Verify the redesigned storefront against the bundled SDK and a local Engine. A dealership
+must be able to start with a public slug, explore stock and recover from missing inventory.
+Eligible visitors must be able to contact the right location without duplicate requests.
+Keep Midnight Blue, public data boundaries and the separate hosted launch checks intact.
+
+- Saved links recover from stale offsets and former dealership slugs. Inconsistent pages
+  fail safely. The sitemap rejects overlapping stock and sold details omit stale sales data.
+- Retry links keep filters and respect the API cooldown. Vehicle prices retain exact cents,
+  and share previews use the vehicle's own cover only on verified canonical pages.
+- Inquiries and appraisals validate phones against the same metadata as Engine. Visitors
+  choose a country for local numbers and can correct errors without losing the draft.
+- The production build omits showroom media and generation prompts. Development prepares
+  SDK dependencies up front so the first showroom visit preserves other tabs.
+- [The local Engine check](sdk-integration.md#check-a-local-engine) uses the built router,
+  anonymous SDK reads and an explicit loopback origin. It reports skipped workflows.
+
+Validation covered a frozen install, dependency audit, formatting, lint, strict types,
+Node and Vercel builds, 41 server tests and 256 Chromium checks. The bundled SDK matched
+the build from `6486c16`. All 12 public operations were compatible with Engine `2a18bf8`.
+A separate rehearsal used disposable PostgreSQL databases, synthetic records and isolated
+HTTPS. It covered fresh and upgraded accounts, no stock or locations, branded pages,
+QR redirects, CORS, staff receipt of one inquiry after a lost response, appraisals with
+and without photos, and recovery after a lost upload response. Two photos reached the ready
+state. Local doubles handled verification, object storage and image processing.
+
+The registered domain, hosted Turnstile, private storage, deployed worker and dealership
+delivery still need the hosted rehearsal under ORI-170. No production settings changed.
+
 ## Remaining v1 milestones
 
 Rehearse a fresh deployment and verify ownership, QR destinations, production metadata and visitor forms before any customer cutover. See [integration notes](sdk-integration.md).

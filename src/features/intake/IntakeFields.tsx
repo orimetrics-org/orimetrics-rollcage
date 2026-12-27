@@ -1,6 +1,7 @@
 import React from "react";
 
 import { photoPolicy } from "@features/intake/photos/selection";
+import { phoneCountries } from "@features/intake/phone";
 import type { Destination } from "@features/intake/eligibility";
 import type { Draft, Errors } from "@features/intake/submission";
 
@@ -92,12 +93,11 @@ const IntakeFields: React.FC<IntakeFieldsProps> = ({
             />
           )}
           {local && (
-            <TextField
+            <SelectField
               label="Phone country"
               autoComplete="country"
-              hint="Two-letter country code, such as EC."
               required
-              maxLength={2}
+              options={phoneCountries}
               value={draft.country}
               onChange={(value) => update("country", value)}
               error={errors.country ?? ""}

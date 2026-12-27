@@ -20,6 +20,20 @@ export const vehicleSpecifications = (
         case "modelYear":
         case "year":
           return { key, label: "Year", icon: "calendar", value };
+        case "condition":
+          return { key, label: "Condition", value: value.charAt(0).toUpperCase() + value.slice(1) };
+        case "trimName":
+          return { key, label: "Trim", value };
+        case "engineDisplacementCc":
+          return { key, label: "Engine displacement", value: value + " cc" };
+        case "doorCount":
+          return { key, label: "Doors", value };
+        case "seatCount":
+          return { key, label: "Seats", value };
+        case "airbagCount":
+          return { key, label: "Airbags", value };
+        case "cylinderCount":
+          return { key, label: "Cylinders", value };
         case "odometerValue": {
           const unit = String(specs.odometerUnit ?? "").trim();
           return {

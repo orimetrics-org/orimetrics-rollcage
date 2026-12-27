@@ -2,9 +2,9 @@ import type { SiteClient } from "@app/config/environment.server";
 import type { PageRequest } from "@app/routing/publication.server";
 
 import { OrimetricsError } from "@orimetrics/sdk";
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 import { isDealershipSlug, isSafeSegment } from "@app/config/environment";
-import { photos, vehicleCard } from "@app/config/vehicleCard.server";
+import { askingPrice, inventoryCards, photos } from "@app/config/vehicleCard.server";
 import { relatedVehicles } from "@app/config/relatedVehicles.server";
 import { browseFilters, discoveryLinks } from "@app/config/browse.server";
 import { siteClient } from "@app/config/environment.server";
@@ -16,7 +16,7 @@ import {
   publication,
   dealershipPath,
 } from "@app/routing/publication.server";
-import { failed, missing } from "@app/routing/responses.server";
+import { failed, firstPage, missing } from "@app/routing/responses.server";
 import { DOCUMENT_HEADERS } from "@app/routing/headers";
 
 const listingDetails = async (api: SiteClient, slug: string, signal: AbortSignal) => {
@@ -60,7 +60,7 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
       origin,
       path,
     );
-    const { title, description, askingPriceUsd, availability, specifications, dealership } = item;
+    const { title, description, availability, specifications, dealership } = item;
     const { name, city, address, publicPhone, publicEmail } = dealership;
     return data(
       {
@@ -72,7 +72,7 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
         item: {
           title,
           description,
-          askingPriceUsd,
+          price: availability === "sold" ? null : askingPrice(item),
           availability,
           specifications,
           publishedAt: item.publishedAt,
@@ -80,8 +80,8 @@ export const readVehicle = async (args: PageRequest, slug: string) => {
             name,
             city,
             address,
-            publicPhone,
-            publicEmail,
+            publicPhone: availability === "sold" ? null : publicPhone,
+            publicEmail: availability === "sold" ? null : publicEmail,
             whatsappNumber: branch?.whatsappNumber ?? null,
             whatsappMessage: branch?.whatsappMessage ?? null,
           },
@@ -131,6 +131,15 @@ export const readCollection = async (args: PageRequest, home = false) => {
       company,
       slug ? optionalBranch(api, slug, request.signal) : null,
     ]);
+    if (branch && branch.item.slug !== slug) {
+      const query = new URLSearchParams(args.url.search);
+      query.set("dealership", branch.item.slug);
+      return redirect("/vehicles?" + query, { headers: DOCUMENT_HEADERS });
+    }
+    const cards = inventoryCards(api, page, filters, branch?.item.slug);
+    if (page.offset && !cards.length) {
+      return firstPage("/vehicles", args.url);
+    }
     const brand = branch?.brand ?? registration?.brand ?? null;
     const companyName =
       brand?.name ||
@@ -143,7 +152,6 @@ export const readCollection = async (args: PageRequest, home = false) => {
       registration?.origin ?? null,
       home ? "/" : "/vehicles",
     );
-    const cards = page.listings.map((item) => vehicleCard(api, item));
     return data(
       {
         state: "ready" as const,

@@ -201,8 +201,9 @@ test("public contacts and pagination remain usable without scripts and on unappr
   } finally {
     await plain.close();
   }
-  await page.goto(sell + "?offset=12");
-  await expect(page.getByText(/No locations are available/)).toBeVisible();
+  await page.goto(preview + "?offset=12");
+  await expect(page).toHaveURL(preview);
+  await expect(page.getByRole("heading", { name: "North", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "+593 999" })).toBeVisible();
   await expect(page.getByRole("form")).toHaveCount(0);
   expect((await page.goto(sell + "?offset=-1"))?.status()).toBe(404);

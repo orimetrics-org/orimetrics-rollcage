@@ -56,8 +56,15 @@ test("appraisals preserve a zero reading, asking price and labelled contacts", a
   await page.getByLabel("License plate (optional)").fill("  AAA-0001  ");
   await page.getByLabel("Mileage (optional)").fill("0");
   await page.getByLabel("Expected price (USD, optional)").fill("18650.50");
-  await page.getByLabel("Phone", { exact: true }).fill("0991234567");
-  await page.getByLabel("Phone country").fill("ec");
+  const phone = page.getByLabel("Phone", { exact: true });
+  await phone.fill("099");
+  await page.getByLabel("Phone country").selectOption({ label: "Ecuador (+593)" });
+  await send(page).click();
+  await expect(phone).toBeFocused();
+  await expect(phone).toHaveAccessibleDescription(/Check the number/);
+  await expect(page.getByLabel("Expected price (USD, optional)")).toHaveValue("18650.50");
+  expect(submission).toBeUndefined();
+  await phone.fill("0991234567");
   await page.getByLabel("Preferred contact method").selectOption("whatsapp");
   await page.locator("summary").filter({ hasText: "Contact labels" }).click();
   await page.getByLabel("Phone label (optional)").fill(" Mobile ");

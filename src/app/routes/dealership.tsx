@@ -6,6 +6,7 @@ import { SITE } from "@app/config/site";
 import { routeHeaders } from "@app/routing/headers";
 import { pageMetadata } from "@app/routing/metadata";
 import { DealershipBanner, Profile } from "@features/dealerships/index.dealerships";
+import { dealershipLabel } from "@features/inventory/index.inventory";
 
 export const loader = (args: Route.LoaderArgs) => readDealership(args, args.params.dealershipSlug);
 export const headers = routeHeaders;
@@ -17,17 +18,18 @@ export const meta: Route.MetaFunction = ({ loaderData }) => {
     );
   }
   const { location, page } = loaderData;
-  const label = [location.name, location.city].filter(Boolean).join(" · ");
+  const label = dealershipLabel(location);
   return pageMetadata(
     label,
     `Contact ${location.name} and explore vehicles at this dealership.`,
     page,
+    { src: location.logo ?? SITE.dealerships.image, alt: location.name },
   );
 };
 
 const DealershipRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   if (loaderData.state !== "ready") {
-    return <DealershipBanner {...SITE.dealerships} unavailable={loaderData.state} />;
+    return <DealershipBanner {...SITE.dealerships} unavailable={loaderData} />;
   }
   return (
     <>

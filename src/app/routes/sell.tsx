@@ -1,5 +1,4 @@
 import React from "react";
-import { useLocation } from "react-router";
 
 import type { Route } from "./+types/sell";
 
@@ -11,6 +10,7 @@ import { AppraisalLocations } from "@features/intake/index.intake";
 import { SITE } from "@app/config/site";
 import { AppraisalBrand } from "@app/layout/AppraisalBrand";
 import ButtonLink from "@shared/ui/Button/ButtonLink";
+import RetryLink from "@shared/ui/Button/RetryLink";
 import Icon from "@shared/ui/Icon/Icon";
 import styles from "@app/routes/sell.module.css";
 
@@ -22,11 +22,11 @@ export const meta: Route.MetaFunction = ({ loaderData }) =>
         "Sell your car",
         `Contact ${loaderData.page.name} about a vehicle appraisal.`,
         loaderData.page,
+        { src: SITE.sell.image, alt: SITE.sell.title },
       )
     : pageMetadata("Sell your car", "Choose a dealership to review your vehicle.");
 
 const SellRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
-  const { search } = useLocation();
   const onSelectionChange = React.useContext(AppraisalBrand);
   const { sell } = SITE;
   const ready = loaderData.state === "ready";
@@ -34,7 +34,7 @@ const SellRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
   if (loaderData.state === "setup") {
     description = "Online appraisal requests are coming soon.";
   } else if (!ready) {
-    description = "We couldn’t load the dealerships. Please try again later.";
+    description = "We couldn’t load the dealerships.";
   }
   return (
     <>
@@ -46,7 +46,7 @@ const SellRoute: React.FC<Route.ComponentProps> = ({ loaderData }) => {
           {!ready && (
             <div className={styles.actions}>
               {loaderData.state === "failed" && (
-                <ButtonLink to={"/sell" + search}>Try again</ButtonLink>
+                <RetryLink retryAfterSeconds={loaderData.retryAfterSeconds} />
               )}
               <ButtonLink to="/">
                 Return home <Icon name="arrow" size={18} />

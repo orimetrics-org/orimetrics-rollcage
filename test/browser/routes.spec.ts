@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { SITE } from "@app/config/site";
 
-import { parseEnvironment } from "@app/config/environment";
+import { isLocalApi, parseEnvironment } from "@app/config/environment";
 import { routeErrorContent } from "@app/routing/errors";
 
 test("unknown pages return HTTP 404 with a safe, usable fallback", async ({ page }) => {
@@ -65,6 +65,23 @@ test("the unfinished template tells crawlers not to index it", async ({ request 
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("text/plain");
   expect(await response.text()).toBe("User-agent: *\nDisallow: /\n");
+});
+
+test("Engine integration requires a loopback origin and explicit port", () => {
+  expect(isLocalApi("http://127.0.0.1:3000")).toBe(true);
+  expect(isLocalApi("http://localhost:4175")).toBe(true);
+  for (const value of [
+    "",
+    "http://localhost",
+    "http://localhost:0",
+    "http://localhost:65536",
+    "https://eng.orimetrics.com",
+    "http://localhost.example.com:3000",
+    "http://127.0.0.1:3000/api",
+    "http://a@localhost:3000",
+  ]) {
+    expect(isLocalApi(value)).toBe(false);
+  }
 });
 
 test("configuration accepts an optional trusted origin and rejects unsafe values", () => {

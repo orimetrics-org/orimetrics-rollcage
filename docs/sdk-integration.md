@@ -4,6 +4,32 @@ Rollcage includes the [SDK source revision 6486c16](https://github.com/orimetric
 
 Server loaders call `createHostedClient` with the public slug. The API host is fixed. Only for local integration tests, `ORIMETRICS_LOCAL_API` accepts a loopback HTTP origin with a port. Never set it on a hosted site. The browser loads vehicle photos from the public API. Listings, details, search and pagination are connected. An absent slug keeps the preview disconnected.
 
+## Check a local Engine
+
+Start a local Engine with a disposable database. Choose an existing canonical organization
+slug. For the most coverage, use a company with an active dealership and a published
+vehicle that accepts inquiries. From the Rollcage directory, run the following commands
+with the local port and slug for that database.
+
+```sh
+bun --no-env-file install --frozen-lockfile
+bun --no-env-file run build
+ORIMETRICS_LOCAL_API=http://127.0.0.1:3000 \
+ORIMETRICS_ORGANIZATION_SLUG=example-motors \
+  bun --no-env-file run test:engine
+```
+
+The check requires a loopback HTTP origin and a port. It limits the SDK and production
+Node router to anonymous GET requests for that organization and checks that rendered
+pages stay uncached and excluded from search. It reads the company, inventory, branch,
+sorted branch inventory, vehicle page, QR redirect and available form configuration.
+The output identifies checks skipped for empty stock, missing locations or disabled inquiries.
+Run it again with published stock to cover those paths.
+
+This check never submits a form or uploads a file. The [hosted checklist](deployment.md#operator-checklist)
+covers the registered domain, browser origins, Turnstile, storage and delivery to staff.
+Keep `ORIMETRICS_LOCAL_API` out of hosted configuration.
+
 ## Homepage discovery
 
 The homepage requests `vehicles.list({ limit: 3, sort: "newest" })`. Rollcage features those
@@ -38,6 +64,13 @@ and can change with the other filters. Keep selected values removable even if th
 from the next response. Range hints describe the available vehicles and allow wider searches.
 Use `facets.condition` for the Used and New counts, including zero for an omitted option.
 These counts reflect the other filters across all pages.
+
+Rollcage checks page continuity, sorting, identities, availability and prices before showing
+cards. Sold vehicles retain their detail pages without a sales price, contact links or inquiry
+form. Dollar amounts are grouped for display while submitted amounts and WhatsApp substitutions
+retain their decimal strings. A stale offset redirects to the first page and preserves other
+parameters. The same rule applies to the directory and appraisal locations. A single historical
+dealership selection follows the verified current slug.
 
 ## Dealership directory and profiles
 
@@ -122,7 +155,8 @@ Omit empty or failed rows. No general inventory query fills a gap.
 
 ## 1. Read-only integration rules
 
-Add validated public SDK configuration and compose a client through `createOrimetricsClient`.
+The server validates the site settings and creates a hosted client or a local
+`createOrimetricsClient` for development.
 Use only supported package exports and SDK types. Keep permanent keys and ERP credentials out of
 the website. Preserve `credentials: omit`, `cache: no-store`, and `redirect: error`; the SDK has no
 automatic retries or persistent cache. Do not add a second fetch layer that bypasses it.
@@ -145,15 +179,14 @@ marketing parameters before parsing. Keep back/forward navigation, shared URLs, 
 correct. Filtering, visibility, facets, and availability belong to the server. Preserve decimal-string
 money and nullable data instead of introducing duplicate models or floating-point calculations.
 
-Preserve the existing scoped
-ERP-link redirects and query strings. Treat 404, an empty successful search, and API unavailability as
-different outcomes. `RequestBoundary` may retain results during refresh only within the same resource
-scope; it is not an offline cache. See [presentation contracts](../src/shared/ui/RequestBoundary/README.md).
+Preserve scoped ERP redirects and query strings. Treat 404, an empty search and a failed read
+as different outcomes. On temporary failures, return HTTP 503 and a retry link to the same page.
+Forward `Retry-After` and pause the interactive retry control for that interval. A 429 without
+an interval uses 30 seconds. Retrying requires an explicit visitor action.
 
-Acceptance: prove SSR and hydration with real SDK-compatible data; browser refresh and filter history;
-empty inventory; missing/sold/reserved vehicles; null profile fields; API failure, 429 and deadlines;
-cancellation and stale-response races; organization isolation; desktop/mobile and keyboard behavior.
-Use deterministic transport fixtures in CI, then verify a read-only flow against the chosen environment.
+Only canonical pages publish Open Graph metadata. The sitemap rejects overlapping inventory
+pages so a moving result set cannot silently omit a listing. Recheck server rendering, hydration,
+navigation, filters, organization isolation, keyboard access and mobile layouts after SDK changes.
 
 ## 2. Vehicle inquiries
 
@@ -177,7 +210,11 @@ privacy-notice URL/version, and the supplied Turnstile site key/action. Collect 
 validate with the SDK, and disable duplicate submission while pending or recovering.
 
 Offer one email and one phone when enabled, each with an optional label. Require at least
-one contact. Local numbers carry a two-letter country code. The preferred channel may be
+one contact. Both forms offer a country and calling code picker for local numbers. They
+validate the complete phone number with `libphonenumber-js/max` in the on-demand form module.
+Keep its version in sync with Engine when updating phone metadata. Send the original
+number with a two-letter country code for local numbers. Engine performs final validation
+and normalization. The preferred channel may be
 email with an email address, phone or WhatsApp with a number, or null for no preference.
 After a form change, clear disabled contacts, their labels and any unavailable preference.
 
